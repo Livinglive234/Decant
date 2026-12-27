@@ -582,6 +582,13 @@ final class SystemStatus {
             }
         }
         await perform(from: InstallPhase.checkingPayload.label) { progress in
+            if NotProtonBackup.needed() {
+                try Self.requireNotProtonClosed()
+                try await Task.detached(priority: .userInitiated) { try NotProtonBackup.setAside() }.value
+                AppLog.note("notproton set aside")
+            } else {
+                try NotProtonBackup.setAside()
+            }
             let lock = try DeploymentContent.acquireInstallationLock()
             defer { lock.release() }
             let result = try await Task.detached(priority: .userInitiated) {
@@ -700,6 +707,46 @@ final class SystemStatus {
         }
     }
 
+    private(set) var notProtonBackedUp = NotProtonBackup.available()
+
+    private static func requireNotProtonClosed() throws {
+        let open = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .contains { $0.bundleURL?.lastPathComponent == "NotProton.app" }
+        if open {
+            throw StepFailure(step: NotProtonBackup.step, detail: String(localized: "NotProton is open. Quit it, then try again."))
+        }
+    }
+
+    func restoreNotProton() async {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Restore NotProton?")
+        alert.informativeText = String(localized: "Decant is removed from Steam and NotProton's files are put back. Then use NotProton to install it into Steam again. Windows games and Steam Play prefixes are not removed.")
+        alert.addButton(withTitle: String(localized: "Restore"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        var restored: URL?
+        await perform(from: UninstallPhase.stoppingClient.label) { progress in
+            try Self.requireNotProtonClosed()
+            // Removing Decant deletes its folder, so the user's database goes with the backup.
+            let places = NotProtonBackup.Places()
+            let database = WineRunner.databaseFolder
+            let kept = places.savedSupport.appending(path: database.lastPathComponent)
+            if FileManager.default.fileExists(atPath: database.path(percentEncoded: false)),
+               !FileManager.default.fileExists(atPath: kept.path(percentEncoded: false)) {
+                try FileManager.default.createDirectory(at: places.savedSupport, withIntermediateDirectories: true)
+                try FileManager.default.copyItem(at: database, to: kept)
+            }
+            let result = try await Uninstall.run { progress($0.label) }
+            if let partial = result.partialRemoval { return partial }
+            restored = try NotProtonBackup.putBack()
+            return result.steamNeedsRedownload
+                ? String(localized: "NotProton's files are back. Steam could not be restored, so reinstall it from steampowered.com first.")
+                : String(localized: "NotProton's files are back. Open NotProton and install it into Steam.")
+        }
+        notProtonBackedUp = NotProtonBackup.available()
+        if let restored { NSWorkspace.shared.open(restored) }
+    }
+
     func removeEverything() async {
         await perform(from: UninstallPhase.stoppingClient.label) { progress in
             let result = try await Uninstall.run { progress($0.label) }
@@ -723,6 +770,7 @@ final class SystemStatus {
             StatusSnapshot.capture(bundledVersion: version)
         }.value
         snapshot = captured
+        notProtonBackedUp = NotProtonBackup.available()
         AppLog.note(captured)
         await refreshRunnerStorage(cleanTemplates: !captured.installContent.blocksInstallation)
     }

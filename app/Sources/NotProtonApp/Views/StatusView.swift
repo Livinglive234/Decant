@@ -387,6 +387,19 @@ struct StatusView: View {
 
             dangerSection
 
+            if status.notProtonBackedUp {
+                Section("NotProton") {
+                    StatusRow(
+                        title: String(localized: "Your NotProton setup is saved"),
+                        value: String(localized: "Decant replaced it in Steam. Restore puts it back and removes Decant from Steam."),
+                        tone: .neutral,
+                        action: StatusAction(label: String(localized: "Restore\u{2026}"), isEnabled: status.isIdle) {
+                            Task { await status.restoreNotProton() }
+                        }
+                    )
+                }
+            }
+
             forkSection
         }
         .formStyle(.grouped)
@@ -427,7 +440,7 @@ struct StatusView: View {
                     NSWorkspace.shared.open(URL(string: "https://github.com/NotProtonNot/NotProton")!)
                 },
                 action: StatusAction(label: String(localized: "This fork")) {
-                    NSWorkspace.shared.open(URL(string: "https://github.com/Livinglive234/NotProton")!)
+                    NSWorkspace.shared.open(URL(string: "https://github.com/Livinglive234/Decant")!)
                 }
             )
         }

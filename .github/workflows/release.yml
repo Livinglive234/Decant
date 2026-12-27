@@ -28,18 +28,35 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: NotProton
+          name: Decant
           path: release
 
       - name: Verify the archive
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          ditto -x -k release/NotProton.zip release/extracted
-          codesign --verify --strict release/extracted/NotProton.app
-          actual=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' release/extracted/NotProton.app/Contents/Info.plist)
+          ditto -x -k release/Decant.zip release/extracted
+          codesign --verify --strict release/extracted/Decant.app
+          actual=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' release/extracted/Decant.app/Contents/Info.plist)
           test "$actual" = "$VERSION"
-          make -s mincheck APP_BUNDLE=release/extracted/NotProton.app
+          make -s mincheck APP_BUNDLE=release/extracted/Decant.app
+
+      - name: Resolve Sparkle tools
+        run: swift package resolve --package-path app
+
+      - name: Generate the appcast
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh api markdown -f text="$RELEASE_NOTES" -f mode=gfm -f context="$GITHUB_REPOSITORY" > release/Decant.html
+          printf '%s' "$SPARKLE_PRIVATE_KEY" | app/.build/artifacts/sparkle/Sparkle/bin/generate_appcast \
+            --ed-key-file - \
+            --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/" \
+            --embed-release-notes \
+            release
 
       - name: Publish the release
         env:
@@ -53,6 +70,7 @@ jobs:
           git push --force origin "v$VERSION"
           gh release delete "v$VERSION" --yes || true
           gh release create "v$VERSION" \
-            release/NotProton.zip \
+            release/Decant.zip \
+            release/appcast.xml \
             --title "$VERSION" \
             --notes "$RELEASE_NOTES"

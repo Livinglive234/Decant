@@ -4974,6 +4974,34 @@
         }
       }
     },
+    "Decant is removed from Steam and NotProton's files are put back. Then use NotProton to install it into Steam again. Windows games and Steam Play prefixes are not removed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant wird aus Steam entfernt und die Dateien von NotProton werden zurückgelegt. Installiere NotProton danach damit wieder in Steam. Windows-Spiele und Steam-Play-Präfixe werden nicht entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant est retiré de Steam et les fichiers de NotProton sont remis en place. Utilisez ensuite NotProton pour le réinstaller dans Steam. Les jeux Windows et les préfixes Steam Play ne sont pas supprimés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant viene rimosso da Steam e i file di NotProton vengono rimessi al loro posto. Poi usa NotProton per installarlo di nuovo in Steam. I giochi Windows e i prefissi Steam Play non vengono rimossi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将从 Steam 中移除 Decant 并放回 NotProton 的文件。然后用 NotProton 重新安装到 Steam。Windows 游戏和 Steam Play 前缀不会被删除。"
+          }
+        }
+      }
+    },
     "Decant needs the App Management permission." : {
       "localizations" : {
         "de" : {
@@ -4998,6 +5026,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Decant 需要“App 管理”权限。"
+          }
+        }
+      }
+    },
+    "Decant replaced it in Steam. Restore puts it back and removes Decant from Steam." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant hat sie in Steam ersetzt. Wiederherstellen legt sie zurück und entfernt Decant aus Steam."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant l’a remplacée dans Steam. La restauration la remet en place et retire Decant de Steam."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant l’ha sostituita in Steam. Il ripristino la rimette a posto e rimuove Decant da Steam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant 已在 Steam 中替换它。恢复会将其放回并从 Steam 中移除 Decant。"
           }
         }
       }
@@ -8418,6 +8474,93 @@
         }
       }
     },
+    "NotProton" : {
+      "shouldTranslate" : false
+    },
+    "NotProton is open. Quit it, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton ist geöffnet. Beende es und versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton est ouvert. Quittez-le, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton è aperto. Chiudilo e riprova."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton 正在运行。请退出后重试。"
+          }
+        }
+      }
+    },
+    "NotProton's files are back. Open NotProton and install it into Steam." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dateien von NotProton sind zurück. Öffne NotProton und installiere es in Steam."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers de NotProton sont de retour. Ouvrez NotProton et installez-le dans Steam."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I file di NotProton sono tornati. Apri NotProton e installalo in Steam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton 的文件已放回。请打开 NotProton 并安装到 Steam。"
+          }
+        }
+      }
+    },
+    "NotProton's files are back. Steam could not be restored, so reinstall it from steampowered.com first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dateien von NotProton sind zurück. Steam konnte nicht wiederhergestellt werden; installiere es zuerst neu von steampowered.com."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers de NotProton sont de retour. Steam n’a pas pu être restauré : réinstallez-le d’abord depuis steampowered.com."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I file di NotProton sono tornati. Non è stato possibile ripristinare Steam: reinstallalo prima da steampowered.com."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton 的文件已放回。Steam 无法恢复，请先从 steampowered.com 重新安装。"
+          }
+        }
+      }
+    },
     "Nothing was running." : {
       "localizations" : {
         "de" : {
@@ -10574,6 +10717,90 @@
         }
       }
     },
+    "Restore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复"
+          }
+        }
+      }
+    },
+    "Restore NotProton" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton wiederherstellen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer NotProton"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina NotProton"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复 NotProton"
+          }
+        }
+      }
+    },
+    "Restore NotProton?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton wiederherstellen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer NotProton ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristinare NotProton?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复 NotProton？"
+          }
+        }
+      }
+    },
     "Restore Steam to its original state." : {
       "localizations" : {
         "de" : {
@@ -10626,6 +10853,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用此应用附带的文件恢复安装。"
+          }
+        }
+      }
+    },
+    "Restore…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复…"
           }
         }
       }
@@ -13349,6 +13604,34 @@
         }
       }
     },
+    "There is no NotProton backup to restore." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine NotProton-Sicherung zum Wiederherstellen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune sauvegarde de NotProton à restaurer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c’è un backup di NotProton da ripristinare."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可恢复的 NotProton 备份。"
+          }
+        }
+      }
+    },
     "There is no ntdll to patch at %@." : {
       "localizations" : {
         "de" : {
@@ -14474,6 +14757,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用此工具不会删除游戏存档。"
+          }
+        }
+      }
+    },
+    "Your NotProton setup is saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine NotProton-Einrichtung ist gesichert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre configuration NotProton est sauvegardée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua configurazione di NotProton è salvata"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的 NotProton 设置已保存"
           }
         }
       }

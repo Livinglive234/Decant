@@ -4,14 +4,8 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
-	<key>CFBundleLocalizations</key>
-	<array>
-		<string>en</string>
-		<string>de</string>
-		<string>fr</string>
-		<string>it</string>
-		<string>zh-Hans</string>
-	</array>
+	<key>CFBundleDisplayName</key>
+	<string>Decant</string>
 	<key>CFBundleExecutable</key>
 	<string>NotProtonApp</string>
 	<key>CFBundleIconFile</key>
@@ -22,9 +16,15 @@
 	<string>com.notproton.NotProton</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>it</string>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleName</key>
-	<string>Decant</string>
-	<key>CFBundleDisplayName</key>
 	<string>Decant</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
@@ -40,5 +40,9 @@
 	<true/>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>SUFeedURL</key>
+	<string>https://github.com/Livinglive234/Decant/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>6c3e4hSx4yM1WX8kbl1sP/nzkAZF2q9BB1NOEgekZTQ=</string>
 </dict>
 </plist>

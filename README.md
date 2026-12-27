@@ -6,6 +6,12 @@ Decant runs Windows games from the macOS Steam client. It is a fork of
 [NotProton](https://github.com/NotProtonNot/NotProton) and is not made or supported by its authors.
 Report problems with Decant here, not upstream.
 
+## Coming from NotProton
+
+Decant replaces NotProton in Steam. On first install it sets your NotProton app and files aside
+(in `~/Library/Application Support/Decant-NotProton-backup`), and **Restore** in the app puts them
+back. Quit NotProton before installing.
+
 ## What is different from NotProton
 
 - **Ships its own Wine.** Stock Wine 11.0 with CrossOver 26.3.0's published changes. CrossOver is not required.
@@ -18,7 +24,7 @@ An Apple silicon Mac, macOS 15 or later, Rosetta, and the Steam client.
 
 ## Install
 
-1. Download `Decant.zip` from the [latest release](https://github.com/Livinglive234/NotProton/releases/latest) and move `Decant.app` to Applications.
+1. Download `Decant.zip` from the [latest release](https://github.com/Livinglive234/Decant/releases/latest) and move `Decant.app` to Applications.
 2. The app is not notarized by Apple. If macOS blocks it, open **System Settings → Privacy & Security** and choose **Open Anyway**.
 3. Close Steam, open Decant and click **Install**. Allow it under **App Management** when asked.
 4. In Steam, open a game's **Properties → Compatibility** and pick **Wine 11.0 (Decant)** or CrossOver.
