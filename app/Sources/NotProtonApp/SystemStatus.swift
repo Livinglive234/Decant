@@ -306,11 +306,28 @@ final class SystemStatus {
         outcome = nil
         activity = D3DMetal.step
         defer { activity = nil }
+        let image = D3DMetal.diskImage(behind: picked)
         do {
             try await Task.detached(priority: .userInitiated) { try D3DMetal.importToolkit(from: picked) }.value
             d3dmetalImported = true
             outcome = String(localized: "D3DMetal imported. It is used from the next game launch.")
             AppLog.note("d3dmetal imported from \(picked.path(percentEncoded: false))")
+            if let image { offerToTrash(image) }
+        } catch {
+            setFailure(error)
+        }
+    }
+
+    private func offerToTrash(_ image: (file: URL, mount: URL?)) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Move \(image.file.lastPathComponent) to the Trash?")
+        alert.informativeText = String(localized: "D3DMetal has been copied, so the disk image is no longer needed. The space is freed when you empty the Trash.")
+        alert.addButton(withTitle: String(localized: "Keep"))
+        alert.addButton(withTitle: String(localized: "Move to Trash"))
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
+        do {
+            try D3DMetal.trash(image)
+            AppLog.note("d3dmetal disk image trashed")
         } catch {
             setFailure(error)
         }

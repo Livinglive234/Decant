@@ -31,6 +31,36 @@ enum D3DMetal {
         return nil
     }
 
+    // The disk image behind what was picked: the file itself, or the one mounted there.
+    static func diskImage(behind source: URL) -> (file: URL, mount: URL?)? {
+        if source.pathExtension.lowercased() == "dmg" { return (source, nil) }
+        guard let result = try? Shell.run("/usr/bin/hdiutil", ["info", "-plist"]), result.status == 0 else { return nil }
+        return diskImage(behind: source, info: Data(result.stdout.utf8))
+    }
+
+    static func diskImage(behind source: URL, info: Data) -> (file: URL, mount: URL?)? {
+        guard let plist = try? PropertyListSerialization.propertyList(from: info, format: nil) as? [String: Any],
+              let images = plist["images"] as? [[String: Any]] else { return nil }
+        let picked = source.standardizedFileURL.pathComponents
+        for image in images {
+            guard let path = image["image-path"] as? String,
+                  let entities = image["system-entities"] as? [[String: Any]] else { continue }
+            for mount in entities.compactMap({ $0["mount-point"] as? String }) {
+                let root = URL(filePath: mount).standardizedFileURL
+                if picked.starts(with: root.pathComponents) { return (URL(filePath: path), root) }
+            }
+        }
+        return nil
+    }
+
+    // To the Trash, not erased, so a wrong choice can be undone.
+    static func trash(_ image: (file: URL, mount: URL?)) throws {
+        if let mount = image.mount {
+            _ = try? Shell.run("/usr/bin/hdiutil", ["detach", mount.path(percentEncoded: false)])
+        }
+        try FileManager.default.trashItem(at: image.file, resultingItemURL: nil)
+    }
+
     // Takes a folder, or Apple's disk image, which holds the toolkit in a second image.
     static func importToolkit(from source: URL, to destination: URL = folder) throws {
         var mounted: [URL] = []

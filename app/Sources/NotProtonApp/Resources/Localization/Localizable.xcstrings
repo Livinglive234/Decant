@@ -4467,6 +4467,34 @@
         }
       }
     },
+    "D3DMetal has been copied, so the disk image is no longer needed. The space is freed when you empty the Trash." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal wurde kopiert, das Image wird nicht mehr benötigt. Der Speicherplatz wird beim Entleeren des Papierkorbs frei."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal a été copié, l’image disque n’est plus nécessaire. L’espace est libéré lorsque vous videz la corbeille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal è stato copiato, l’immagine disco non serve più. Lo spazio si libera quando svuoti il Cestino."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal 已复制，不再需要该磁盘映像。清倒废纸篓后才会释放空间。"
+          }
+        }
+      }
+    },
     "D3DMetal imported. It is used from the next game launch." : {
       "localizations" : {
         "de" : {
@@ -6766,6 +6794,34 @@
         }
       }
     },
+    "Keep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserva"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留"
+          }
+        }
+      }
+    },
     "Keeping the shipped %@ failed. " : {
       "localizations" : {
         "de" : {
@@ -7462,6 +7518,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多操作，%@"
+          }
+        }
+      }
+    },
+    "Move %@ to the Trash?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in den Papierkorb legen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer %@ dans la corbeille ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spostare %@ nel Cestino?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要将 %@ 移到废纸篓吗？"
           }
         }
       }
