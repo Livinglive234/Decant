@@ -2,7 +2,7 @@
 
 ## This fork: its own Wine, no CrossOver needed
 
-This fork ships a runtime built from stock Wine 11.0 with CrossOver 26.3.0's published changes, plus GStreamer, DXMT, DXVK and Apple's D3DMetal. It needs an Apple silicon Mac with Rosetta. Install it from this repository's releases, open the app, install, and pick **Wine 11.0 (NotProton)** as the compatibility tool. If CrossOver is installed it is set up too and is the default tool.
+This fork ships a runtime built from stock Wine 11.0 with CrossOver 26.3.0's published changes, plus Wine Mono, Wine Gecko, GStreamer, DXMT, DXVK and Apple's D3DMetal. It needs an Apple silicon Mac with Rosetta. Install it from this repository's releases, open the app, install, and pick **Wine 11.0 (NotProton)** as the compatibility tool. If CrossOver is installed it is set up too and is the default tool.
 
 **Optional game fixes.** CrossOver's per-game fix database is not included. With an activated CrossOver 26 installed it is used automatically. Otherwise, or to override it, the app's Status page opens the folder for it (`~/Library/Application Support/notproton/database`); `README.txt` there lists the files. Games run without it.
 

@@ -26,6 +26,12 @@ fetch dxmt.tar.gz https://github.com/3Shain/dxmt/releases/download/v0.81/dxmt-v0
     476e59eccd974c3dc74510ea8a9d8d923684414ff1a67c3c76d919cc05eccbe3
 fetch dxvk.tar.gz https://github.com/Gcenx/DXVK-macOS/releases/download/v1.10.3-20230507-repack/dxvk-macOS-async-v1.10.3-20230507-repack-builtin.tar.gz \
     810b1e5caf8ce975b784fae866a130ad23fa0ea233b0e5609cbc4a45f3ef6f00
+fetch mono.tar.xz https://dl.winehq.org/wine/wine-mono/10.4.1/wine-mono-10.4.1-x86.tar.xz \
+    a16606ef0724202e6a6848ece6e0cbba64d11e2f11aefe744af1d93c6d9f99bb
+fetch wine-gecko-2.47.4-x86.msi https://dl.winehq.org/wine/wine-gecko/2.47.4/wine-gecko-2.47.4-x86.msi \
+    26cecc47706b091908f7f814bddb074c61beb8063318e9efc5a7f789857793d6
+fetch wine-gecko-2.47.4-x86_64.msi https://dl.winehq.org/wine/wine-gecko/2.47.4/wine-gecko-2.47.4-x86_64.msi \
+    e590b7d988a32d6aa4cf1d8aa3aa3d33766fdd4cf4c89c2dcc2095ecb28d066f
 
 tmp=$WORK/pack
 rm -rf "$dist" "$tmp"
@@ -132,6 +138,12 @@ done
 
 # D3DMetal goes in after the thinning above, so Apple's files stay as they are
 cp -Rp "$here/../third_party/apple_gptk" "$root/lib64/apple_gptk"
+
+# .NET and HTML support. Without these every new prefix stops on an install dialog.
+# The versions are the ones dlls/appwiz.cpl/addons.c asks for.
+mkdir -p "$root/share/wine/mono" "$root/share/wine/gecko"
+tar -xf "$dl/mono.tar.xz" -C "$root/share/wine/mono"
+cp "$dl"/wine-gecko-2.47.4-x86*.msi "$root/share/wine/gecko/"
 
 # CrossOver's game fixes, which the launch script gathers into NotProton/database-active
 mkdir -p "$root/share/crossover/data"
