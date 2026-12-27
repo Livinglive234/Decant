@@ -326,4 +326,9 @@ struct RunnerInstallerTests {
         #expect(RunnerStore.state(runners: runners, verify: { _, _ in [] })
             == .ready(builds: [version]))
     }
+    @Test("The bundled Wine is not checked against CrossOver's pins")
+    func bundledWineNeedsNoPins() throws {
+        try RunnerInstaller.verifyClone(build: SupportedRunners.wine, root: URL(filePath: "/nonexistent"))
+    }
+
 }
