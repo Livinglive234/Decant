@@ -118,9 +118,15 @@ find "$root" -type f \( -name '*.so' -o -name '*.dylib' -o -name wine -o -name w
     dir=${f%/*}
     up=$(python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))' "$lib64" "$dir")
     install_name_tool -add_rpath "@loader_path/$up" "$f" 2>/dev/null || true
-    case "$f" in */bin/wineserver)
-        install_name_tool -change "$WORK/deps-lib/libinotify.0.dylib" @rpath/libinotify.0.dylib "$f" ;;
-    esac
+    # Nothing may point back into this machine's build folder
+    for d in $(otool -L "$f" | tail -n +2 | awk '{print $1}' | grep -E "^(/opt/|$WORK)"); do
+        if [ "$d" = "$(otool -D "$f" | sed -n 2p)" ]; then
+            install_name_tool -id "@rpath/${d##*/}" "$f"
+        else
+            [ -e "$lib64/${d##*/}" ] || { echo "$f needs $d, which is not packaged" >&2; exit 1; }
+            install_name_tool -change "$d" "@rpath/${d##*/}" "$f"
+        fi
+    done
     codesign -f -s - "$f" 2>/dev/null
 done
 
@@ -147,6 +153,11 @@ cat >"$tmp/wine.entitlements" <<'PLIST'
 PLIST
 codesign -f -s - --options runtime --entitlements "$tmp/wine.entitlements" "$root/lib/wine/x86_64-unix/wine"
 
+if find "$root" -type f \( -name '*.so' -o -name '*.dylib' -o -name wine -o -name wineserver \) -exec otool -L {} + |
+        grep -E "^[[:space:]]+(/Applications/|/opt/|/usr/local/|$WORK)"; then
+    echo "the runtime links outside itself" >&2
+    exit 1
+fi
 rm -rf "$tmp"
 XZ_OPT='-T0 -6' tar -cJf "$WORK/runtime.tar.xz" -C "$dist" CrossOver
 echo "==> wrote $WORK/runtime.tar.xz"
