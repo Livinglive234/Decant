@@ -18,7 +18,8 @@ enum WineRunner {
     static var databaseFolder: URL { SupportPaths.runners.deletingLastPathComponent().appending(path: "database") }
 
     private static let databaseReadme = """
-        CrossOver's per-game fixes are not part of NotProton. If you have them, put these files here:
+        CrossOver's per-game fixes are not part of NotProton. They are taken from your activated CrossOver 26
+        when it is installed. To supply or override them, put these files here:
 
           cxcompatdb.so    from CrossOver.app/Contents/SharedSupport/CrossOver/lib/wine/x86_64-unix
           tie.pub          from CrossOver.app/Contents/SharedSupport/CrossOver/share/crossover/data

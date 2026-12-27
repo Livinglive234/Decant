@@ -127,10 +127,10 @@ done
 # D3DMetal goes in after the thinning above, so Apple's files stay as they are
 cp -Rp "$here/../third_party/apple_gptk" "$root/lib64/apple_gptk"
 
-# The user's own CrossOver game fixes, if they add any to NotProton/database
+# CrossOver's game fixes, which the launch script gathers into NotProton/database-active
 mkdir -p "$root/share/crossover/data"
-ln -s ../../../../../../database/cxcompatdb.so "$root/lib/wine/x86_64-unix/cxcompatdb.so"
-ln -s ../../../../../../database/tie.pub "$root/share/crossover/data/tie.pub"
+ln -s ../../../../../../database-active/cxcompatdb.so "$root/lib/wine/x86_64-unix/cxcompatdb.so"
+ln -s ../../../../../../database-active/tie.pub "$root/share/crossover/data/tie.pub"
 
 # The loader takes DYLD_* variables from the launch script
 cat >"$tmp/wine.entitlements" <<'PLIST'

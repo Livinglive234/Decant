@@ -92,12 +92,14 @@ enum SupportedRunners {
 
     // First entry is what windows-only games get when Steam has no mapping.
     static let toolPreference = [
-        legacyToolName, "notproton-wine", "notproton-fex", "notproton-fex-rosetta", "notproton-preview",
+        legacyToolName, "notproton-fex", "notproton-fex-rosetta", "notproton-preview",
         "notproton-fex-41069", "notproton-fex-rosetta-41069", "notproton-preview-41069",
         "notproton-fex-41073", "notproton-fex-rosetta-41073", "notproton-preview-41073",
         "notproton-fex-41303", "notproton-fex-rosetta-41303", "notproton-preview-41303",
         "notproton-fex-41428", "notproton-fex-rosetta-41428", "notproton-preview-41428",
         "notproton-fex-41531", "notproton-fex-rosetta-41531", "notproton-preview-41531", "notproton-26.3",
+        // Last, so an installed CrossOver is what games get by default.
+        "notproton-wine",
     ]
 
     static let legacyToolName = "notproton"

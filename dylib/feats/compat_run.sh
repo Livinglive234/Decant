@@ -1877,9 +1877,37 @@ if [ -n "$np_variant" ]; then
   fi
 fi
 export CX_ROOT
-# Our own Wine reaches the user's CrossOver game fixes through links into this folder.
-if [ "$np_build" = 11.0 ] && [ -f "$np_support/database/compatdb-26.dat" ]; then
-  export CX_HOME="$np_support/database"
+# Our own Wine reads CrossOver's game fixes through links into database-active. A file the user
+# put in database wins, and otherwise it comes from their activated CrossOver 26. Copies stay
+# after CrossOver is removed.
+if [ "$np_build" = 11.0 ]; then
+  np_db="$np_support/database-active"
+  np_cx=""
+  if [ -f "$HOME/Library/Preferences/com.codeweavers.CrossOver.license" ]; then
+    for np_app in /Applications/CrossOver*.app "$HOME"/Applications/CrossOver*.app; do
+      case "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$np_app/Contents/Info.plist" 2>/dev/null)" in
+        26.*) np_cx="$np_app/Contents/SharedSupport/CrossOver"; break ;;
+      esac
+    done
+  fi
+  np_cxhome="$HOME/Library/Application Support/CrossOver"
+  mkdir -p "$np_db"
+  for np_from in "${np_cx:+$np_cx/lib/wine/x86_64-unix/cxcompatdb.so}" \
+    "${np_cx:+$np_cx/share/crossover/data/tie.pub}" \
+    "$np_cxhome/compatdb-26.dat" "$np_cxhome/compatdb-26.dat.sha256" \
+    "$np_cxhome/cxfixes.xml" "$np_cxhome/cxfixes.xml.sha256"; do
+    [ -n "$np_from" ] || continue
+    np_name=${np_from##*/}
+    [ ! -f "$np_support/database/$np_name" ] || np_from="$np_support/database/$np_name"
+    [ -f "$np_from" ] || continue
+    cmp -s "$np_from" "$np_db/$np_name" || cp -f "$np_from" "$np_db/$np_name"
+  done
+  # Files only the user has, when there is no CrossOver to name them
+  for np_name in cxcompatdb.so tie.pub; do
+    np_from="$np_support/database/$np_name"
+    [ ! -f "$np_from" ] || cmp -s "$np_from" "$np_db/$np_name" || cp -f "$np_from" "$np_db/$np_name"
+  done
+  [ ! -f "$np_db/compatdb-26.dat" ] || export CX_HOME="$np_db"
 fi
 # CrossOver initializes Rosetta's Windows thread-state support even without D3DMetal.
 if [ -f "$CX_ROOT/lib64/apple_gptk/external/libd3dshared.dylib" ]; then

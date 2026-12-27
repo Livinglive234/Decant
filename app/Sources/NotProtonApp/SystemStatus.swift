@@ -525,21 +525,23 @@ final class SystemStatus {
                     try WineRunner.install { progress($0.label) }
                 }.value
             }
-            let install = bundled ? nil : usableCrossOver
+            let install = usableCrossOver
             let state = await Task.detached(priority: .userInitiated) {
                 (runner: RunnerStore.state(),
                  payload: PayloadInspector.inspect(),
                  license: install.map { CrossOverLicense.check(crossOverRoot: $0.crossOverRoot) })
             }.value
 
-            if let install, state.license?.licensed == true, state.runner == .none {
+            // Set up CrossOver too when there is one, even beside the bundled Wine
+            let hasCrossOver = state.runner.builds.contains { $0 != SupportedRunners.wine.id }
+            if let install, state.license?.licensed == true, !hasCrossOver {
                 progress(String(localized: "Setting up compatibility tool"))
                 // A tool that came up is the expected case and goes unsaid. Failure
                 // throws, and an unactivated CrossOver is reported below.
                 _ = try await Task.detached(priority: .userInitiated) {
                     try RunnerSetup.run(from: install) { progress($0.label) }
                 }.value
-            } else if install != nil, state.license?.licensed == false, state.runner == .none {
+            } else if install != nil, state.license?.licensed == false, !hasCrossOver {
                 // Not a failure, NotProton was installed but without a compatibility tool
                 parts.append(Self.toolNotActivated)
             }
