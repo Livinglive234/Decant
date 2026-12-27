@@ -1,7 +1,7 @@
 #!/bin/sh
 # Assembles the runtime the app installs, from a finished ./build.sh:
 # Wine, the support libraries, GStreamer, DXMT and DXVK, laid out the way the
-# launch script expects (CrossOver/bin, lib, lib64, share).
+# launch script expects (Wine/bin, lib, lib64, share).
 #
 #   ./package.sh          writes $WORK/runtime.tar.xz
 #
@@ -12,7 +12,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-/private/tmp/notproton-wine}
 dl=$WORK/downloads
 dist=$WORK/dist
-root=$dist/CrossOver
+root=$dist/Wine
 lib64=$root/lib64
 
 fetch() {
@@ -36,7 +36,7 @@ tmp=$WORK/pack
 rm -rf "$dist" "$tmp"
 mkdir -p "$tmp/gst" "$tmp/media" "$tmp/dxmt" "$tmp/dxvk"
 
-make -C "$WORK/build" install-lib DESTDIR="$dist" prefix=/CrossOver >"$tmp/install.log" 2>&1
+make -C "$WORK/build" install-lib DESTDIR="$dist" prefix=/Wine >"$tmp/install.log" 2>&1
 mkdir -p "$lib64/gstreamer-1.0"
 
 # Video and audio playback. These two need GStreamer and FFmpeg headers to
@@ -174,5 +174,5 @@ if find "$root" -type f \( -name '*.so' -o -name '*.dylib' -o -name wine -o -nam
     exit 1
 fi
 rm -rf "$tmp"
-XZ_OPT='-T0 -6' tar -cJf "$WORK/runtime.tar.xz" -C "$dist" CrossOver
+XZ_OPT='-T0 -6' tar -cJf "$WORK/runtime.tar.xz" -C "$dist" Wine
 echo "==> wrote $WORK/runtime.tar.xz"

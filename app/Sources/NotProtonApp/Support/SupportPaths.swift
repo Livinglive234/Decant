@@ -66,8 +66,22 @@ enum SupportPaths {
     // Read by the dylib at Steam launch, in np_compat_load_tool_list.
     static var toolList: URL { support.appending(path: "tools") }
 
+    // Only a copy made from the user's CrossOver is named for it. The bundled Wine is just Wine.
+    static func runnerFolderName(forBuild build: String) -> String {
+        build == SupportedRunners.wine.id ? "wine-\(build)" : "crossover-\(build)"
+    }
+
+    static func runnerPayloadName(forBuild build: String) -> String {
+        build == SupportedRunners.wine.id ? "Wine" : "CrossOver"
+    }
+
+    static func runnerBuild(fromFolderName name: String) -> String? {
+        if name == runnerFolderName(forBuild: SupportedRunners.wine.id) { return SupportedRunners.wine.id }
+        return name.hasPrefix("crossover-") ? String(name.dropFirst("crossover-".count)) : nil
+    }
+
     static func runnerRoot(forBuild build: String, runners: URL = SupportPaths.runners) -> URL {
-        runners.appending(path: "crossover-\(build)")
+        runners.appending(path: runnerFolderName(forBuild: build))
     }
 
     static func crossOverRoot(inBundle bundle: URL) -> URL {
@@ -75,7 +89,7 @@ enum SupportPaths {
     }
 
     static func clonedRoot(forBuild build: String, runners: URL = SupportPaths.runners) -> URL {
-        runnerRoot(forBuild: build, runners: runners).appending(path: "CrossOver")
+        runnerRoot(forBuild: build, runners: runners).appending(path: runnerPayloadName(forBuild: build))
     }
 
     static func prefixTemplates(forBuild build: String, in library: SteamLibrary) -> [URL] {
@@ -87,7 +101,7 @@ enum SupportPaths {
     }
 
     static func prefixTemplateName(forBuild build: String, flavor: CompatTool.Flavor) -> String {
-        "crossover-\(build)-\(flavor.unixDir)"
+        "\(runnerFolderName(forBuild: build))-\(flavor.unixDir)"
     }
 
     static let prefixTemplateFolder = "notproton-template"
@@ -96,7 +110,7 @@ enum SupportPaths {
     // Variant templates are named <slot>+<variant names>.
     static func isPrefixTemplateName(_ name: String) -> Bool {
         let slot = name.prefix { $0 != "+" }
-        return slot.wholeMatch(of: #/crossover-[A-Za-z0-9.-]+-(x86_64|aarch64)-unix/#) != nil
+        return slot.wholeMatch(of: #/(crossover|wine)-[A-Za-z0-9.-]+-(x86_64|aarch64)-unix/#) != nil
             && (slot.count == name.count || name.dropFirst(slot.count).wholeMatch(of: #/(\+[A-Za-z0-9._-]+)+/#) != nil)
     }
     static let bridgeCacheFolder = "bridge"

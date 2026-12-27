@@ -1301,8 +1301,8 @@ diff -ruN src-stock/wine-11.0/dlls/ieframe/iexplore.c src-cx/sources/wine/dlls/i
  
  /* Windows uses "Microsoft Internet Explorer" */
 -static const WCHAR wszWineInternetExplorer[] = L"Wine Internet Explorer";
-+/* CrossOver: We use "CrossOver Web Browser" */
-+static const WCHAR wszWineInternetExplorer[] = L"CrossOver Web Browser";
++/* CrossOver: We use "Wine Web Browser" */
++static const WCHAR wszWineInternetExplorer[] = L"Wine Web Browser";
  
  static LONG obj_cnt;
  static DWORD dde_inst;
@@ -20024,7 +20024,7 @@ diff -ruN src-stock/wine-11.0/programs/iexplore/iexplore.inf src-cx/sources/wine
  HKLM,"Software\Microsoft\Internet Explorer","Version",,"9.11.9600.18376"
  HKLM,"Software\Microsoft\Internet Explorer","W2kVersion",,"9.11.9600.18376"
  HKLM,"Software\Microsoft\Internet Explorer","svcVersion",,"11.0.9600.18376"
-+HKLM,"Software\Microsoft\Windows\CurrentVersion\Uninstall\CXHTML","DisplayName",,"CrossOver HTML engine"
++HKLM,"Software\Microsoft\Windows\CurrentVersion\Uninstall\CXHTML","DisplayName",,"Wine HTML engine"
 +HKLM,"Software\Microsoft\Windows\CurrentVersion\Uninstall\CXHTML","UninstallString",,"iexplore -unregserver"
  
  

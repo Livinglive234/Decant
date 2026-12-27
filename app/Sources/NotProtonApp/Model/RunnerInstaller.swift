@@ -61,7 +61,7 @@ enum RunnerInstaller {
             try? fm.removeItem(at: staging)
             defer { try? fm.removeItem(at: staging) }
             try copyPayload(from: install.crossOverRoot, to: staging)
-            try verifyClone(build: build, root: staging.appending(path: "CrossOver"))
+            try verifyClone(build: build, root: staging.appending(path: SupportPaths.runnerPayloadName(forBuild: build.id)))
             guard occupied else {
                 try fm.moveItem(at: staging, to: target)
                 return
@@ -140,7 +140,7 @@ enum RunnerInstaller {
     static func removeLeftoverRemovals(runners: URL) {
         let fm = FileManager.default
         let entries = (try? fm.contentsOfDirectory(at: runners, includingPropertiesForKeys: nil)) ?? []
-        for entry in entries where entry.lastPathComponent.hasPrefix(".crossover-")
+        for entry in entries where (entry.lastPathComponent.hasPrefix(".crossover-") || entry.lastPathComponent.hasPrefix(".wine-"))
             && entry.lastPathComponent.hasSuffix(".removing") {
             try? fm.removeItem(at: entry)
         }

@@ -16,6 +16,19 @@ enum D3DMetal {
         FileManager.default.fileExists(atPath: folder.appending(path: framework).path(percentEncoded: false))
     }
 
+    // The places the launch script borrows a copy from when nothing was imported.
+    static func inCrossOver(
+        applications: [URL] = [URL(filePath: "/Applications"), URL.homeDirectory.appending(path: "Applications")]
+    ) -> Bool {
+        applications.contains { folder in
+            let apps = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+            return apps.contains { app in
+                app.lastPathComponent.hasPrefix("CrossOver") && app.pathExtension == "app"
+                    && isImported(app.appending(path: "Contents/SharedSupport/CrossOver/lib64/apple_gptk"))
+            }
+        }
+    }
+
     // Accepts the folder holding external/ and wine/, or anything above it.
     static func libraryFolder(in root: URL) -> URL? {
         let fm = FileManager.default

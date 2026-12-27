@@ -23,6 +23,7 @@ struct NotProtonApp: App {
                 .environment(status)
                 .environment(prefixes)
                 .environment(plugins)
+                .task { await status.warnIfD3DMetalMissing() }
                 .frame(minWidth: 720, minHeight: 460)
                 // Status never shows the prefix banner, so a result that lands there is kept
                 .onChange(of: pane) { old, _ in if old != .status { prefixes.forgetOutcome() } }

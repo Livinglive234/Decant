@@ -3876,6 +3876,34 @@
         }
       }
     },
+    "Compatibility tools" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompatibilitätstools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils de compatibilité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strumenti di compatibilità"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兼容工具"
+          }
+        }
+      }
+    },
     "Component list unreadable." : {
       "localizations" : {
         "de" : {
@@ -4519,6 +4547,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已导入 D3DMetal，将从下次启动游戏时使用。"
+          }
+        }
+      }
+    },
+    "D3DMetal is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal fehlt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal est absent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal non è presente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少 D3DMetal"
           }
         }
       }
@@ -5642,6 +5698,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成"
+          }
+        }
+      }
+    },
+    "Download from Apple" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Apple laden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger chez Apple"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarica da Apple"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Apple 下载"
           }
         }
       }
@@ -8078,6 +8162,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无"
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht jetzt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以后再说"
           }
         }
       }
@@ -14197,6 +14309,34 @@
     },
     "Winetricks…" : {
       "shouldTranslate" : false
+    },
+    "Without Apple's D3DMetal, performance can suffer greatly, and some DirectX 12 games may not start.\n\nDownload the Game Porting Toolkit from Apple, then import its disk image here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Apples D3DMetal kann die Leistung stark leiden, und manche DirectX-12-Spiele starten möglicherweise nicht.\n\nLade das Game Porting Toolkit von Apple und importiere dann hier das Image."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans D3DMetal d’Apple, les performances peuvent fortement se dégrader et certains jeux DirectX 12 risquent de ne pas démarrer.\n\nTéléchargez le Game Porting Toolkit chez Apple, puis importez son image disque ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza D3DMetal di Apple le prestazioni possono peggiorare molto e alcuni giochi DirectX 12 potrebbero non avviarsi.\n\nScarica il Game Porting Toolkit da Apple, quindi importa qui la sua immagine disco."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果没有 Apple 的 D3DMetal，性能可能会大幅下降，部分 DirectX 12 游戏可能无法启动。\n\n请从 Apple 下载 Game Porting Toolkit，然后在此导入其磁盘映像。"
+          }
+        }
+      }
     },
     "Year" : {
       "localizations" : {

@@ -369,7 +369,7 @@ struct StatusView: View {
             Section {
                 crossOverSection(snapshot)
             } header: {
-                Text("CrossOver")
+                Text("Compatibility tools")
             } footer: {
                 HStack {
                     Spacer()

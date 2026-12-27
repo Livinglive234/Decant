@@ -32,7 +32,7 @@ fetch wine-runtime.tar.xz https://github.com/Gcenx/macOS_Wine_builds/releases/do
 if [ ! -d "$WORK/wine" ]; then
     mkdir "$WORK/unpack"
     tar -xf "$dl/wine-11.0.tar.xz" -C "$WORK/unpack"
-    patch -d "$WORK/unpack/wine-11.0" -p2 -s < "$here/patches/0001-crossover-26.3.0.patch"
+    patch -d "$WORK/unpack/wine-11.0" -p2 -s < "$here/patches/0001-codeweavers-wine-26.3.0.patch"
     patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0002-notproton-steam-bridge.patch"
     patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0003-notproton-graphics-backend.patch"
     mv "$WORK/unpack/wine-11.0" "$WORK/wine"

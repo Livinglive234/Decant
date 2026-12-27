@@ -1146,6 +1146,11 @@ static int var_wine_path(const char *p) {
 }
 
 // Overwriting a file Wine ships ties a variant to its build. New files and DXMT or D3DMetal folders don't.
+// The bundled Wine is <runner>/Wine. Copies of the user's CrossOver are <runner>/CrossOver.
+static const char *var_payload(const char *runner) {
+    return strstr(runner, "/wine-11.0") ? "Wine" : "CrossOver";
+}
+
 static int var_wine_hit(const np_var_t *v, const char *runner, const char *rel, int depth,
                         char *hit, size_t size) {
     char dir[2048], path[2048], land[2048], at[4096];
@@ -1169,7 +1174,7 @@ static int var_wine_hit(const np_var_t *v, const char *runner, const char *rel, 
         if (!S_ISREG(st.st_mode)) continue;
         var_norm(land, sizeof(land), v->dst, path);
         if (!var_wine_path(land)) continue;
-        snprintf(at, sizeof(at), "%s/CrossOver/%s", runner, land);
+        snprintf(at, sizeof(at), "%s/%s/%s", runner, var_payload(runner), land);
         if (stat(at, &st) == 0 && S_ISREG(st.st_mode)) {
             snprintf(hit, size, "%s", land);
             found = 1;
@@ -1197,7 +1202,7 @@ static int var_fits(const np_var_t *v, const char *runner, const char *arch) {
     int lands = 0, named = 0, matched = 0, native = 0;
 
     // CrossOver's lib/dxvk has no arm64 folder, FEX only loads its i386 DLLs
-    if (snprintf(at, sizeof(at), "%s/CrossOver/%s", runner, v->dst) < (int)sizeof(at)
+    if (snprintf(at, sizeof(at), "%s/%s/%s", runner, var_payload(runner), v->dst) < (int)sizeof(at)
         && (d = opendir(at))) {
         while ((de = readdir(d))) {
             const char *a = var_arch_of(de->d_name);
@@ -1216,12 +1221,12 @@ static int var_fits(const np_var_t *v, const char *runner, const char *arch) {
         if (snprintf(path, sizeof(path), "%s/%s", v->src, de->d_name) >= (int)sizeof(path)) continue;
         if (lstat(path, &st) != 0) continue;
         if (S_ISREG(st.st_mode)) {
-            if (snprintf(at, sizeof(at), "%s/CrossOver/%s", runner, v->dst) < (int)sizeof(at)
+            if (snprintf(at, sizeof(at), "%s/%s/%s", runner, var_payload(runner), v->dst) < (int)sizeof(at)
                 && var_is_dir(at)) lands = 1;
             continue;
         }
         if (!S_ISDIR(st.st_mode) || !var_holds_file(path, 0)) continue;
-        here = snprintf(at, sizeof(at), "%s/CrossOver/%s/%s", runner, v->dst, de->d_name)
+        here = snprintf(at, sizeof(at), "%s/%s/%s/%s", runner, var_payload(runner), v->dst, de->d_name)
                < (int)sizeof(at) && var_is_dir(at);
         if (here) lands = 1;
         if ((a = var_arch_of(de->d_name))) {
@@ -1234,7 +1239,7 @@ static int var_fits(const np_var_t *v, const char *runner, const char *arch) {
     closedir(d);
     // A remove lands when the runner has what it names.
     for (const char *r = v->removes; *r; r += strlen(r) + 1) {
-        if (snprintf(at, sizeof(at), "%s/CrossOver/%s/%s", runner, v->dst, r) >= (int)sizeof(at)) continue;
+        if (snprintf(at, sizeof(at), "%s/%s/%s/%s", runner, var_payload(runner), v->dst, r) >= (int)sizeof(at)) continue;
         if (lstat(at, &st) == 0) lands = 1;
     }
     return lands && (!named || matched);
@@ -1338,7 +1343,7 @@ static int var_apple_hit(const np_var_t *v, const char *runner, const char *rel,
         }
         if (!S_ISREG(st.st_mode)) continue;
         var_norm(land, sizeof(land), v->dst, path);
-        snprintf(at, sizeof(at), "%s/CrossOver/%s", runner, land);
+        snprintf(at, sizeof(at), "%s/%s/%s", runner, var_payload(runner), land);
         if (stat(at, &st) == 0 && S_ISREG(st.st_mode) && var_macho_restricted(at)) {
             snprintf(hit, size, "%s", land);
             found = 1;
@@ -1452,7 +1457,8 @@ static char *var_rows(const char *home, const var_tools_t *vt, int quiet, np_ref
         for (size_t t = 0; t < vt->count; t++) {
             char runner[2048];
             if (*list[i].builds && !var_has(list[i].builds, vt->build[t])) continue;
-            if (snprintf(runner, sizeof(runner), "%s/crossover-%s", runners, vt->build[t])
+            if (snprintf(runner, sizeof(runner), "%s/%s-%s", runners,
+                         strcmp(vt->build[t], "11.0") ? "crossover" : "wine", vt->build[t])
                 >= (int)sizeof(runner)) continue;
             if (!var_fits(&list[i], runner, vt->arch[t])) continue;
             if (!*list[i].builds && var_wine_hit(&list[i], runner, "", 0, hit, sizeof(hit))) {

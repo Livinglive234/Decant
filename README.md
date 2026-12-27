@@ -32,8 +32,8 @@ D3DMetal is Apple's software, so Decant does not distribute it. Download the
 **Status → D3DMetal → Import** and choose the disk image. If macOS wants you to accept Apple's license,
 open the image in Finder first and choose the mounted disk.
 
-With CrossOver installed, its copy is used without importing. Without either, games use DXMT, and
-some DirectX 12 games may run poorly or not at all.
+With CrossOver installed, its copy is used without importing. **Without either, performance can suffer
+greatly and some DirectX 12 games may not start.** Decant warns you at launch.
 
 ## Game fixes (optional)
 

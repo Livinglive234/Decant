@@ -318,6 +318,22 @@ final class SystemStatus {
         }
     }
 
+    func warnIfD3DMetalMissing() async {
+        guard WineRunner.bundledArchive != nil, !D3DMetal.isImported(), !D3DMetal.inCrossOver() else { return }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "D3DMetal is missing")
+        alert.informativeText = String(localized: "Without Apple's D3DMetal, performance can suffer greatly, and some DirectX 12 games may not start.\n\nDownload the Game Porting Toolkit from Apple, then import its disk image here.")
+        alert.addButton(withTitle: String(localized: "Download from Apple"))
+        alert.addButton(withTitle: String(localized: "Import\u{2026}"))
+        alert.addButton(withTitle: String(localized: "Not Now"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: NSWorkspace.shared.open(D3DMetal.downloadPage)
+        case .alertSecondButtonReturn: await importD3DMetal()
+        default: break
+        }
+    }
+
     private func offerToTrash(_ image: (file: URL, mount: URL?)) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Move \(image.file.lastPathComponent) to the Trash?")

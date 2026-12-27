@@ -7,12 +7,15 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 static int runner_has(const np_compat_tool_info_t *tool, const char *file) {
     const char *home = getenv("HOME");
     char rel[256], path[1024];
-    if (!home || snprintf(rel, sizeof rel, "runners/crossover-%s/CrossOver/lib/%s", tool->build, file)
+    int ours = strcmp(tool->build, "11.0") == 0;
+    if (!home || snprintf(rel, sizeof rel, "runners/%s-%s/%s/lib/%s", ours ? "wine" : "crossover",
+                          tool->build, ours ? "Wine" : "CrossOver", file)
                      >= (int)sizeof rel)
         return 0;
     np_support_path(path, sizeof path, home, rel);

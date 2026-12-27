@@ -44,9 +44,10 @@ enum RunnerStore {
     static func variantEntries(ofBuild build: String, in runners: URL) -> [URL] {
         let entries = (try? FileManager.default.contentsOfDirectory(
             at: runners, includingPropertiesForKeys: nil)) ?? []
+        let folder = SupportPaths.runnerFolderName(forBuild: build)
         return entries.filter {
-            $0.lastPathComponent.hasPrefix("crossover-\(build)+")
-                || $0.lastPathComponent.hasPrefix(".crossover-\(build)+")
+            $0.lastPathComponent.hasPrefix("\(folder)+")
+                || $0.lastPathComponent.hasPrefix(".\(folder)+")
         }
     }
 
@@ -55,8 +56,8 @@ enum RunnerStore {
         let entries = (try? fm.contentsOfDirectory(at: runners, includingPropertiesForKeys: nil)) ?? []
         return entries
             .map(\.lastPathComponent)
-            .filter { $0.hasPrefix("crossover-") && !$0.contains("+") }
-            .map { String($0.dropFirst("crossover-".count)) }
+            .filter { !$0.contains("+") }
+            .compactMap { SupportPaths.runnerBuild(fromFolderName: $0) }
             .sorted()
     }
 
@@ -147,8 +148,8 @@ enum CompatToolList {
         if !rows.isEmpty { return .nobody }
         let link = runners.appending(path: "current").path(percentEncoded: false)
         if let target = try? FileManager.default.destinationOfSymbolicLink(atPath: link),
-           let id = target.split(separator: "/").first(where: { $0.hasPrefix("crossover-") })
-               .map({ String($0.dropFirst("crossover-".count)) }),
+           let id = target.split(separator: "/")
+               .compactMap({ SupportPaths.runnerBuild(fromFolderName: String($0)) }).first,
            ids.contains(id), SupportedRunners.legacyHolders.contains(id) {
             return .build(id)
         }

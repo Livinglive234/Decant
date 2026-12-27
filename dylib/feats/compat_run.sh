@@ -356,6 +356,9 @@ if [ -n "$np_tool_dir" ] && [ -r "$np_tool_dir/build" ]; then
   read -r np_build < "$np_tool_dir/build" || np_build=""
 fi
 case "$np_build" in *[!A-Za-z0-9.-]*) np_build="" ;; esac
+# The bundled Wine lives in wine-11.0/Wine. Copies of the user's CrossOver keep its name.
+np_pfx=crossover np_sub=CrossOver
+[ "$np_build" != 11.0 ] || { np_pfx=wine np_sub=Wine; }
 np_display=$(sed -n 's/.*"display_name"[[:space:]]*"\(.*\)".*/\1/p' \
   "$np_tool_dir/compatibilitytool.vdf" 2>/dev/null | head -1) || np_display=""
 [ -n "$np_display" ] || np_display="CrossOver build ${np_build:-unknown}"
@@ -745,7 +748,7 @@ np_variant_fits() {
   np_v_named=0
   np_v_fits=0
   np_v_want_arch=$(np_variant_arch)
-  np_v_into="$np_support/runners/crossover-$np_build/CrossOver/$2"
+  np_v_into="$np_support/runners/${np_pfx:-crossover}-$np_build/${np_sub:-CrossOver}/$2"
   # CrossOver's lib/dxvk has no arm64 folder, FEX only loads its i386 DLLs
   np_v_native=0
   for np_v_e in "$np_v_into"/*; do
@@ -791,7 +794,7 @@ NP_V_REMOVES
 
 # Overwriting a file Wine ships ties a variant to its build. New files and DXMT or D3DMetal folders don't.
 np_variant_wine_hit() {
-  np_v_wbase="$np_support/runners/crossover-$np_build/CrossOver"
+  np_v_wbase="$np_support/runners/${np_pfx:-crossover}-$np_build/${np_sub:-CrossOver}"
   ( cd "$1" && find . -name '.?*' -prune -o -type f -print ) |
     awk -v d="$(np_variant_norm "$2")" '{
       sub(/^\.\//, ""); p = (d == "" ? $0 : d "/" $0)
@@ -856,7 +859,7 @@ np_variant_names() {
 # "+" joins them because no build id or variant id can hold one, so no two requests and
 # no base runner share a directory.
 np_variant_dir_name() {
-  np_v_joined="crossover-$np_build"
+  np_v_joined="${np_pfx:-crossover}-$np_build"
   for np_v_n in $1; do
     np_v_joined="$np_v_joined+$np_v_n"
   done
@@ -919,7 +922,7 @@ np_variant_manifest() {
     ( cd "$np_v_src" && find . -name '.?*' -prune -o -type f -exec stat -f '%N %z %m' {} + ) | LC_ALL=C sort
     printf '%s\n' "$np_v_removes" | awk 'NF { print "remove " $0 }'
   done
-  np_v_mbase="$np_support/runners/crossover-$np_build/CrossOver"
+  np_v_mbase="$np_support/runners/${np_pfx:-crossover}-$np_build/${np_sub:-CrossOver}"
   for np_v_bf in "$np_v_mbase/share/wine/wine.inf" \
     "$np_v_mbase"/lib/wine/*-windows/ntdll.dll \
     "$np_v_mbase"/lib/wine/*-windows/lsteamclient.dll \
@@ -998,7 +1001,7 @@ NP_V_REMOVES
 
     while IFS= read -r np_v_x; do
       [ -n "$np_v_x" ] || continue
-      np_v_at="$np_v_root/CrossOver/$np_v_dst/$np_v_x"
+      np_v_at="$np_v_root/${np_sub:-CrossOver}/$np_v_dst/$np_v_x"
       if [ -L "$np_v_at" ] || [ -f "$np_v_at" ]; then
         rm -f "$np_v_at" || return 1
       elif [ -e "$np_v_at" ]; then
@@ -1016,7 +1019,7 @@ NP_V_REMOVES
     np_v_skipped=""
     while IFS= read -r np_v_rel; do
       np_v_rel=${np_v_rel#./}
-      np_v_at="$np_v_root/CrossOver/$np_v_dst/$np_v_rel"
+      np_v_at="$np_v_root/${np_sub:-CrossOver}/$np_v_dst/$np_v_rel"
       if [ ! -d "${np_v_at%/*}" ]; then
         case "$np_v_rel" in */*) np_v_dir=${np_v_rel%/*} ;; *) np_v_dir=. ;; esac
         case " $np_v_skipped " in
@@ -1032,13 +1035,13 @@ NP_V_REMOVES
 
     np_v_laid=0
     while IFS= read -r np_v_rel; do
-      np_v_at="$np_v_root/CrossOver/$np_v_dst/$np_v_rel"
+      np_v_at="$np_v_root/${np_sub:-CrossOver}/$np_v_dst/$np_v_rel"
       # A DLL is never Mach-O, and everything else gets opened to check.
       np_v_ent=""
       np_v_lc=$(printf '%s' "${np_v_rel##*/}" | tr '[:upper:]' '[:lower:]')
       np_v_signable=1
       case "$np_v_lc" in (*.dll) np_v_signable=0 ;; esac
-      np_v_was="$np_support/runners/crossover-$np_build/CrossOver/$np_v_dst/$np_v_rel"
+      np_v_was="$np_support/runners/${np_pfx:-crossover}-$np_build/${np_sub:-CrossOver}/$np_v_dst/$np_v_rel"
       if [ "$np_v_signable" = 1 ] && [ -f "$np_v_was" ] && np_variant_macho "$np_v_was"; then
         np_v_ent=$(/usr/bin/codesign -d --entitlements - --xml "$np_v_was" 2>/dev/null) || np_v_ent=""
         case "$np_v_ent" in
@@ -1082,7 +1085,7 @@ NP_V_REMOVES
 
 # Found before the clone, or a variant that can never build costs a whole runner copy every launch.
 np_variant_apple_hit() {
-  np_v_abase="$np_support/runners/crossover-$np_build/CrossOver"
+  np_v_abase="$np_support/runners/${np_pfx:-crossover}-$np_build/${np_sub:-CrossOver}"
   for np_v_name in $1; do
     np_variant_read "$np_v_name" || continue
     np_v_ah=$( ( cd "$np_v_src" && find . -name '.?*' -prune -o -type f -print ) |
@@ -1108,14 +1111,14 @@ np_variant_build() (
   np_v_names="$2"
   np_v_want="$3"
   np_v_stem="$4"
-  np_v_base="$np_support/runners/crossover-$np_build"
+  np_v_base="$np_support/runners/${np_pfx:-crossover}-$np_build"
   # Hidden, as the app's own scratch is, so nothing that lists runners takes these for one.
   np_v_scratch="${np_v_target%/*}/.${np_v_target##*/}"
   np_v_lock="${np_v_stem%/*}/.${np_v_stem##*/}.lock"
   np_v_new="$np_v_scratch.new"
   np_v_old="$np_v_scratch.old"
 
-  if [ ! -d "$np_v_base/CrossOver/lib/wine" ]; then
+  if [ ! -d "$np_v_base/${np_sub:-CrossOver}/lib/wine" ]; then
     np_variant_say "no base runner at $np_v_base yet, so nothing can be built from it"
     exit 1
   fi
@@ -1130,8 +1133,8 @@ np_variant_build() (
   trap 'rm -rf "$np_v_new"; exit 129' HUP
 
   # Another launch may have built it, or started a game from it, while this one waited.
-  if [ -d "$np_v_target/CrossOver/lib/wine" ]; then
-    if [ "$(cat "$np_v_target/CrossOver/.notproton-variant" 2>/dev/null || true)" = "$np_v_want" ] \
+  if [ -d "$np_v_target/${np_sub:-CrossOver}/lib/wine" ]; then
+    if [ "$(cat "$np_v_target/${np_sub:-CrossOver}/.notproton-variant" 2>/dev/null || true)" = "$np_v_want" ] \
        && [ "${NOTPROTON_VARIANT_REBUILD:-}" != 1 ]; then
       exit 0
     fi
@@ -1151,7 +1154,7 @@ np_variant_build() (
   if ! { cp -c -R "$np_v_base" "$np_v_new" 2>/dev/null \
          || { rm -rf "$np_v_new" && cp -R "$np_v_base" "$np_v_new"; }; } \
      || ! np_variant_overlay "$np_v_new" "$np_v_names" \
-     || ! printf '%s\n' "$np_v_want" > "$np_v_new/CrossOver/.notproton-variant" \
+     || ! printf '%s\n' "$np_v_want" > "$np_v_new/${np_sub:-CrossOver}/.notproton-variant" \
      || ! true > "$np_v_new/.notproton-used"; then
     rm -rf "$np_v_new"
     np_variant_say "could not build ${np_v_target##*/}"
@@ -1178,8 +1181,8 @@ np_variant_last_good() {
   # shellcheck disable=SC2012 # the names are ours, and ls is what sorts by time
   ls -dt "$1"@*/.notproton-used 2>/dev/null | while IFS= read -r np_v_lg; do
     np_v_lg=${np_v_lg%/.notproton-used}
-    [ -d "$np_v_lg/CrossOver/lib/wine" ] || continue
-    [ "$(grep '^base ' "$np_v_lg/CrossOver/.notproton-variant" 2>/dev/null || true)" = "$np_v_base_now" ] || continue
+    [ -d "$np_v_lg/${np_sub:-CrossOver}/lib/wine" ] || continue
+    [ "$(grep '^base ' "$np_v_lg/${np_sub:-CrossOver}/.notproton-variant" 2>/dev/null || true)" = "$np_v_base_now" ] || continue
     true > "$np_v_lg/.notproton-used" 2>/dev/null || continue
     printf '%s' "$np_v_lg"
     break
@@ -1242,24 +1245,24 @@ np_variant_resolve() {
   np_v_want=$(np_variant_manifest "$np_v_sel") || np_v_want=""
   [ -n "$np_v_want" ] || return 1
   np_v_stem="$np_support/runners/$(np_variant_dir_name "$np_v_sel")"
-  np_variant_key=${np_v_stem##*/crossover-"$np_build"}
+  np_variant_key=${np_v_stem##*/${np_pfx:-crossover}-"$np_build"}
   # Named for its contents, so a rebuild never moves a runner out from under a running game.
   np_variant_root="$np_v_stem@$(printf '%s\n' "$np_v_want" | /sbin/md5 -q | cut -c1-12)"
   np_variant_layout=$(printf '%s\n' "$np_v_want" | np_variant_layout_of)
 
-  if [ ! -d "$np_variant_root/CrossOver/lib/wine" ] || [ "${NOTPROTON_VARIANT_REBUILD:-}" = 1 ] \
-     || [ "$(cat "$np_variant_root/CrossOver/.notproton-variant" 2>/dev/null || true)" != "$np_v_want" ]; then
+  if [ ! -d "$np_variant_root/${np_sub:-CrossOver}/lib/wine" ] || [ "${NOTPROTON_VARIANT_REBUILD:-}" = 1 ] \
+     || [ "$(cat "$np_variant_root/${np_sub:-CrossOver}/.notproton-variant" 2>/dev/null || true)" != "$np_v_want" ]; then
     if ! np_variant_build "$np_variant_root" "$np_v_sel" "$np_v_want" "$np_v_stem" \
-       && [ ! -d "$np_variant_root/CrossOver/lib/wine" ]; then
+       && [ ! -d "$np_variant_root/${np_sub:-CrossOver}/lib/wine" ]; then
       np_variant_root=$(np_variant_last_good "$np_v_stem" "$np_v_want")
       [ -n "$np_variant_root" ] || return 1
       np_variant_say "running ${np_variant_root##*/}, the last build of it that worked"
-      np_variant_layout=$(np_variant_layout_of < "$np_variant_root/CrossOver/.notproton-variant")
+      np_variant_layout=$(np_variant_layout_of < "$np_variant_root/${np_sub:-CrossOver}/.notproton-variant")
     fi
   fi
   true > "$np_variant_root/.notproton-used" 2>/dev/null || true
   np_variant_gc "$np_v_stem" "$np_variant_root"
-  np_variant_root="$np_variant_root/CrossOver"
+  np_variant_root="$np_variant_root/${np_sub:-CrossOver}"
   return 0
 }
 
@@ -1308,7 +1311,7 @@ np_cache_used() {
 }
 np_cache_sweep() {
   for np_cache_d in "$np_cache_dir"/plugins/NOTPROTON_*/system32 "$np_cache_dir"/plugins/NOTPROTON_*/syswow64 \
-                    "$np_cache_dir"/variants/crossover-*; do
+                    "$np_cache_dir"/variants/crossover-* "$np_cache_dir"/variants/wine-*; do
     [ -d "$np_cache_d" ] || continue
     np_cache_at "${np_cache_d#"$np_cache_dir"/}" || continue
     case "$np_cache_d" in
@@ -1332,7 +1335,7 @@ np_cache_sweep() {
 np_variant_stage_prefix() {
   [ -n "$np_variant_used" ] || return 0
   np_v_want=$(np_variant_arch)
-  np_v_cstem=${CX_ROOT%/CrossOver}
+  np_v_cstem=${CX_ROOT%/*}
   np_v_cstem=${np_v_cstem##*/}
   np_v_cstem=${np_v_cstem%@*}
   for np_v_name in $np_variant_used; do
@@ -1736,7 +1739,7 @@ np_variant=${NOTPROTON_RUNNER_VARIANT:-}
 np_variant_asked=$np_variant
 case "$np_variant" in *[!A-Za-z0-9._+-]*) np_variant="" ;; esac
 # Wine's arch
-wine_unix="$np_support/runners/crossover-$np_build/CrossOver/lib/wine/aarch64-unix"
+wine_unix="$np_support/runners/${np_pfx:-crossover}-$np_build/${np_sub:-CrossOver}/lib/wine/aarch64-unix"
 if [ "$np_flavor" = rosetta ] || [ ! -x "$wine_unix/wine.app/Contents/MacOS/wine" ] ||
   [ ! -x "${wine_unix%/lib/wine/*}/bin/wineserver-arm64" ]; then
   wine_unix="${wine_unix%/*}/x86_64-unix"
@@ -1859,7 +1862,7 @@ if [ -n "$np_feat_variants" ]; then
   np_variant="${np_variant:+$np_variant+}$np_feat_variants"
   np_variant_asked="${np_variant_asked:+$np_variant_asked+}$np_feat_variants"
 fi
-CX_ROOT="$np_support/runners/crossover-$np_build/CrossOver"
+CX_ROOT="$np_support/runners/${np_pfx:-crossover}-$np_build/${np_sub:-CrossOver}"
 np_variant_key=""
 np_variant_layout=""
 if [ -n "$np_variant" ]; then
@@ -2228,7 +2231,8 @@ last_wine_build() {
   [ "$updated" = "$(stat -f %m "$CX_ROOT/share/wine/wine.inf" 2>/dev/null)" ] && return 0
   had_build=other
   had_display="another version of CrossOver"
-  for inf in "$np_support"/runners/crossover-*/CrossOver/share/wine/wine.inf; do
+  for inf in "$np_support"/runners/crossover-*/CrossOver/share/wine/wine.inf \
+    "$np_support"/runners/wine-*/Wine/share/wine/wine.inf; do
     [ ! -e "${inf%/share/wine/wine.inf}/.notproton-variant" ] || continue
     [ "$(stat -f %m "$inf" 2>/dev/null)" = "$updated" ] || continue
     if [ "$had_build" != other ]; then
@@ -2236,7 +2240,8 @@ last_wine_build() {
       had_display="another version of CrossOver"
       break
     fi
-    had_build=${inf#"$np_support/runners/crossover-"}
+    had_build=${inf#"$np_support/runners/"}
+    had_build=${had_build#*-}
     had_build=${had_build%%/*}
     had_display=$(awk -F '\t' -v b="$had_build" '$2 == b { print $4; exit }' \
       "$np_support/tools" 2>/dev/null) || had_display=""
@@ -2868,7 +2873,7 @@ fi
 # Each CrossOver build needs its own template.
 # FEX builds need two, one for FEX/arm64 Wine and one for Rosetta/AMD64 Wine
 runner_id=""
-[ -z "$np_build" ] || runner_id="crossover-$np_build-${wine_unix##*/}"
+[ -z "$np_build" ] || runner_id="${np_pfx:-crossover}-$np_build-${wine_unix##*/}"
 
 in_template_env() {
   prefix="$1"
