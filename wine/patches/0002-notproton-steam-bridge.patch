@@ -1,0 +1,183 @@
+--- a/dlls/ntdll/loader.c	2026-12-27 07:58:50
++++ b/dlls/ntdll/loader.c	2026-12-27 07:58:50
+@@ -2272,7 +2272,158 @@
+ #ifdef __x86_64__
+ static void apply_fuzzy_binary_patches( WINE_MODREF* wm );
+ #endif
++
+ 
++/* NotProton: route the Windows Steam client libraries to lsteamclient.dll,
++ * which forwards to the native macOS Steam client. */
++#ifdef __x86_64__
++#define NP_STEAMCLIENT L"steamclient64.dll"
++#else
++#define NP_STEAMCLIENT L"steamclient.dll"
++#endif
++
++static void *np_named_export( BYTE *module, const char *wanted )
++{
++    const IMAGE_EXPORT_DIRECTORY *exports;
++    const DWORD *names, *funcs;
++    const WORD *ordinals;
++    ULONG size;
++    DWORD i;
++
++    if (!(exports = RtlImageDirectoryEntryToData( (HMODULE)module, TRUE, IMAGE_DIRECTORY_ENTRY_EXPORT, &size )))
++        return NULL;
++    names = (const DWORD *)(module + exports->AddressOfNames);
++    funcs = (const DWORD *)(module + exports->AddressOfFunctions);
++    ordinals = (const WORD *)(module + exports->AddressOfNameOrdinals);
++    for (i = 0; i < exports->NumberOfNames; i++)
++        if (!strcmp( (const char *)module + names[i], wanted )) return module + funcs[ordinals[i]];
++    return NULL;
++}
++
++static void np_write_jump( BYTE *src, const void *target )
++{
++#ifdef __x86_64__
++    src[0] = 0x48; src[1] = 0xb8;                  /* movabs rax, target */
++    memcpy( src + 2, &target, sizeof(target) );
++    src[10] = 0xff; src[11] = 0xe0;                /* jmp rax */
++#else
++    src[0] = 0xb8;                                 /* mov eax, target */
++    memcpy( src + 1, &target, sizeof(target) );
++    src[5] = 0xff; src[6] = 0xe0;                  /* jmp eax */
++#endif
++}
++
++static BYTE *np_load_lsteamclient( const WCHAR *load_path )
++{
++    UNICODE_STRING name = RTL_CONSTANT_STRING( L"lsteamclient.dll" );
++    HMODULE module = NULL;
++
++    if (!LdrGetDllHandle( load_path, 0, &name, &module ) && module) return (BYTE *)module;
++    if (!LdrLoadDll( load_path, 0, &name, &module )) return (BYTE *)module;
++    return NULL;
++}
++
++static BOOL np_redirect_exports( BYTE *module, BYTE *lsteam )
++{
++    IMAGE_NT_HEADERS *nt = RtlImageNtHeader( (HMODULE)module );
++    const IMAGE_EXPORT_DIRECTORY *exports;
++    const DWORD *names, *funcs;
++    const WORD *ordinals;
++    void *base = module;
++    SIZE_T size = nt->OptionalHeader.SizeOfImage;
++    ULONG old, dir_size;
++    DWORD i;
++
++    if (!(exports = RtlImageDirectoryEntryToData( (HMODULE)module, TRUE, IMAGE_DIRECTORY_ENTRY_EXPORT, &dir_size )))
++        return FALSE;
++    if (NtProtectVirtualMemory( NtCurrentProcess(), &base, &size, PAGE_EXECUTE_READWRITE, &old ))
++        return FALSE;
++    names = (const DWORD *)(module + exports->AddressOfNames);
++    funcs = (const DWORD *)(module + exports->AddressOfFunctions);
++    ordinals = (const WORD *)(module + exports->AddressOfNameOrdinals);
++    for (i = 0; i < exports->NumberOfNames; i++)
++    {
++        void *target = np_named_export( lsteam, (const char *)module + names[i] );
++        if (target) np_write_jump( module + funcs[ordinals[i]], target );
++    }
++    return TRUE;
++}
++
++#ifdef __i386__
++/* Relocation rewrote the header's ImageBase; put back the value from the file. */
++static void np_restore_image_base( BYTE *module, const UNICODE_STRING *nt_name )
++{
++    IMAGE_NT_HEADERS *nt = RtlImageNtHeader( (HMODULE)module );
++    OBJECT_ATTRIBUTES attr;
++    IO_STATUS_BLOCK io;
++    LARGE_INTEGER offset;
++    UNICODE_STRING name = *nt_name;
++    void *base = module;
++    SIZE_T size = 0x1000;
++    ULONG old;
++    HANDLE file;
++
++    if (NtProtectVirtualMemory( NtCurrentProcess(), &base, &size, PAGE_READWRITE, &old )) return;
++    InitializeObjectAttributes( &attr, &name, OBJ_CASE_INSENSITIVE, 0, NULL );
++    if (!NtOpenFile( &file, GENERIC_READ | SYNCHRONIZE, &attr, &io, FILE_SHARE_READ | FILE_SHARE_DELETE,
++                     FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE ))
++    {
++        offset.QuadPart = (BYTE *)&nt->OptionalHeader.ImageBase - module;
++        NtReadFile( file, 0, NULL, NULL, &io, &nt->OptionalHeader.ImageBase,
++                    sizeof(nt->OptionalHeader.ImageBase), &offset, NULL );
++        NtClose( file );
++    }
++    base = module;
++    size = 0x1000;
++    NtProtectVirtualMemory( NtCurrentProcess(), &base, &size, old, &old );
++}
++
++/* Runs before imports are resolved. */
++static void np_steam_bridge( WINE_MODREF *wm, const WCHAR *load_path,
++                             const UNICODE_STRING *nt_name, DWORD *flags )
++{
++    BOOL client = !wcsicmp( wm->ldr.BaseDllName.Buffer, NP_STEAMCLIENT );
++    BYTE *module = wm->ldr.DllBase, *lsteam;
++    IMAGE_NT_HEADERS *nt, *lnt;
++
++    if (!client && wcsicmp( wm->ldr.BaseDllName.Buffer, L"gameoverlayrenderer.dll" )) return;
++    if (!(lsteam = np_load_lsteamclient( load_path ))) return;
++    if (!np_redirect_exports( module, lsteam )) return;
++    if (!client)
++    {
++        /* Its DllMain must not run: make the entry point just return TRUE. */
++        static const BYTE return_true[] = { 0xb8, 0x01, 0x00, 0x00, 0x00, 0xc2, 0x0c, 0x00 };
++        nt = RtlImageNtHeader( (HMODULE)module );
++        if (nt->OptionalHeader.AddressOfEntryPoint)
++            memcpy( module + nt->OptionalHeader.AddressOfEntryPoint, return_true, sizeof(return_true) );
++        return;
++    }
++    nt = RtlImageNtHeader( (HMODULE)module );
++    lnt = RtlImageNtHeader( (HMODULE)lsteam );
++    if (nt->OptionalHeader.AddressOfEntryPoint && lnt->OptionalHeader.AddressOfEntryPoint)
++        np_write_jump( module + nt->OptionalHeader.AddressOfEntryPoint,
++                       lsteam + lnt->OptionalHeader.AddressOfEntryPoint );
++    *flags |= DONT_RESOLVE_DLL_REFERENCES;
++    np_restore_image_base( module, nt_name );
++}
++#else
++/* Runs after imports are resolved. */
++static void np_steam_bridge( WINE_MODREF *wm, const WCHAR *load_path )
++{
++    static const BYTE return_true[] = { 0xb8, 0x01, 0x00, 0x00, 0x00, 0xc3 };
++    BYTE *module = wm->ldr.DllBase, *lsteam;
++    IMAGE_NT_HEADERS *nt;
++
++    if (wcsicmp( wm->ldr.BaseDllName.Buffer, NP_STEAMCLIENT )) return;
++    if (!(lsteam = np_load_lsteamclient( load_path ))) return;
++    if (!np_redirect_exports( module, lsteam )) return;
++    nt = RtlImageNtHeader( (HMODULE)module );
++    if (nt->OptionalHeader.AddressOfEntryPoint)
++        memcpy( module + nt->OptionalHeader.AddressOfEntryPoint, return_true, sizeof(return_true) );
++    wm->ldr.Flags |= LDR_DONT_RESOLVE_REFS;
++}
++#endif
++
+ /*************************************************************************
+  *		build_module
+  *
+@@ -2310,6 +2461,10 @@
+ 
+     update_load_config( *module );
+ 
++#ifdef __i386__
++    np_steam_bridge( wm, load_path, nt_name, &flags );
++#endif
++
+     /* fixup imports */
+ 
+     if (!(flags & DONT_RESOLVE_DLL_REFERENCES) &&
+@@ -2376,6 +2531,10 @@
+         apply_fuzzy_binary_patches( wm );
+ #endif
+ 
++#ifdef __x86_64__
++    np_steam_bridge( wm, load_path );
++#endif
++
+     wm->ldr.LoadCount = 1;
+     *pwm = wm;
+     *module = NULL;
