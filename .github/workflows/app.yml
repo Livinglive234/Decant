@@ -56,7 +56,6 @@ jobs:
           path: |
             scratch/wine
             scratch/wine-build-dual
-            scratch/wine-build-arm64
           key: wine-xcode-27-${{ hashFiles('bridge/setup-wine-tree.sh', 'bridge/register-components.diff') }}
 
       - name: Restore Proton tarball cache
@@ -84,7 +83,6 @@ jobs:
           path: |
             scratch/wine
             scratch/wine-build-dual
-            scratch/wine-build-arm64
           key: wine-xcode-27-${{ hashFiles('bridge/setup-wine-tree.sh', 'bridge/register-components.diff') }}
 
       - name: Install font tools
@@ -96,6 +94,14 @@ jobs:
 
       - name: Build the fonts
         run: make fonts
+
+      - name: Fetch the Wine runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /private/tmp/notproton-wine
+          gh release download runtime --pattern runtime.tar.xz --dir /private/tmp/notproton-wine
+          (cd /private/tmp/notproton-wine && shasum -a 256 -c "$GITHUB_WORKSPACE/wine/runtime.sha256")
 
       - name: Stage the app payload
         run: make app-payload

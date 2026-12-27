@@ -567,11 +567,22 @@ struct StatusView: View {
     @ViewBuilder
     private func crossOverSection(_ snapshot: StatusSnapshot) -> some View {
         let rows = status.crossOverRows
-        if rows.isEmpty {
+        if rows.isEmpty, WineRunner.bundledArchive == nil {
             StatusRow(
                 title: "CrossOver",
                 value: String(localized: "Not found. Supported: \(SupportedRunners.versionList)."),
                 tone: .bad
+            )
+        }
+        if WineRunner.bundledArchive != nil {
+            StatusRow(
+                title: String(localized: "Game fixes database"),
+                value: String(localized: "Optional. Add your own files."),
+                tone: .neutral,
+                action: StatusAction(label: String(localized: "Open Folder")) {
+                    try? WineRunner.makeDatabaseFolder()
+                    NSWorkspace.shared.open(WineRunner.databaseFolder)
+                }
             )
         }
         let tools = SupportedRunners.tools(for: snapshot.installedRunners)
@@ -643,7 +654,7 @@ struct StatusView: View {
             var path = install.bundle.path(percentEncoded: false)
             if path.count > 1, path.hasSuffix("/") { path.removeLast() }
             lines.append(path)
-        } else if row.copy != .unsupported {
+        } else if row.copy != .unsupported, row.buildID != SupportedRunners.wine.id {
             lines.append(String(localized: "CrossOver app not found."))
         }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")

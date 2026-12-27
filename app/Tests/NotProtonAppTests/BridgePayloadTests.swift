@@ -255,7 +255,7 @@ struct BridgePayloadTests {
     func coversPayloadManifest() throws {
         let manifest = try PayloadManifest.bundled()
         let builtPaths = Set(manifest.paths(origin: .built))
-        let bridgePaths = Set(BridgePayload.entries.flatMap(\.bridgePaths))
+        let bridgePaths = Set(BridgePayload.entries.filter { !$0.optional }.flatMap(\.bridgePaths))
         #expect(builtPaths == bridgePaths, "BridgePayload entries do not match payload.manifest built paths")
     }
 }

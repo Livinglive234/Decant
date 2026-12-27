@@ -11,6 +11,8 @@ enum BridgePayload {
         // Two different lsteamclient binaries, one 32 bit and one 64 bit.
         let resource: String
         let bridgePaths: [String]
+        // Only the ARM64 runtimes of CrossOver use these, and a build from our Wine has neither.
+        var optional = false
     }
 
     static let entries: [Entry] = [
@@ -23,7 +25,7 @@ enum BridgePayload {
         ]),
         Entry(resource: "aarch64-unix-lsteamclient.so", bridgePaths: [
             "aarch64-unix/lsteamclient.so",
-        ]),
+        ], optional: true),
         Entry(resource: "x86_64-unix-lsteamclient.so", bridgePaths: [
             "lsteamclient.so",
             "x86_64-unix/lsteamclient.so",
@@ -33,7 +35,7 @@ enum BridgePayload {
         ]),
         Entry(resource: "npload.so", bridgePaths: [
             "npload.so",
-        ]),
+        ], optional: true),
     ]
 
     struct Located: Sendable {
@@ -62,7 +64,7 @@ enum BridgePayload {
             let url = base.appending(path: entry.resource)
             if files.fileExists(atPath: url.path(percentEncoded: false)) {
                 sources.append((source: url, bridgePaths: entry.bridgePaths))
-            } else {
+            } else if !entry.optional {
                 missing.append(entry.resource)
             }
         }

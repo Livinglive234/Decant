@@ -203,7 +203,7 @@ final class SystemStatus {
         guard canInstall else { return }
         checkingLicense = true
         defer { checkingLicense = false }
-        if let question = Self.activationQuestion(
+        if WineRunner.bundledArchive == nil, let question = Self.activationQuestion(
             .install,
             licensed: await checkLicense()?.licensed,
             runner: snapshot?.runner ?? RunnerState.none
@@ -518,7 +518,14 @@ final class SystemStatus {
             var parts = [String(localized: "NotProton successfully installed.")]
             if result.stoppedClient { parts.append(Self.restartHint) }
             if result.permissionsResetFailed { parts.append(Self.permissionsHint) }
-            let install = usableCrossOver
+            let bundled = WineRunner.bundledArchive != nil
+            if bundled {
+                progress(String(localized: "Setting up compatibility tool"))
+                _ = try await Task.detached(priority: .userInitiated) {
+                    try WineRunner.install { progress($0.label) }
+                }.value
+            }
+            let install = bundled ? nil : usableCrossOver
             let state = await Task.detached(priority: .userInitiated) {
                 (runner: RunnerStore.state(),
                  payload: PayloadInspector.inspect(),

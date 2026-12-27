@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds stock Wine 11.0 plus CodeWeavers' CrossOver 26.3.0 changes, x86_64 (Rosetta).
-# Work in progress: GStreamer is not enabled and nothing is installed yet.
+# ./package.sh then turns the build into the runtime the app installs.
 #
 #   brew install mingw-w64 bison sdl2
 #   ./build.sh
@@ -33,6 +33,8 @@ if [ ! -d "$WORK/wine" ]; then
     mkdir "$WORK/unpack"
     tar -xf "$dl/wine-11.0.tar.xz" -C "$WORK/unpack"
     patch -d "$WORK/unpack/wine-11.0" -p2 -s < "$here/patches/0001-crossover-26.3.0.patch"
+    patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0002-notproton-steam-bridge.patch"
+    patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0003-notproton-graphics-backend.patch"
     mv "$WORK/unpack/wine-11.0" "$WORK/wine"
     rmdir "$WORK/unpack"
 fi

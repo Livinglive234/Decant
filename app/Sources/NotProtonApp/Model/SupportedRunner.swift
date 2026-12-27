@@ -92,7 +92,7 @@ enum SupportedRunners {
 
     // First entry is what windows-only games get when Steam has no mapping.
     static let toolPreference = [
-        legacyToolName, "notproton-fex", "notproton-fex-rosetta", "notproton-preview",
+        legacyToolName, "notproton-wine", "notproton-fex", "notproton-fex-rosetta", "notproton-preview",
         "notproton-fex-41069", "notproton-fex-rosetta-41069", "notproton-preview-41069",
         "notproton-fex-41073", "notproton-fex-rosetta-41073", "notproton-preview-41073",
         "notproton-fex-41303", "notproton-fex-rosetta-41303", "notproton-preview-41303",
@@ -119,7 +119,7 @@ enum SupportedRunners {
         case .build(let id): id
         case .nobody: nil
         }
-        let served = all.filter { installed.contains($0.id) }.flatMap { build in
+        let served = (all + [wine]).filter { installed.contains($0.id) }.flatMap { build in
             build.tools.enumerated().map { index, tool in
                 let name = build.id == holder && index == 0 ? legacyToolName : tool.name
                 return InstalledTool(
@@ -395,8 +395,15 @@ enum SupportedRunners {
         all.lazy.compactMap { $0.matching(loaderSHA256: hash) }.first
     }
 
+    // Built by wine/build.sh and shipped in the app. Nothing is patched at install time.
+    static let wine = RunnerBuild(
+        bundleVersion: "11.0", releaseVersion: "11.0", flavor: nil,
+        loaderSHA256: "", cleanNtdll: [:], patchedNtdll: [:],
+        tools: [CompatTool(name: "notproton-wine", flavor: .rosetta, display: "Wine 11.0 (NotProton)")]
+    )
+
     static func build(id: String) -> RunnerBuild? {
-        all.first { $0.id == id }
+        (all + [wine]).first { $0.id == id }
     }
 
     static func displayVersion(forID id: String) -> String {

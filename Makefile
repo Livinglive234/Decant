@@ -88,6 +88,8 @@ DEPS := $(OBJS:.o=.d)
         compatsvc-check prefixstate-check defaults-check compatpage-check defaults-drift plugin-defaults-parity shortcutcheck scriptcheck envcheck buildcheck settingscheck routecheck bridgecheck gamedrivecheck extdrivecheck launchercheck bundlecheck launch-shell pluginlaunch-check activatecheck access-check nativecheck FORCE
 
 APP_PAYLOAD := app/Sources/NotProtonApp/Resources/payload
+WINE_WORK    ?= /private/tmp/notproton-wine
+WINE_RUNTIME := $(WINE_WORK)/runtime.tar.xz
 
 all: $(TARGET) $(APP_PAYLOAD)
 
@@ -901,23 +903,24 @@ BRIDGE_FILES := \
 	$(WINE_BUILD)/programs/steam.exe/x86_64-windows/steam.exe:steam.exe \
 	$(WINE_BUILD)/dlls/lsteamclient/x86_64-windows/lsteamclient.dll:x86_64-windows-lsteamclient.dll \
 	$(WINE_BUILD)/dlls/lsteamclient/lsteamclient.so:x86_64-unix-lsteamclient.so \
-	$(WINE_BUILD_ARM64)/dlls/lsteamclient/lsteamclient.so:aarch64-unix-lsteamclient.so \
-	$(WINE_BUILD)/dlls/lsteamclient/i386-windows/lsteamclient.dll:i386-windows-lsteamclient.dll \
-	$(NPLOAD):npload.so
+	$(WINE_BUILD)/dlls/lsteamclient/i386-windows/lsteamclient.dll:i386-windows-lsteamclient.dll
 
+# Builds Wine and packages the runtime the app installs
+wine:
+	WORK="$(WINE_WORK)" wine/build.sh
+	WORK="$(WINE_WORK)" wine/package.sh
+
+# The Steam bridge is built in its own Wine tree, which has the C++ support 11.0 lacks
 bridge:
 	bridge/setup-wine-tree.sh
-	WINE_BUILD="$(CURDIR)/$(WINE_BUILD_ARM64)" HOST=aarch64-apple-darwin \
-		HOST_CC="clang -arch arm64" HOST_CXX="clang++ -arch arm64" bridge/setup-wine-tree.sh
 	lsteamclient/build.sh
-	UNIX_ARCH=arm64 WINE_BUILD="$(CURDIR)/$(WINE_BUILD_ARM64)" lsteamclient/build.sh --unix
 	steam-shim/build.sh
 	@echo "==> Built the bridge, now run: $(MAKE) app-payload"
 
 fonts:
 	fonts/build.sh
 
-app-payload: $(TARGET) $(OVERLAY_SHIM) $(PLUGIN_HOST) $(NPLOAD) $(ICONMAKER) $(APPINFO) $(OWNLAUNCH)
+app-payload: $(TARGET) $(OVERLAY_SHIM) $(PLUGIN_HOST) $(ICONMAKER) $(APPINFO) $(OWNLAUNCH)
 	@mkdir -p "$(APP_PAYLOAD)/signatures/macos.arm64"
 	@mkdir -p "$(APP_PAYLOAD)/bridge"
 	cp -f $(TARGET) "$(APP_PAYLOAD)/notproton.dylib"
@@ -935,6 +938,8 @@ app-payload: $(TARGET) $(OVERLAY_SHIM) $(PLUGIN_HOST) $(NPLOAD) $(ICONMAKER) $(A
 		else echo "$$src is missing and nothing is staged at $$dst, run: $(MAKE) bridge" >&2; exit 1; fi; \
 	done
 	@if [ ! -d build/fonts ]; then echo "build/fonts is missing, run: $(MAKE) fonts" >&2; exit 1; fi
+	@if [ -f "$(WINE_RUNTIME)" ]; then cp -f "$(WINE_RUNTIME)" "$(APP_PAYLOAD)/runtime.tar.xz"; \
+	elif [ ! -f "$(APP_PAYLOAD)/runtime.tar.xz" ]; then echo "==> no $(WINE_RUNTIME), so the app will need CrossOver. Run: make wine"; fi
 	@mkdir -p "$(APP_PAYLOAD)/fonts"
 	@rsync -a --delete build/fonts/ "$(APP_PAYLOAD)/fonts/"
 	@stamp="$$(git log -1 --format=%ct 2>/dev/null)"; \

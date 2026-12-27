@@ -1877,6 +1877,10 @@ if [ -n "$np_variant" ]; then
   fi
 fi
 export CX_ROOT
+# Our own Wine reaches the user's CrossOver game fixes through links into this folder.
+if [ "$np_build" = 11.0 ] && [ -f "$np_support/database/compatdb-26.dat" ]; then
+  export CX_HOME="$np_support/database"
+fi
 # CrossOver initializes Rosetta's Windows thread-state support even without D3DMetal.
 if [ -f "$CX_ROOT/lib64/apple_gptk/external/libd3dshared.dylib" ]; then
   export CX_APPLEGPTK_LIBD3DSHARED_PATH="$CX_ROOT/lib64/apple_gptk/external/libd3dshared.dylib"
@@ -3525,6 +3529,7 @@ fi
 bridge_src="$np_support/bridge"
 prefix_steam="$WINEPREFIX/drive_c/Program Files (x86)/Steam"
 verify_runner() {
+  [ "$np_build" != 11.0 ] || return 0
   if [ ! -d "$bridge_src/wine/$np_build" ]; then
     echo "=== no patched ntdll for build $np_build in the bridge, set it up in NotProton ===" >> "$log" 2>&1 || true
     return
