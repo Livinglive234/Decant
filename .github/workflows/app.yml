@@ -1,4 +1,5 @@
 name: app
+# Runs on pushes to main, pull requests and by hand.
 
 on:
   push:
