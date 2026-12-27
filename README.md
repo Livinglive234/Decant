@@ -1,5 +1,17 @@
 # NotProton
 
+## This fork: its own Wine, no CrossOver needed
+
+This fork ships a runtime built from stock Wine 11.0 with CrossOver 26.3.0's published changes, plus GStreamer, DXMT, DXVK and Apple's D3DMetal. It needs an Apple silicon Mac with Rosetta. Install it from this repository's releases, open the app, install, and pick **Wine 11.0 (NotProton)** as the compatibility tool. CrossOver copies still work as before if you have them.
+
+**Optional game fixes.** CrossOver's per-game fix database is not included. If you have it, the app's Status page opens the folder for it (`~/Library/Application Support/notproton/database`); `README.txt` there lists the files. Games run without it.
+
+**D3DMetal** is Apple's software, not GPL, and may only be distributed non-commercially. See `third_party/apple_gptk`.
+
+**Building.** `make wine` builds the runtime (`wine/build.sh`, `wine/package.sh`; needs mingw-w64, bison, sdl2-compat and Rosetta). The app workflow downloads the prebuilt copy from the `runtime` release and checks `wine/runtime.sha256`.
+
+The text below is the upstream project's.
+
 NotProton enables the Steam Play experience from Linux Steam in the macOS Steam client.
 
 This is done by forcibly enabling the Steam Play functionality in macOS Steam (which is
