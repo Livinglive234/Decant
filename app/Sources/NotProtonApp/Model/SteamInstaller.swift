@@ -44,7 +44,7 @@ struct InstallOutcome: Sendable {
 }
 
 enum SteamInstaller {
-    static let step = String(localized: "Install NotProton")
+    static let step = String(localized: "Install Decant")
 
     typealias ClientStopper = @Sendable (URL, () -> Void) throws -> Bool
     typealias BundleRegistrar = @Sendable (URL) -> Void
@@ -96,7 +96,7 @@ enum SteamInstaller {
             ? nil : try DeploymentContent.acquireInstallationLock(in: lockFolder, steamFolder: app.deletingLastPathComponent())
         defer { installationLock?.release() }
         guard let dylibHashes = try MachOBuild.hashesIgnoringSignature(of: payload.dylib) else {
-            throw StepFailure(step: step, detail: String(localized: "The bundled NotProton dylib is invalid."))
+            throw StepFailure(step: step, detail: String(localized: "The bundled Decant dylib is invalid."))
         }
         let build = DeploymentContent.Build(version: version, builtAt: payload.builtAt,
                                             dylibHashes: dylibHashes)
@@ -113,11 +113,11 @@ enum SteamInstaller {
         let content = try DeploymentContent.inspect(files: files, bundled: build, installed: previousBuild,
                                                    legacyVersion: SteamBundle.deployedVersion(at: deployedVersion))
         guard content != .newerInstalled else {
-            throw StepFailure(step: step, detail: String(localized: "A newer NotProton build is installed. Use that build to update or repair the installed files."))
+            throw StepFailure(step: step, detail: String(localized: "A newer Decant build is installed. Use that build to update or repair the installed files."))
         }
         func refuseRunningRunners() throws {
             for id in RunnerStore.clonedBuilds(in: runners) where runnerIsRunning(SupportPaths.runnerRoot(forBuild: id, runners: runners)) {
-                throw StepFailure(step: step, detail: String(localized: "A game or Wine tool is running on build \(id). Quit it before updating NotProton."))
+                throw StepFailure(step: step, detail: String(localized: "A game or Wine tool is running on build \(id). Quit it before updating Decant."))
             }
         }
         try refuseRunningRunners()
@@ -194,7 +194,7 @@ enum SteamInstaller {
             AppLog.note("install: bundle declares \(landed ?? "no insert")")
             throw StepFailure(
                 step: step,
-                detail: String(localized: "Steam is set up to inject a different dylib. Please repair Steam before installing NotProton.")
+                detail: String(localized: "Steam is set up to inject a different dylib. Please repair Steam before installing Decant.")
             )
         }
 
@@ -279,7 +279,7 @@ enum SteamInstaller {
         guard foreign.isEmpty else {
             throw StepFailure(
                 step: step,
-                detail: String(localized: "Another dylib is present. Repair your Steam install before installing NotProton.")
+                detail: String(localized: "Another dylib is present. Repair your Steam install before installing Decant.")
             )
         }
     }
@@ -306,10 +306,10 @@ enum SteamInstaller {
     }
 
     private static let mismatchAcrossAccounts =
-        String(localized: "Steam has a different copy of NotProton, installed by another account on this Mac. Update NotProton from that account, then try again.")
+        String(localized: "Steam has a different copy of Decant, installed by another account on this Mac. Update Decant from that account, then try again.")
 
     private static let unpatchedAcrossAccounts =
-        String(localized: "Steam has not been set up for NotProton, and this account cannot change it. Install from the account that owns Steam.")
+        String(localized: "Steam has not been set up for Decant, and this account cannot change it. Install from the account that owns Steam.")
 
     static func assertBundleIsWritable(_ app: URL) throws {
         let directory = app.appending(path: "Contents/MacOS")

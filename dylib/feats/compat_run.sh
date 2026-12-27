@@ -1908,6 +1908,15 @@ if [ "$np_build" = 11.0 ]; then
     [ ! -f "$np_from" ] || cmp -s "$np_from" "$np_db/$np_name" || cp -f "$np_from" "$np_db/$np_name"
   done
   [ ! -f "$np_db/compatdb-26.dat" ] || export CX_HOME="$np_db"
+
+  # D3DMetal: the user's import, else the copy inside an installed CrossOver
+  np_gptk=""
+  for np_from in "$np_support/gptk" /Applications/CrossOver*.app/Contents/SharedSupport/CrossOver/lib64/apple_gptk \
+    "$HOME"/Applications/CrossOver*.app/Contents/SharedSupport/CrossOver/lib64/apple_gptk; do
+    [ ! -d "$np_from/external/D3DMetal.framework" ] || { np_gptk="$np_from"; break; }
+  done
+  rm -f "$np_support/gptk-active"
+  [ -z "$np_gptk" ] || ln -s "$np_gptk" "$np_support/gptk-active"
 fi
 # CrossOver initializes Rosetta's Windows thread-state support even without D3DMetal.
 if [ -f "$CX_ROOT/lib64/apple_gptk/external/libd3dshared.dylib" ]; then

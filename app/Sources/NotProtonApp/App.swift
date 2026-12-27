@@ -18,7 +18,7 @@ struct NotProtonApp: App {
     }
 
     var body: some Scene {
-        Window("NotProton", id: "main") {
+        Window("Decant", id: "main") {
             RootView(pane: $pane)
                 .environment(status)
                 .environment(prefixes)

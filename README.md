@@ -1,58 +1,63 @@
-# NotProton
+# Decant
 
-## This fork: its own Wine, no CrossOver needed
+> **decant** (verb): to pour wine gently from its bottle into another vessel, leaving the sediment behind.
 
-This fork ships a runtime built from stock Wine 11.0 with CrossOver 26.3.0's published changes, plus Wine Mono, Wine Gecko, GStreamer, DXMT, DXVK and Apple's D3DMetal. It needs an Apple silicon Mac with Rosetta. Install it from this repository's releases, open the app, install, and pick **Wine 11.0 (NotProton)** as the compatibility tool. If CrossOver is installed it is set up too and is the default tool.
+Decant runs Windows games from the macOS Steam client. It is a fork of
+[NotProton](https://github.com/NotProtonNot/NotProton) and is not made or supported by its authors.
+Report problems with Decant here, not upstream.
 
-**Optional game fixes.** CrossOver's per-game fix database is not included. With an activated CrossOver 26 installed it is used automatically. Otherwise, or to override it, the app's Status page opens the folder for it (`~/Library/Application Support/notproton/database`); `README.txt` there lists the files. Games run without it.
+## What is different from NotProton
 
-**D3DMetal** is Apple's software, not GPL, and may only be distributed non-commercially. See `third_party/apple_gptk`.
+- **Ships its own Wine.** Stock Wine 11.0 with CrossOver 26.3.0's published changes. CrossOver is not required.
+- **CrossOver is optional.** If an activated CrossOver 26 is installed, it is set up too and is the default tool.
+- **D3DMetal is not included.** You import it from Apple, see below.
 
-**Building.** `make wine` builds the runtime (`wine/build.sh`, `wine/package.sh`; needs mingw-w64, bison, sdl2-compat and Rosetta). The app workflow downloads the prebuilt copy from the `runtime` release and checks `wine/runtime.sha256`.
+## Requirements
 
-The text below is the upstream project's.
+An Apple silicon Mac, macOS 15 or later, Rosetta, and the Steam client.
 
-NotProton enables the Steam Play experience from Linux Steam in the macOS Steam client.
+## Install
 
-This is done by forcibly enabling the Steam Play functionality in macOS Steam (which is
-present and inert) as well as by porting some components of Valve's Proton to macOS.
+1. Download `Decant.zip` from the [latest release](https://github.com/Livinglive234/NotProton/releases/latest) and move `Decant.app` to Applications.
+2. The app is not notarized by Apple. If macOS blocks it, open **System Settings → Privacy & Security** and choose **Open Anyway**.
+3. Close Steam, open Decant and click **Install**. Allow it under **App Management** when asked.
+4. In Steam, open a game's **Properties → Compatibility** and pick **Wine 11.0 (Decant)** or CrossOver.
 
-This tool is intended to be used with the stable Steam Client as well as the beta Steam Client (version 1795048523) paired with **CrossOver 26.3 or CrossOver [Preview](https://www.codeweavers.com/preview)**.
+Picking a compatibility tool makes Steam download the Windows version of a game.
 
-Supporting specifically CrossOver is a design goal of this project. Better support for modifying CrossOver (using custom builds of DXMT/patched D3DMetal/MacGameVideoFix) will come in a future update, but support for alternatives to CrossOver itself is not planned.
+## D3DMetal (recommended for DirectX 11 and 12)
 
-Both the FEX and the Rosetta versions are supported. I recommend installing the FEX version of CrossOver Preview, as it includes both the FEX version as well as the Rosetta one. 
+D3DMetal is Apple's software, so Decant does not distribute it. Download the
+[Game Porting Toolkit](https://developer.apple.com/games/game-porting-toolkit/) from Apple, then use
+**Status → D3DMetal → Import** and choose the disk image. If macOS wants you to accept Apple's license,
+open the image in Finder first and choose the mounted disk.
 
-I further recommend going into Steam Settings - Compatibility and selecting the ARM64 variant of CrossOver Preview as your default compatibility tool. You can select Rosetta on a per game basis by right clicking a game in Steam, going into Properties - Compatibility and selecting Rosetta there.
+With CrossOver installed, its copy is used without importing. Without either, games use DXMT, and
+some DirectX 12 games may run poorly or not at all.
 
-If a game has a native macOS version as well as a Windows one, Steam will download the macOS version. To override this behavior, right click on the game, select Properties, select Compatibility. Enable 'Force the use of a specific Steam Play compatibility tool'. Select whichever version of CrossOver you want to do use. That will make Steam download the Windows version. Unchecking the 'Force the use...' box or selecting 'No Compatibility Tool' in the drop down list will revert to the macOS version of the game, with the specifics there varying based on your Steam version.
+## Game fixes (optional)
 
-**Valve Anti-Cheat is not supported.** Proton itself does not support VAC in Valve titles; Valve ships native Linux ports instead. VAC titles will launch in Insecure Mode and will not allow matchmaking. 
+CrossOver's per-game fix database is not included. An installed, activated CrossOver 26 supplies it
+automatically. Otherwise **Status → Game fixes database** opens the folder for your own copy.
 
-**This project now has a brew cask.** For brew users, you can install via ``brew install --cask notprotonnot/notproton/notproton``
+## Limits
 
-Please read NOTICE for license information.
+Valve Anti-Cheat is not supported. Games that use it start in insecure mode and cannot matchmake.
+Only a small number of games have been tried.
 
-Please open issue reports with any issues, but issue reports must be human written. You can include any AI-driven diagnostics you may have done, but the actual issue report itself **must** be human written. PRs are welcome and encouraged.
+## Building
 
-There are many people who worked on similar ideas, similar projects. I did not base NotProton on their work, but I still want to 
-give thanks to the people who came before me:
+`make wine` builds the runtime (`wine/build.sh`, `wine/package.sh`; needs mingw-w64, bison, sdl2-compat
+and Rosetta). `make app` builds the app. The app workflow downloads the prebuilt runtime from the
+`runtime` release and checks it against `wine/runtime.sha256`.
 
-[Nat Brown](https://github.com/natbro) made [Kaon](https://github.com/natbro/kaon), which is similar in goals to NotProton.
+The macOS app is in `app`, the Steam-side core in `dylib`, the Steam bridge in `lsteamclient` and `steam-shim`.
 
-mont127's [Neutron](https://github.com/mont127/Neutron) is also a similar idea, but implemented differently. 
+## Licenses and credits
 
-[Gio](https://github.com/giodotblue) was working enabling Steam Play inside of Steam on macOS prior to the release of NotProton itself. 
-I would have done things differently had I been aware of that. 
+Decant's code is GPL-3.0, like NotProton. See `LICENSE` and `NOTICE`. The bundled components, their
+licenses and their source are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Thanks to everyone who has positively contributed to macOS gaming. 
-
-Developer Notes:
-
-As far as the source structure goes, the macOS app itself is located in the ```app``` folder. The core logic is in ```dylib```.
-```lsteamclient``` is a macOS port of Valve's lsteamclient. ```steam-shim```is a port of Valve's
-steam-helper from Proton 9.0. ntdll-patch patches the copy of CrossOver that the app
-makes/places in the ```~/Library/Application Support/notproton/runners/``` folder so that
-lsteamclient is loaded.
-
-Documentation for the plugin system is over at the Wiki. Example plugins are in ```examples```.
+NotProton is the work of its authors; see the original project for its credits and documentation.
+CrossOver is a product of CodeWeavers, Steam and Proton of Valve, and D3DMetal of Apple.
+Decant is not affiliated with any of them.

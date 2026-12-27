@@ -18,7 +18,7 @@ enum WineRunner {
     static var databaseFolder: URL { SupportPaths.runners.deletingLastPathComponent().appending(path: "database") }
 
     private static let databaseReadme = """
-        CrossOver's per-game fixes are not part of NotProton. They are taken from your activated CrossOver 26
+        CrossOver's per-game fixes are not part of Decant. They are taken from your activated CrossOver 26
         when it is installed. To supply or override them, put these files here:
 
           cxcompatdb.so    from CrossOver.app/Contents/SharedSupport/CrossOver/lib/wine/x86_64-unix
@@ -46,7 +46,7 @@ enum WineRunner {
         let fm = FileManager.default
         let target = SupportPaths.runnerRoot(forBuild: SupportedRunners.wine.id, runners: runners)
         guard let digest = Digest.sha256IfPresent(archive) else {
-            throw StepFailure(step: step, detail: String(localized: "This build of NotProton carries no components at all."))
+            throw StepFailure(step: step, detail: String(localized: "This build of Decant carries no components at all."))
         }
         let stamp = target.appending(path: "archive.sha256")
         if !replacingExisting,
@@ -75,7 +75,7 @@ enum WineRunner {
         replacingExisting: Bool = false, report: @Sendable (RunnerSetup.Phase) -> Void = { _ in }
     ) throws -> RunnerSetup.Outcome {
         guard let archive = bundledArchive else {
-            throw StepFailure(step: step, detail: String(localized: "This build of NotProton carries no components at all."))
+            throw StepFailure(step: step, detail: String(localized: "This build of Decant carries no components at all."))
         }
         report(.cloning)
         try unpack(archive, replacingExisting: replacingExisting)

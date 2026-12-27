@@ -1,6 +1,8 @@
 NotProton licensing
 ===================
 
+Decant is a fork of NotProton. Its bundled runtime components are listed in THIRD_PARTY.md.
+
 NotProton has a complex licensing situation. The bulk of the project is licensed
 under GPLV3.
 

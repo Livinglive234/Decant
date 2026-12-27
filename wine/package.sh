@@ -5,8 +5,7 @@
 #
 #   ./package.sh          writes $WORK/runtime.tar.xz
 #
-# D3DMetal is Apple's, under its own license: non-commercial distribution only
-# (third_party/apple_gptk).
+# D3DMetal is not included: it is Apple's, and users import their own copy.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -136,14 +135,18 @@ find "$root" -type f \( -name '*.so' -o -name '*.dylib' -o -name wine -o -name w
     codesign -f -s - "$f" 2>/dev/null
 done
 
-# D3DMetal goes in after the thinning above, so Apple's files stay as they are
-cp -Rp "$here/../third_party/apple_gptk" "$root/lib64/apple_gptk"
+# D3DMetal is Apple's and is not shipped. The launch script points this at the user's copy.
+ln -s ../../../../gptk-active "$root/lib64/apple_gptk"
 
 # .NET and HTML support. Without these every new prefix stops on an install dialog.
 # The versions are the ones dlls/appwiz.cpl/addons.c asks for.
 mkdir -p "$root/share/wine/mono" "$root/share/wine/gecko"
 tar -xf "$dl/mono.tar.xz" -C "$root/share/wine/mono"
 cp "$dl"/wine-gecko-2.47.4-x86*.msi "$root/share/wine/gecko/"
+
+# Licenses travel with the binaries
+mkdir -p "$root/share/licenses"
+cp "$here"/licenses/* "$here/../THIRD_PARTY.md" "$here/../NOTICE" "$root/share/licenses/"
 
 # CrossOver's game fixes, which the launch script gathers into NotProton/database-active
 mkdir -p "$root/share/crossover/data"

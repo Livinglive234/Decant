@@ -291,6 +291,31 @@ final class SystemStatus {
         await refresh()
     }
 
+    private(set) var d3dmetalImported = D3DMetal.isImported()
+
+    func importD3DMetal() async {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.prompt = String(localized: "Import")
+        panel.message = String(localized: "Choose Apple's Game Porting Toolkit disk image or its mounted disk.")
+
+        guard panel.runModal() == .OK, let picked = panel.url else { return }
+        clearFailure()
+        outcome = nil
+        activity = D3DMetal.step
+        defer { activity = nil }
+        do {
+            try await Task.detached(priority: .userInitiated) { try D3DMetal.importToolkit(from: picked) }.value
+            d3dmetalImported = true
+            outcome = String(localized: "D3DMetal imported. It is used from the next game launch.")
+            AppLog.note("d3dmetal imported from \(picked.path(percentEncoded: false))")
+        } catch {
+            setFailure(error)
+        }
+    }
+
     func chooseSteam() async {
         let current = SupportPaths.Steam.app
         let panel = NSOpenPanel()
@@ -315,7 +340,7 @@ final class SystemStatus {
         if SupportPaths.Steam.isUnreachable(current) {
             let alert = NSAlert()
             alert.messageText = String(localized: "Steam at \(current.path(percentEncoded: false)) isn't connected.")
-            alert.informativeText = String(localized: "If NotProton is installed there, it will stay installed. Continue anyway?")
+            alert.informativeText = String(localized: "If Decant is installed there, it will stay installed. Continue anyway?")
             alert.addButton(withTitle: String(localized: "Continue Anyway"))
             alert.addButton(withTitle: String(localized: "Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -349,11 +374,11 @@ final class SystemStatus {
             return String(localized: "\(picked.lastPathComponent) is not Steam.")
         }
         guard !picked.path(percentEncoded: false).contains(":") else {
-            return String(localized: "NotProton cannot use Steam from a folder with a colon in its name.")
+            return String(localized: "Decant cannot use Steam from a folder with a colon in its name.")
         }
         let deployed = SupportPaths.Steam.deployedDylib(inBundle: current).path(percentEncoded: false)
         if let insert, insert.split(separator: ":").contains(Substring(deployed)) {
-            return String(localized: "NotProton is installed in \(current.path(percentEncoded: false)). Use Repair Steam to remove it before choosing another copy of Steam.")
+            return String(localized: "Decant is installed in \(current.path(percentEncoded: false)). Use Repair Steam to remove it before choosing another copy of Steam.")
         }
         return nil
     }
@@ -452,9 +477,9 @@ final class SystemStatus {
     static let steamInputNotice = String(localized: """
             Steam Input needs your help in order to function. If you use controllers, please read this!
 
-            You need to go to System Settings - Privacy & Security - System & App Protection Override and add Steam to the list. Steam Input requires this permission with or without NotProton. Prior to 27.3, this permission request was shown to the user as a system dialog when Steam requested it and was presented as being for Input Monitoring and for Accessibility. 27.3 changes that.
+            You need to go to System Settings - Privacy & Security - System & App Protection Override and add Steam to the list. Steam Input requires this permission with or without Decant. Prior to 27.3, this permission request was shown to the user as a system dialog when Steam requested it and was presented as being for Input Monitoring and for Accessibility. 27.3 changes that.
 
-            When NotProton is installed, previously granted permissions for Steam are reset. So…please grant this permission if you want Steam Input to work. Otherwise, you can skip this.
+            When Decant is installed, previously granted permissions for Steam are reset. So…please grant this permission if you want Steam Input to work. Otherwise, you can skip this.
             """)
 
     private static let steamInputNoticeKey = "steamInputNoticeShown"
@@ -478,7 +503,7 @@ final class SystemStatus {
             }
         }.value
         guard !running else {
-            throw StepFailure(step: SteamInstaller.step, detail: String(localized: "A game or Wine tool is running. Quit it before updating NotProton."))
+            throw StepFailure(step: SteamInstaller.step, detail: String(localized: "A game or Wine tool is running. Quit it before updating Decant."))
         }
     }
 
@@ -490,7 +515,7 @@ final class SystemStatus {
         snapshot?.installContent = content
         guard !content.blocksInstallation else {
             throw StepFailure(step: SteamInstaller.step,
-                              detail: String(localized: "Installation is blocked. Refresh Status and use the NotProton app that installed this build."))
+                              detail: String(localized: "Installation is blocked. Refresh Status and use the Decant app that installed this build."))
         }
     }
 
@@ -515,7 +540,7 @@ final class SystemStatus {
             if result.permissionsReset {
                 UserDefaults.standard.set(true, forKey: Self.steamInputNoticePendingKey)
             }
-            var parts = [String(localized: "NotProton successfully installed.")]
+            var parts = [String(localized: "Decant successfully installed.")]
             if result.stoppedClient { parts.append(Self.restartHint) }
             if result.permissionsResetFailed { parts.append(Self.permissionsHint) }
             let bundled = WineRunner.bundledArchive != nil
@@ -632,8 +657,8 @@ final class SystemStatus {
 
             if let partial = result.partialRemoval { return partial }
             let removed = result.steamNeedsRedownload
-                ? String(localized: "NotProton has been removed. Steam could not be restored. Reinstall Steam from steampowered.com before using it again.")
-                : String(localized: "NotProton has been removed.")
+                ? String(localized: "Decant has been removed. Steam could not be restored. Reinstall Steam from steampowered.com before using it again.")
+                : String(localized: "Decant has been removed.")
             return result.permissionsResetFailed ? [removed, Self.permissionsHint].joined(separator: " ") : removed
         }
     }
