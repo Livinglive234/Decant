@@ -5422,6 +5422,34 @@
         }
       }
     },
+    "Delete the imported D3DMetal?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiertes D3DMetal löschen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le D3DMetal importé ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare il D3DMetal importato?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除已导入的 D3DMetal？"
+          }
+        }
+      }
+    },
     "Delete the prefix for %@?" : {
       "localizations" : {
         "de" : {
@@ -6402,6 +6430,34 @@
         }
       }
     },
+    "Import Different Version…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Version importieren …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer une autre version…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa un’altra versione…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入其他版本…"
+          }
+        }
+      }
+    },
     "Imported." : {
       "localizations" : {
         "de" : {
@@ -6818,6 +6874,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在安装…"
+          }
+        }
+      }
+    },
+    "It is moved to the Trash. An installed CrossOver's copy is used when there is one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wird in den Papierkorb gelegt. Falls CrossOver installiert ist, wird dessen Kopie verwendet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est placé dans la corbeille. La copie d’un CrossOver installé est utilisée le cas échéant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene spostato nel Cestino. Se è installato CrossOver, viene usata la sua copia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它将被移到废纸篓。如已安装 CrossOver，则使用其中的副本。"
           }
         }
       }

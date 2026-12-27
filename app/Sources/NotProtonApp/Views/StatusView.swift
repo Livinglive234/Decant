@@ -400,12 +400,20 @@ struct StatusView: View {
                     ? String(localized: "Imported.")
                     : String(localized: "Not imported. An installed CrossOver's copy is used when there is one."),
                 tone: status.d3dmetalImported ? .ok : .neutral,
-                secondaryAction: StatusAction(label: String(localized: "Get from Apple")) {
-                    NSWorkspace.shared.open(D3DMetal.downloadPage)
-                },
-                action: StatusAction(label: String(localized: "Import\u{2026}"), isEnabled: status.isIdle) {
-                    Task { await status.importD3DMetal() }
-                }
+                secondaryAction: status.d3dmetalImported
+                    ? StatusAction(label: String(localized: "Import Different Version\u{2026}"), isEnabled: status.isIdle) {
+                        Task { await status.importD3DMetal() }
+                    }
+                    : StatusAction(label: String(localized: "Get from Apple")) {
+                        NSWorkspace.shared.open(D3DMetal.downloadPage)
+                    },
+                action: status.d3dmetalImported
+                    ? StatusAction(label: String(localized: "Delete"), isEnabled: status.isIdle) {
+                        status.deleteD3DMetal()
+                    }
+                    : StatusAction(label: String(localized: "Import\u{2026}"), isEnabled: status.isIdle) {
+                        Task { await status.importD3DMetal() }
+                    }
             )
         }
     }

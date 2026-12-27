@@ -318,6 +318,24 @@ final class SystemStatus {
         }
     }
 
+    func deleteD3DMetal() {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Delete the imported D3DMetal?")
+        alert.informativeText = String(localized: "It is moved to the Trash. An installed CrossOver's copy is used when there is one.")
+        alert.addButton(withTitle: String(localized: "Delete"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        clearFailure()
+        outcome = nil
+        do {
+            try D3DMetal.remove()
+            d3dmetalImported = false
+            AppLog.note("d3dmetal deleted")
+        } catch {
+            setFailure(error)
+        }
+    }
+
     func warnIfD3DMetalMissing() async {
         guard WineRunner.bundledArchive != nil, !D3DMetal.isImported(), !D3DMetal.inCrossOver() else { return }
         let alert = NSAlert()

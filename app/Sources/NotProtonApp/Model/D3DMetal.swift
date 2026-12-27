@@ -74,6 +74,11 @@ enum D3DMetal {
         try FileManager.default.trashItem(at: image.file, resultingItemURL: nil)
     }
 
+    // Removes the imported copy only. CrossOver's own is never touched.
+    static func remove(_ folder: URL = folder) throws {
+        try FileManager.default.trashItem(at: folder, resultingItemURL: nil)
+    }
+
     // Takes a folder, or Apple's disk image, which holds the toolkit in a second image.
     static func importToolkit(from source: URL, to destination: URL = folder) throws {
         var mounted: [URL] = []
