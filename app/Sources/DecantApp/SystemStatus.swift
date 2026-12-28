@@ -570,7 +570,17 @@ final class SystemStatus {
         }
     }
 
+    private static func confirmReplacingNotProton() -> Bool {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Replace NotProton with Decant?")
+        alert.informativeText = String(localized: "Steam is closed, and NotProton is removed from it. The NotProton app, its files and a copy of your prefixes are saved in a backup. Decant takes over your prefixes, database and tool choices. You can restore NotProton later from this screen.")
+        alert.addButton(withTitle: String(localized: "Replace NotProton"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
     func installIntoSteam() async {
+        if NotProtonBackup.needed(), !Self.confirmReplacingNotProton() { return }
         defer {
             let defaults = UserDefaults.standard
             if failure == nil, defaults.bool(forKey: Self.steamInputNoticePendingKey),

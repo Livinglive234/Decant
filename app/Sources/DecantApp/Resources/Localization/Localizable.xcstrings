@@ -8505,6 +8505,34 @@
     "NotProton" : {
       "shouldTranslate" : false
     },
+    "NotProton is installed. Installing moves it into a backup that you can restore." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton ist installiert. Bei der Installation wird es in eine Sicherung verschoben, die du wiederherstellen kannst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton est installé. L’installation le déplace dans une sauvegarde que vous pouvez restaurer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton è installato. L’installazione lo sposta in un backup che puoi ripristinare."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装 NotProton。安装时会将其移入备份，之后可以恢复。"
+          }
+        }
+      }
+    },
     "NotProton is open. Quit it, then try again." : {
       "localizations" : {
         "de" : {
@@ -10605,6 +10633,62 @@
         }
       }
     },
+    "Replace NotProton" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton ersetzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer NotProton"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituisci NotProton"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换 NotProton"
+          }
+        }
+      }
+    },
+    "Replace NotProton with Decant?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton durch Decant ersetzen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer NotProton par Decant ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituire NotProton con Decant?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要用 Decant 替换 NotProton 吗？"
+          }
+        }
+      }
+    },
     "Replace Steam" : {
       "localizations" : {
         "de" : {
@@ -12368,6 +12452,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steam 集成需要修复。"
+          }
+        }
+      }
+    },
+    "Steam is closed, and NotProton is removed from it. The NotProton app, its files and a copy of your prefixes are saved in a backup. Decant takes over your prefixes, database and tool choices. You can restore NotProton later from this screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam wird beendet und NotProton daraus entfernt. Die NotProton-App, ihre Dateien und eine Kopie deiner Präfixe werden gesichert. Decant übernimmt deine Präfixe, die Datenbank und die Werkzeugauswahl. Du kannst NotProton später von diesem Bildschirm aus wiederherstellen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam est fermé et NotProton en est retiré. L’app NotProton, ses fichiers et une copie de vos préfixes sont sauvegardés. Decant reprend vos préfixes, la base de données et vos choix d’outils. Vous pourrez restaurer NotProton depuis cet écran."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam viene chiuso e NotProton viene rimosso. L’app NotProton, i suoi file e una copia dei prefissi vengono salvati in un backup. Decant prende in carico prefissi, database e scelte degli strumenti. Potrai ripristinare NotProton da questa schermata."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam 会被关闭，并从中移除 NotProton。NotProton 应用、其文件和前缀副本会保存到备份中。Decant 将接管你的前缀、数据库和工具选择。以后可以在此界面恢复 NotProton。"
           }
         }
       }

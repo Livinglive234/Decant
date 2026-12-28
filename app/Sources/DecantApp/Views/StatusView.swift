@@ -559,6 +559,9 @@ struct StatusView: View {
                 title: "Decant",
                 value: String(localized: "Not installed."),
                 tone: .neutral,
+                detail: NotProtonBackup.needed()
+                    ? String(localized: "NotProton is installed. Installing moves it into a backup that you can restore.")
+                    : nil,
                 action: installAction(prominent: true)
             )
         case .installed(let version):
