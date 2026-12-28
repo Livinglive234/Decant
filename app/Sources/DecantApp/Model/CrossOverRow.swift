@@ -92,6 +92,13 @@ struct CrossOverRow: Identifiable, Equatable {
         return rows
     }
 
+    // Decant Wine not yet added stays off the Status pane while there is a CrossOver to use.
+    // It is added from the Add Wine/CrossOver list.
+    static func onStatus(_ rows: [CrossOverRow]) -> [CrossOverRow] {
+        let other = rows.contains { !$0.isDecantWine && ($0.canSetUp || $0.copy != .none) }
+        return rows.filter { !(other && $0.isDecantWine && $0.copy == .none) }
+    }
+
     // The row a picked copy already shows up under. Supported copies match by build, since
     // the app at a listed path can be swapped for another build.
     static func listing(_ install: CrossOverInstall, in rows: [CrossOverRow]) -> CrossOverRow? {

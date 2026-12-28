@@ -1944,30 +1944,58 @@
         }
       }
     },
-    "Add CrossOver…" : {
+    "Add Decant Wine or a copy of CrossOver." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CrossOver hinzufügen …"
+            "value" : "Decant Wine oder eine CrossOver-Kopie hinzufügen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter CrossOver…"
+            "value" : "Ajouter Decant Wine ou une copie de CrossOver."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi CrossOver…"
+            "value" : "Aggiungi Decant Wine o una copia di CrossOver."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加 CrossOver…"
+            "value" : "添加 Decant Wine 或 CrossOver 副本。"
+          }
+        }
+      }
+    },
+    "Add Wine/CrossOver…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine/CrossOver hinzufügen…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter Wine/CrossOver…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Wine/CrossOver…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 Wine/CrossOver…"
           }
         }
       }
@@ -2024,6 +2052,34 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Add a plugin by putting its .conf file in the plugins folder."
+          }
+        }
+      }
+    },
+    "Added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzugefügt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加"
           }
         }
       }
@@ -6514,6 +6570,34 @@
         }
       }
     },
+    "Get CrossOver" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CrossOver laden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir CrossOver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ottieni CrossOver"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取 CrossOver"
+          }
+        }
+      }
+    },
     "Get from Apple" : {
       "localizations" : {
         "de" : {
@@ -6594,6 +6678,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入"
+          }
+        }
+      }
+    },
+    "Import CrossOver…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CrossOver importieren…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer CrossOver…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa CrossOver…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入 CrossOver…"
           }
         }
       }
@@ -8386,6 +8498,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚未设置兼容工具。"
+          }
+        }
+      }
+    },
+    "No copy of CrossOver found." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine CrossOver-Kopie gefunden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune copie de CrossOver trouvée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna copia di CrossOver trovata."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到 CrossOver 副本。"
           }
         }
       }
@@ -13376,6 +13516,34 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Support for multiple simultaneous controllers is on."
+          }
+        }
+      }
+    },
+    "Supported versions: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterstützte Versionen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versions prises en charge : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versioni supportate: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持的版本：%@"
           }
         }
       }

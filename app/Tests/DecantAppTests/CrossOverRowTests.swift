@@ -33,6 +33,20 @@ struct CrossOverRowTests {
         )
     }
 
+    @Test("Decant Wine not yet added is listed on the Status pane only when there is no CrossOver")
+    func unaddedDecantWine() {
+        let release = install("CrossOver", Self.release)
+        let both = CrossOverRow.rows(
+            installs: [release], licenses: [:], installed: [], damaged: [], orphaned: [], unpatched: [], bundled: true
+        )
+        let alone = CrossOverRow.rows(
+            installs: [], licenses: [:], installed: [], damaged: [], orphaned: [], unpatched: [], bundled: true
+        )
+
+        #expect(CrossOverRow.onStatus(both).map(\.buildID) == [Self.release.id])
+        #expect(CrossOverRow.onStatus(alone).map(\.buildID) == [SupportedRunners.wine.id])
+    }
+
     @Test("Each app gets its own row, tied to its own build")
     func oneRowPerApp() {
         let preview = install("CrossOver Preview", Self.preview)

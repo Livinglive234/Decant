@@ -159,6 +159,8 @@ struct StatusRow: View {
 }
 
 struct StatusView: View {
+
+    @State private var addingWine = false
     @Environment(SystemStatus.self) private var status
 
     private static let updateBlockPrompt =
@@ -174,6 +176,7 @@ struct StatusView: View {
             }
         }
         .navigationTitle("Status")
+        .sheet(isPresented: $addingWine) { addWineSheet }
         .toolbar {
             if #available(macOS 26.1, *) {
                 ToolbarItem(placement: .primaryAction) { refreshButton }
@@ -373,9 +376,9 @@ struct StatusView: View {
             } footer: {
                 HStack {
                     Spacer()
-                    Button("Add CrossOver\u{2026}") { Task { await status.addCrossOver() } }
+                    Button("Add Wine/CrossOver\u{2026}") { addingWine = true }
                         .disabled(!status.isIdle)
-                        .help("Add a copy of CrossOver from another folder.")
+                        .help("Add Decant Wine or a copy of CrossOver.")
                 }
             }
 
@@ -671,7 +674,7 @@ struct StatusView: View {
             )
         }
         let tools = SupportedRunners.tools(for: snapshot.installedRunners)
-        ForEach(rows) { row in
+        ForEach(CrossOverRow.onStatus(rows)) { row in
             StatusRow(
                 title: row.title,
                 value: crossOverValue(row),
@@ -703,6 +706,64 @@ struct StatusView: View {
                 ) { Task { await status.requestCompatibilityTool() } }
             )
         }
+    }
+
+    private var addWineSheet: some View {
+        let rows = status.crossOverRows
+        return VStack(spacing: 0) {
+            Form {
+                if WineRunner.bundledArchive != nil {
+                    Section {
+                        ForEach(rows.filter(\.isDecantWine)) { addWineRow($0) }
+                    } header: {
+                        Text(verbatim: "Decant Wine")
+                    }
+                }
+                Section {
+                    let copies = rows.filter { !$0.isDecantWine }
+                    if copies.isEmpty {
+                        StatusRow(title: String(localized: "No copy of CrossOver found."))
+                    }
+                    ForEach(copies) { addWineRow($0) }
+                } header: {
+                    Text(verbatim: "CrossOver")
+                } footer: {
+                    Text("Supported versions: \(SupportedRunners.versionList)")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .formStyle(.grouped)
+            HStack {
+                Button("Get CrossOver") {
+                    NSWorkspace.shared.open(URL(string: "https://www.codeweavers.com/crossover")!)
+                }
+                Button("Import CrossOver\u{2026}") { Task { await status.addCrossOver() } }
+                    .disabled(!status.isIdle)
+                    .help("Add a copy of CrossOver from another folder.")
+                Spacer()
+                Button("Done") { addingWine = false }
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding()
+        }
+        .frame(width: 560, height: 420)
+    }
+
+    private func addWineRow(_ row: CrossOverRow) -> some View {
+        // Setting up reports its progress on the Status pane, so the list gets out of the way.
+        let action = crossOverAction(row, prominent: false).map { found in
+            StatusAction(label: found.label, help: found.help, isEnabled: found.isEnabled) {
+                addingWine = false
+                found.perform()
+            }
+        }
+        return StatusRow(
+            title: row.title,
+            value: row.copy == .ready ? String(localized: "Added") : crossOverValue(row),
+            tone: crossOverTone(row),
+            detail: crossOverDetail(row, tools: []),
+            action: action
+        )
     }
 
     private func crossOverValue(_ row: CrossOverRow) -> String {
