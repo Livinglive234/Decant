@@ -123,15 +123,16 @@ enum NotProtonBackup {
     }
 
     // The marker files inside a prefix say which tool made it.
-    private static func renameMarkers(in folder: URL, depth: Int = 0) {
+    private static func renameMarkers(in folder: URL, back: Bool = false, depth: Int = 0) {
+        let (from, to) = back ? (".decant-", ".notproton-") : (".notproton-", ".decant-")
         for entry in contents(folder) {
             let name = entry.lastPathComponent
-            if name.hasPrefix(".notproton-") {
-                let renamed = folder.appending(path: name.replacingOccurrences(of: ".notproton-", with: ".decant-"))
+            if name.hasPrefix(from) {
+                let renamed = folder.appending(path: name.replacingOccurrences(of: from, with: to))
                 try? fm.moveItem(at: entry, to: renamed)
             } else if depth < 2, name != "drive_c",
                       (try? entry.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink != true {
-                renameMarkers(in: entry, depth: depth + 1)
+                renameMarkers(in: entry, back: back, depth: depth + 1)
             }
         }
     }
@@ -200,7 +201,8 @@ enum NotProtonBackup {
 
     // Run after Decant has been removed from Steam. Returns the restored app, if there was one.
     @discardableResult
-    static func putBack(_ places: Places = Places(), attach: Attach = attachToSteam) throws -> URL? {
+    static func putBack(_ places: Places = Places(), keepingPrefixes: Bool = true,
+                        attach: Attach = attachToSteam) throws -> URL? {
         guard available(places) else {
             throw StepFailure(step: step, detail: String(localized: "There is no NotProton backup to restore."))
         }
@@ -217,17 +219,28 @@ enum NotProtonBackup {
         for tool in contents(places.savedTools) {
             try restore(tool, to: places.compatTools.appending(path: tool.lastPathComponent))
         }
-        // Each prefix goes back as it was. The one Decant used goes to the Trash, and prefixes
-        // made since are left where they are.
-        for (index, path) in locations.prefixFolders.enumerated() {
-            for prefix in contents(places.savedPrefixes.appending(path: "\(index)")) {
-                try restore(prefix, to: URL(filePath: path).appending(path: prefix.lastPathComponent))
+        if keepingPrefixes {
+            // The prefixes stay as they are now, under NotProton's names again.
+            for path in locations.prefixFolders {
+                let folder = URL(filePath: path)
+                let template = folder.appending(path: SupportPaths.prefixTemplateFolder)
+                let original = folder.appending(path: "notproton-template")
+                if exists(template), !exists(original) { try? fm.moveItem(at: template, to: original) }
+                renameMarkers(in: folder, back: true)
             }
-        }
-        for path in locations.prefixFolders {
-            let renamed = URL(filePath: path).appending(path: SupportPaths.prefixTemplateFolder)
-            if exists(URL(filePath: path).appending(path: "notproton-template")), exists(renamed) {
-                try? fm.trashItem(at: renamed, resultingItemURL: nil)
+        } else {
+            // Each prefix goes back as it was. The one Decant used goes to the Trash, and prefixes
+            // made since are left where they are.
+            for (index, path) in locations.prefixFolders.enumerated() {
+                for prefix in contents(places.savedPrefixes.appending(path: "\(index)")) {
+                    try restore(prefix, to: URL(filePath: path).appending(path: prefix.lastPathComponent))
+                }
+            }
+            for path in locations.prefixFolders {
+                let renamed = URL(filePath: path).appending(path: SupportPaths.prefixTemplateFolder)
+                if exists(URL(filePath: path).appending(path: "notproton-template")), exists(renamed) {
+                    try? fm.trashItem(at: renamed, resultingItemURL: nil)
+                }
             }
         }
         try renameTools(in: places.steamConfig, back: true)

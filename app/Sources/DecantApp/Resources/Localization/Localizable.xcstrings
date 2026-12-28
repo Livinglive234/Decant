@@ -5058,30 +5058,30 @@
         }
       }
     },
-    "Decant is removed from Steam, and NotProton is put back into it with its files. Windows games and Steam Play prefixes are not removed." : {
+    "Decant is removed from Steam, and NotProton is put back into it with its files. You can keep your prefixes as they are now, or go back to how they were when Decant took over, which moves the current ones to the Trash." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decant wird aus Steam entfernt und NotProton samt seinen Dateien wieder eingesetzt. Windows-Spiele und Steam-Play-Präfixe werden nicht entfernt."
+            "value" : "Decant wird aus Steam entfernt und NotProton samt seinen Dateien wieder eingesetzt. Du kannst deine Präfixe im jetzigen Zustand behalten oder zum Stand bei der Übernahme durch Decant zurückkehren. Dabei werden die jetzigen in den Papierkorb gelegt."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decant est retiré de Steam et NotProton y est remis avec ses fichiers. Les jeux Windows et les préfixes Steam Play ne sont pas supprimés."
+            "value" : "Decant est retiré de Steam et NotProton y est remis avec ses fichiers. Vous pouvez garder vos préfixes tels qu’ils sont, ou revenir à leur état lors de la reprise par Decant, ce qui place les préfixes actuels dans la corbeille."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decant viene rimosso da Steam e NotProton vi viene rimesso con i suoi file. I giochi Windows e i prefissi Steam Play non vengono rimossi."
+            "value" : "Decant viene rimosso da Steam e NotProton vi viene rimesso con i suoi file. Puoi tenere i prefissi come sono ora, o tornare a com’erano quando è subentrato Decant, spostando quelli attuali nel Cestino."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将从 Steam 中移除 Decant，并将 NotProton 及其文件装回。Windows 游戏和 Steam Play 前缀不会被删除。"
+            "value" : "将从 Steam 中移除 Decant，并将 NotProton 及其文件装回。可以保留当前的前缀，或恢复到 Decant 接管时的状态（当前前缀将移到废纸篓）。"
           }
         }
       }
@@ -11193,34 +11193,6 @@
         }
       }
     },
-    "Restore" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wiederherstellen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restaurer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ripristina"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "恢复"
-          }
-        }
-      }
-    },
     "Restore NotProton" : {
       "localizations" : {
         "de" : {
@@ -11277,6 +11249,34 @@
         }
       }
     },
+    "Restore Old Prefixes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alte Präfixe wiederherstellen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer les anciens préfixes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina i vecchi prefissi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复旧前缀"
+          }
+        }
+      }
+    },
     "Restore Steam to its original state." : {
       "localizations" : {
         "de" : {
@@ -11301,6 +11301,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将 Steam 恢复原状。"
+          }
+        }
+      }
+    },
+    "Restore and Keep Current Prefixes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen, Präfixe behalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer en gardant les préfixes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina e tieni i prefissi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复并保留当前前缀"
           }
         }
       }

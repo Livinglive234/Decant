@@ -59,7 +59,7 @@ struct NotProtonBackupTests {
         #expect(!NotProtonBackup.needed(places))
 
         try write("changed", prefix.appending(path: "pfx/save"))
-        #expect(try NotProtonBackup.putBack(places, attach: { attached = text($0) })?.lastPathComponent == "NotProton.app")
+        #expect(try NotProtonBackup.putBack(places, keepingPrefixes: false, attach: { attached = text($0) })?.lastPathComponent == "NotProton.app")
         #expect(attached == "hook")
         #expect(exists(app))
         #expect(text(places.legacySupport.appending(path: "dylib.version")) == "1.3.3")
@@ -68,6 +68,18 @@ struct NotProtonBackupTests {
         #expect(text(prefix.appending(path: "pfx/save")) == "save")
         #expect(exists(prefix.appending(path: ".notproton-seeded")))
         #expect(!NotProtonBackup.available(places))
+    }
+
+    @Test("Restoring can keep the prefixes as they are now")
+    func keepsPrefixes() throws {
+        let places = try places()
+        let prefix = places.prefixFolders[0].appending(path: "1")
+        try NotProtonBackup.setAside(places) {}
+        try write("changed", prefix.appending(path: "pfx/save"))
+        try NotProtonBackup.putBack(places, attach: { _ in })
+        #expect(text(prefix.appending(path: "pfx/save")) == "changed")
+        #expect(exists(prefix.appending(path: ".notproton-seeded")))
+        #expect(!exists(prefix.appending(path: ".decant-seeded")))
     }
 
     @Test("A Mac without NotProton gets no backup")

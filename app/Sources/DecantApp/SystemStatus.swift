@@ -755,16 +755,20 @@ final class SystemStatus {
     func restoreNotProton() async {
         let alert = NSAlert()
         alert.messageText = String(localized: "Restore NotProton?")
-        alert.informativeText = String(localized: "Decant is removed from Steam, and NotProton is put back into it with its files. Windows games and Steam Play prefixes are not removed.")
-        alert.addButton(withTitle: String(localized: "Restore"))
+        alert.informativeText = String(localized: "Decant is removed from Steam, and NotProton is put back into it with its files. You can keep your prefixes as they are now, or go back to how they were when Decant took over, which moves the current ones to the Trash.")
+        // The first button is the default.
+        alert.addButton(withTitle: String(localized: "Restore and Keep Current Prefixes"))
+        alert.addButton(withTitle: String(localized: "Restore Old Prefixes"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let choice = alert.runModal()
+        guard choice == .alertFirstButtonReturn || choice == .alertSecondButtonReturn else { return }
+        let keepingPrefixes = choice == .alertFirstButtonReturn
         var restored: URL?
         await perform(from: UninstallPhase.stoppingClient.label) { progress in
             try Self.requireNotProtonClosed()
             let result = try await Uninstall.run { progress($0.label) }
             if let partial = result.partialRemoval { return partial }
-            restored = try NotProtonBackup.putBack()
+            restored = try NotProtonBackup.putBack(keepingPrefixes: keepingPrefixes)
             return result.steamNeedsRedownload
                 ? String(localized: "NotProton's files are back. Steam could not be restored, so reinstall it from steampowered.com first.")
                 : SteamBundle.currentInsert()?.hasSuffix("notproton.dylib") == true
