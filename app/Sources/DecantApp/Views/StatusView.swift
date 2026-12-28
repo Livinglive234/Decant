@@ -734,6 +734,9 @@ struct StatusView: View {
             let names = tools.filter { $0.build == row.buildID }.map(\.display)
             lines.append(contentsOf: names)
         }
+        if row.copy == .none, row.canSetUp, !status.decantInSteam {
+            lines.append(String(localized: "Install Decant first."))
+        }
         if row.copy == .none, row.licensed == false { lines.append("\(String(localized: "Open CrossOver to activate it.")) \(CrossOverLicense.trialUnsupported)") }
         if let install = row.install {
             var path = install.bundle.path(percentEncoded: false)
@@ -753,7 +756,7 @@ struct StatusView: View {
                 label: String(localized: "Set Up"),
                 isProminent: prominent,
                 help: String(localized: "Copy \(row.title) and set up its compatibility tool."),
-                isEnabled: status.canInstall
+                isEnabled: status.canInstall && status.decantInSteam
             ) {
                 Task {
                     if row.isDecantWine {

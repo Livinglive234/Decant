@@ -147,6 +147,13 @@ final class SystemStatus {
         snapshot?.crossOver.filter(\.isUsable) ?? []
     }
 
+    var decantInSteam: Bool {
+        switch snapshot?.steam {
+        case .installed, .outdated: true
+        default: false
+        }
+    }
+
     var crossOverRows: [CrossOverRow] {
         guard let snapshot else { return [] }
         var unpatched: [String] = []

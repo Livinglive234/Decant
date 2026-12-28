@@ -151,7 +151,20 @@ enum NotProtonBackup {
         }
     }
 
-    static func setAside(_ places: Places = Places(), detach: Detach = detachFromSteam) throws {
+    // Valve's files that NotProton already fetched. Only exact matches, so anything else is
+    // downloaded as usual.
+    private static func carryValveFiles(from: URL, to: URL, _ files: [ValveFile]) {
+        for file in files {
+            let source = from.appending(path: file.bridgePath)
+            let target = to.appending(path: file.bridgePath)
+            guard !exists(target), Digest.sha256IfPresent(source) == file.sha256 else { continue }
+            try? fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? clone(source, to: target)
+        }
+    }
+
+    static func setAside(_ places: Places = Places(), detach: Detach = detachFromSteam,
+                         valveFiles: [ValveFile] = (try? ValvePackageManifest.bundled().files) ?? []) throws {
         guard needed(places) else { return }
         let staging = places.backup.appendingPathExtension("new")
         try? fm.removeItem(at: staging)
@@ -182,6 +195,9 @@ enum NotProtonBackup {
 
         let hook = places.steamApp.appending(path: "Contents/MacOS/notproton.dylib")
         if exists(hook) { try clone(hook, to: staging.appending(path: "notproton.dylib")) }
+
+        carryValveFiles(from: places.legacySupport.appending(path: "bridge"),
+                        to: places.support.appending(path: "bridge"), valveFiles)
 
         try detach()
 
