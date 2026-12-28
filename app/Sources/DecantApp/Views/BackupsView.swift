@@ -4,10 +4,10 @@ struct BackupsView: View {
 
     @Environment(PrefixesModel.self) private var model
     @State private var selection = Set<PrefixBackup.ID>()
+    @State private var notProton: NotProtonBackup.Summary?
 
     var body: some View {
-        let notProton = NotProtonBackup.summary()
-        return Group {
+        Group {
             if !model.hasLoaded {
                 ProgressView("Looking for backups")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -52,7 +52,10 @@ struct BackupsView: View {
                 ToolbarItemGroup(placement: .primaryAction) { strip }
             }
         }
-        .task { if model.prefixes.isEmpty { await model.load() } }
+        .task {
+            notProton = NotProtonBackup.summary()
+            if model.prefixes.isEmpty { await model.load() }
+        }
         .onChange(of: model.backups) { _, kept in
             selection = selection.filter { id in kept.contains { $0.id == id } }
         }

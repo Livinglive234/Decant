@@ -300,11 +300,24 @@ final class SystemStatus {
     }
 
     private(set) var d3dmetalImported = D3DMetal.isImported()
+    // Looked up on refresh, so that drawing the pane does not search the Applications folders.
+    private(set) var crossOverD3DMetal = D3DMetal.crossOverCopy()
+    // Set while NotProton is installed and not yet backed up. Empty when its version is unknown.
+    private(set) var notProtonInstalled: String?
 
-    func setUpDecantWine() async {
+    // The one place a row's Set Up, Repair and Reinstall decide which kind of runner it is.
+    func setUp(_ row: CrossOverRow, replacingExisting: Bool = false) async {
+        if row.isDecantWine {
+            await setUpDecantWine(replacingExisting: replacingExisting)
+        } else {
+            await requestCompatibilityTool(from: row.install, replacingExisting: replacingExisting)
+        }
+    }
+
+    func setUpDecantWine(replacingExisting: Bool = false) async {
         await perform(from: String(localized: "Setting up compatibility tool")) { progress in
             _ = try await Task.detached(priority: .userInitiated) {
-                try WineRunner.install { progress($0.label) }
+                try WineRunner.install(replacingExisting: replacingExisting) { progress($0.label) }
             }.value
             return SteamBundle.isRunning
                 ? "\(String(localized: "Compatibility tool ready.")) \(Self.toolsRestartHint)"
@@ -335,13 +348,16 @@ final class SystemStatus {
         outcome = nil
         activity = D3DMetal.step
         defer { activity = nil }
-        let image = D3DMetal.diskImage(behind: picked)
         do {
-            try await Task.detached(priority: .userInitiated) { try D3DMetal.importToolkit(from: picked) }.value
+            let image = try await Task.detached(priority: .userInitiated) {
+                let image = D3DMetal.diskImage(behind: picked)
+                try D3DMetal.importToolkit(from: picked)
+                return image
+            }.value
             d3dmetalImported = true
             outcome = String(localized: "D3DMetal imported. It is used from the next game launch.")
             AppLog.note("d3dmetal imported from \(picked.path(percentEncoded: false))")
-            if let image { offerToTrash(image) }
+            if let image { await offerToTrash(image) }
         } catch {
             setFailure(error)
         }
@@ -389,7 +405,7 @@ final class SystemStatus {
         }
     }
 
-    private func offerToTrash(_ image: (file: URL, mount: URL?)) {
+    private func offerToTrash(_ image: (file: URL, mount: URL?)) async {
         let alert = NSAlert()
         alert.messageText = String(localized: "Move \(image.file.lastPathComponent) to the Trash?")
         alert.informativeText = String(localized: "D3DMetal has been copied, so the disk image is no longer needed. The space is freed when you empty the Trash.")
@@ -397,7 +413,7 @@ final class SystemStatus {
         alert.addButton(withTitle: String(localized: "Move to Trash"))
         guard alert.runModal() == .alertSecondButtonReturn else { return }
         do {
-            try D3DMetal.trash(image)
+            try await Task.detached(priority: .userInitiated) { try D3DMetal.trash(image) }.value
             AppLog.note("d3dmetal disk image trashed")
         } catch {
             setFailure(error)
@@ -784,10 +800,12 @@ final class SystemStatus {
             try Self.requireNotProtonClosed()
             let result = try await Uninstall.run { progress($0.label) }
             if let partial = result.partialRemoval { return partial }
-            restored = try NotProtonBackup.putBack(keepingPrefixes: keepingPrefixes)
+            restored = try await Task.detached(priority: .userInitiated) {
+                try NotProtonBackup.putBack(keepingPrefixes: keepingPrefixes)
+            }.value
             return result.steamNeedsRedownload
                 ? String(localized: "NotProton's files are back. Steam could not be restored, so reinstall it from steampowered.com first.")
-                : SteamBundle.currentInsert()?.hasSuffix("notproton.dylib") == true
+                : NotProtonBackup.isHooked
                     ? String(localized: "NotProton is restored.")
                     : String(localized: "NotProton's files are back. Open NotProton and install it into Steam.")
         }
@@ -804,7 +822,7 @@ final class SystemStatus {
                 ? String(localized: "\u{2022} Your prefixes, kept as they are now with your saves")
                 : String(localized: "\u{2022} Your prefixes as they were before Decant; the newer ones are in the Trash"),
         ]
-        lines.append(SteamBundle.currentInsert()?.hasSuffix("notproton.dylib") == true
+        lines.append(NotProtonBackup.isHooked
             ? String(localized: "\u{2022} NotProton's install in Steam")
             : String(localized: "NotProton is not in Steam yet. Open it and press Install."))
         lines.append("")
@@ -841,6 +859,10 @@ final class SystemStatus {
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         clearFailure()
         outcome = nil
+        discardNotProtonBackup()
+    }
+
+    private func discardNotProtonBackup() {
         do {
             try NotProtonBackup.discard()
         } catch {
@@ -859,12 +881,7 @@ final class SystemStatus {
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         await removeEverything()
         guard failure == nil else { return }
-        do {
-            try NotProtonBackup.discard()
-        } catch {
-            setFailure(error)
-        }
-        notProtonBackedUp = NotProtonBackup.available()
+        discardNotProtonBackup()
     }
 
     func removeEverything() async {
@@ -891,6 +908,9 @@ final class SystemStatus {
         }.value
         snapshot = captured
         notProtonBackedUp = NotProtonBackup.available()
+        notProtonInstalled = NotProtonBackup.needed() ? NotProtonBackup.installedVersion() ?? "" : nil
+        d3dmetalImported = D3DMetal.isImported()
+        crossOverD3DMetal = D3DMetal.crossOverCopy()
         AppLog.note(captured)
         await refreshRunnerStorage(cleanTemplates: !captured.installContent.blocksInstallation)
     }

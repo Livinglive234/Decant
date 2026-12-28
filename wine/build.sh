@@ -15,11 +15,7 @@ case "$WORK" in *' '*) echo "WORK must not contain spaces" >&2; exit 1 ;; esac
 dl=$WORK/downloads
 mkdir -p "$dl" "$WORK/inc" "$WORK/build"
 
-# name, url, sha256
-fetch() {
-    [ -f "$dl/$1" ] || curl -sSfL -o "$dl/$1" "$2"
-    echo "$3  $dl/$1" | shasum -a 256 -c - >/dev/null || { echo "checksum mismatch: $1" >&2; exit 1; }
-}
+. "$here/common.sh"
 fetch wine-11.0.tar.xz https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz \
     c07a6857933c1fc60dff5448d79f39c92481c1e9db5aa628db9d0358446e0701
 # Headers only: FreeType and GnuTLS

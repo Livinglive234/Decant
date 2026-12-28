@@ -4,13 +4,14 @@ import Sparkle
 final class AppUpdater {
 
     private let controller: SPUStandardUpdaterController
+    private let hasFeed = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
 
     init() {
-        // This fork ships no update feed, so upstream releases can't replace it.
+        // The feed is this fork's own, so upstream releases can't replace it.
         #if DEBUG
         let scheduling = false
         #else
-        let scheduling = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
+        let scheduling = hasFeed
         #endif
         controller = SPUStandardUpdaterController(
             startingUpdater: scheduling,
@@ -21,7 +22,7 @@ final class AppUpdater {
 
     func check() {
         #if !DEBUG
-        if Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil {
+        if hasFeed {
             controller.checkForUpdates(nil)
         }
         #endif

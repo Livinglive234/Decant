@@ -15,7 +15,7 @@ enum WineRunner {
     }
 
     // Where a user puts their own CrossOver game-fix database. The launch script reads it.
-    static var databaseFolder: URL { SupportPaths.runners.deletingLastPathComponent().appending(path: "database") }
+    static var databaseFolder: URL { SupportPaths.support.appending(path: "database") }
 
     private static let databaseReadme = """
         CrossOver's per-game fixes are not part of Decant. They are taken from your activated CrossOver 26
@@ -67,8 +67,11 @@ enum WineRunner {
         }
         RunnerInstaller.scrubDownloadMarkers(at: staging)
         try Data(digest.utf8).write(to: staging.appending(path: "archive.sha256"))
-        if fm.fileExists(atPath: target.path(percentEncoded: false)) { try fm.removeItem(at: target) }
-        try fm.moveItem(at: staging, to: target)
+        if fm.fileExists(atPath: target.path(percentEncoded: false)) {
+            _ = try fm.replaceItemAt(target, withItemAt: staging)
+        } else {
+            try fm.moveItem(at: staging, to: target)
+        }
     }
 
     static func install(

@@ -175,9 +175,7 @@ enum SteamInstaller {
                     try setInsert(at: plist, to: dylib)
 
                     report(.signing)
-                    try adHocSign(dylib)
-                    try adHocSign(app.appending(path: "Contents/MacOS/steam_osx"))
-                    try adHocSign(app)
+                    try signInserted(dylib, app: app)
                 } catch {
                     revertPlist(priorPlist, at: plist, app: app)
                     throw error
@@ -371,6 +369,13 @@ enum SteamInstaller {
         environment[SteamBundle.controllerBlockKey] = SteamBundle.controllerBlockValue
         dict[SteamBundle.environmentKey] = environment
         try SteamBundle.writeInfoPlist(dict, at: plist)
+    }
+
+    // Inner files first, since signing the app seals them.
+    static func signInserted(_ dylib: URL, app: URL, step: String = step) throws {
+        try adHocSign(dylib, step: step)
+        try adHocSign(app.appending(path: "Contents/MacOS/steam_osx"), step: step)
+        try adHocSign(app, step: step)
     }
 
     static func adHocSign(_ url: URL, step: String = step) throws {

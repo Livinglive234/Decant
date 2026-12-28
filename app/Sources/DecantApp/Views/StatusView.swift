@@ -438,7 +438,7 @@ struct StatusView: View {
             guard let version = D3DMetal.version() else { return String(localized: "Imported.") }
             return String(localized: "Imported: version \(version)")
         }
-        guard let copy = D3DMetal.crossOverCopy() else { return String(localized: "Not imported.") }
+        guard let copy = status.crossOverD3DMetal else { return String(localized: "Not imported.") }
         guard let version = D3DMetal.version(copy) else { return String(localized: "Using CrossOver's D3DMetal.") }
         return String(localized: "Using CrossOver's D3DMetal: version \(version)")
     }
@@ -448,7 +448,7 @@ struct StatusView: View {
             StatusRow(
                 title: String(localized: "Apple's D3DMetal"),
                 value: d3dmetalValue,
-                tone: status.d3dmetalImported || D3DMetal.inCrossOver() ? .ok : .neutral,
+                tone: status.d3dmetalImported || status.crossOverD3DMetal != nil ? .ok : .neutral,
                 secondaryAction: status.d3dmetalImported
                     ? StatusAction(label: String(localized: "Import Different Version\u{2026}"), isEnabled: status.isIdle) {
                         Task { await status.importD3DMetal() }
@@ -457,7 +457,7 @@ struct StatusView: View {
                         NSWorkspace.shared.open(D3DMetal.downloadPage)
                     },
                 action: status.d3dmetalImported
-                    ? StatusAction(label: D3DMetal.inCrossOver() ? String(localized: "Revert to CrossOver's") : String(localized: "Delete"),
+                    ? StatusAction(label: status.crossOverD3DMetal != nil ? String(localized: "Revert to CrossOver's") : String(localized: "Delete"),
                                    isEnabled: status.isIdle) {
                         status.deleteD3DMetal()
                     }
@@ -590,8 +590,8 @@ struct StatusView: View {
                 title: "Decant",
                 value: String(localized: "Not installed."),
                 tone: .neutral,
-                detail: NotProtonBackup.needed()
-                    ? String(localized: "NotProton \(NotProtonBackup.installedVersion() ?? "") is installed. Installing moves it into a backup that you can restore.")
+                detail: status.notProtonInstalled != nil
+                    ? String(localized: "NotProton \(status.notProtonInstalled ?? "") is installed. Installing moves it into a backup that you can restore.")
                     : nil,
                 action: installAction(prominent: true)
             )
@@ -849,7 +849,6 @@ struct StatusView: View {
     }
 
     private func crossOverAction(_ row: CrossOverRow, prominent: Bool) -> StatusAction? {
-        let install = row.install
         switch row.copy {
         case .none where row.canSetUp:
             return StatusAction(
@@ -857,30 +856,14 @@ struct StatusView: View {
                 isProminent: prominent,
                 help: String(localized: "Copy \(row.title) and set up its compatibility tool."),
                 isEnabled: status.canInstall && status.decantInSteam
-            ) {
-                Task {
-                    if row.isDecantWine {
-                        await status.setUpDecantWine()
-                    } else {
-                        await status.requestCompatibilityTool(from: install)
-                    }
-                }
-            }
+            ) { Task { await status.setUp(row) } }
         case .unpatched where row.canSetUp, .damaged where row.canSetUp:
             return StatusAction(
                 label: String(localized: "Repair"),
                 isProminent: true,
                 help: String(localized: "Copy \(row.title) again."),
                 isEnabled: status.canInstall
-            ) {
-                Task {
-                    if row.isDecantWine {
-                        await status.setUpDecantWine()
-                    } else {
-                        await status.requestCompatibilityTool(from: install)
-                    }
-                }
-            }
+            ) { Task { await status.setUp(row) } }
         case .unsupported:
             return removeCopyAction(row.buildID, label: String(localized: "Remove\u{2026}"))
         default:
@@ -896,7 +879,7 @@ struct StatusView: View {
                 label: String(localized: "Reinstall"),
                 help: String(localized: "Copy \(row.title) again."),
                 isEnabled: status.canInstall && row.canSetUp
-            ) { Task { await status.requestCompatibilityTool(from: install, replacingExisting: true) } })
+            ) { Task { await status.setUp(row, replacingExisting: true) } })
         }
         let shown = install?.bundle
             ?? (row.copy == .none ? nil : SupportPaths.runnerRoot(forBuild: row.buildID))

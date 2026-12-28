@@ -16,11 +16,16 @@ enum NotProtonBackup {
         var legacyConfig = URL.homeDirectory.appending(path: ".config/notproton")
         var compatTools = SupportPaths.Steam.compatTools
         var steamConfig = SupportPaths.Steam.userData.appending(path: "config/config.vdf")
-        var prefixFolders = PrefixStore.libraries().map(\.compatdata)
+        // Read from Steam's library list only when asked for, which most uses never do.
+        var chosenPrefixFolders: [URL]?
+        var prefixFolders: [URL] {
+            get { chosenPrefixFolders ?? PrefixStore.libraries().map(\.compatdata) }
+            set { chosenPrefixFolders = newValue }
+        }
         var applications = [URL(filePath: "/Applications"), URL.homeDirectory.appending(path: "Applications")]
         var backup = SupportPaths.applicationSupport.appending(path: "Decant-NotProton-backup")
 
-        var savedHook: URL { backup.appending(path: "notproton.dylib") }
+        var savedHook: URL { backup.appending(path: NotProtonBackup.dylibName) }
         var savedSupport: URL { backup.appending(path: "notproton") }
         var savedConfig: URL { backup.appending(path: "config") }
         var savedTools: URL { backup.appending(path: "compatibilitytools.d") }
@@ -35,12 +40,16 @@ enum NotProtonBackup {
         var prefixFolders: [String]
     }
 
+    static let dylibName = "notproton.dylib"
+
+    static var isHooked: Bool { SteamBundle.currentInsert()?.hasSuffix(dylibName) == true }
+
     // Unhooks NotProton from Steam. Its files are already saved by then.
     typealias Detach = () throws -> Void
 
     static func detachFromSteam() throws {
         _ = try Uninstall.detach(from: SupportPaths.Steam.app, innerPlist: SupportPaths.Steam.innerInfoPlist,
-                                 updateBlocks: [], dylibName: "notproton.dylib")
+                                 updateBlocks: [], dylibName: dylibName)
     }
 
     // Puts NotProton's hook back into Steam, so NotProton reads as installed again.
@@ -48,16 +57,14 @@ enum NotProtonBackup {
 
     static func attachToSteam(_ savedHook: URL) throws {
         let app = SupportPaths.Steam.app
-        let dylib = app.appending(path: "Contents/MacOS/notproton.dylib")
+        let dylib = app.appending(path: "Contents/MacOS/\(dylibName)")
         let plist = SupportPaths.Steam.infoPlist(inBundle: app)
         var resetFailed = false
         try SteamBundle.resettingPermissions(of: app, reset: { SteamBundle.resetPermissions() },
                                              failed: &resetFailed) {
             try SteamInstaller.install(savedHook, at: dylib)
             try SteamInstaller.setInsert(at: plist, to: dylib)
-            try SteamInstaller.adHocSign(dylib, step: step)
-            try SteamInstaller.adHocSign(app.appending(path: "Contents/MacOS/steam_osx"), step: step)
-            try SteamInstaller.adHocSign(app, step: step)
+            try SteamInstaller.signInserted(dylib, app: app, step: step)
         }
         SteamBundle.register(app)
     }
@@ -77,10 +84,7 @@ enum NotProtonBackup {
     }
 
     static func installedVersion(_ places: Places = Places()) -> String? {
-        if let app = originalApp(places),
-           let data = try? Data(contentsOf: app.appending(path: "Contents/Info.plist")),
-           let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-           let version = plist["CFBundleShortVersionString"] as? String {
+        if let app = originalApp(places), let version = CrossOverSource.releaseVersion(of: app) {
             return version
         }
         let recorded = try? String(contentsOf: places.legacySupport.appending(path: "dylib.version"), encoding: .utf8)
@@ -136,6 +140,13 @@ enum NotProtonBackup {
         try text.write(to: config, atomically: true, encoding: .utf8)
     }
 
+    private static func renameTemplate(in folder: URL, back: Bool) {
+        let theirs = folder.appending(path: "notproton-template")
+        let ours = folder.appending(path: SupportPaths.prefixTemplateFolder)
+        let (from, to) = back ? (ours, theirs) : (theirs, ours)
+        if exists(from), !exists(to) { try? fm.moveItem(at: from, to: to) }
+    }
+
     // The marker files inside a prefix say which tool made it.
     private static func renameMarkers(in folder: URL, back: Bool = false, depth: Int = 0) {
         let (from, to) = back ? (".decant-", ".notproton-") : (".notproton-", ".decant-")
@@ -169,19 +180,22 @@ enum NotProtonBackup {
         let staging = places.backup.appendingPathExtension("new")
         try? fm.removeItem(at: staging)
         defer { try? fm.removeItem(at: staging) }
-        for folder in ["compatibilitytools.d", "compatdata"] {
-            try fm.createDirectory(at: staging.appending(path: folder), withIntermediateDirectories: true)
+        // The same layout as the finished backup, so one set of names serves both.
+        var staged = places
+        staged.backup = staging
+        for folder in [staged.savedTools, staged.savedPrefixes] {
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         }
 
         // Everything is copied before anything is taken away.
-        if exists(places.legacySupport) { try clone(places.legacySupport, to: staging.appending(path: "notproton")) }
-        if exists(places.legacyConfig) { try clone(places.legacyConfig, to: staging.appending(path: "config")) }
+        if exists(places.legacySupport) { try clone(places.legacySupport, to: staged.savedSupport) }
+        if exists(places.legacyConfig) { try clone(places.legacyConfig, to: staged.savedConfig) }
         for tool in legacyTools(places.compatTools) {
-            try clone(tool, to: staging.appending(path: "compatibilitytools.d").appending(path: tool.lastPathComponent))
+            try clone(tool, to: staged.savedTools.appending(path: tool.lastPathComponent))
         }
         var locations = Locations(app: nil, prefixFolders: [])
         for folder in places.prefixFolders where exists(folder) {
-            try clone(folder, to: staging.appending(path: "compatdata/\(locations.prefixFolders.count)"))
+            try clone(folder, to: staged.savedPrefixes.appending(path: "\(locations.prefixFolders.count)"))
             locations.prefixFolders.append(folder.path(percentEncoded: false))
         }
 
@@ -193,8 +207,8 @@ enum NotProtonBackup {
         }
         if exists(places.legacyConfig), !exists(places.config) { try clone(places.legacyConfig, to: places.config) }
 
-        let hook = places.steamApp.appending(path: "Contents/MacOS/notproton.dylib")
-        if exists(hook) { try clone(hook, to: staging.appending(path: "notproton.dylib")) }
+        let hook = places.steamApp.appending(path: "Contents/MacOS/\(dylibName)")
+        if exists(hook) { try clone(hook, to: staged.savedHook) }
 
         carryValveFiles(from: places.legacySupport.appending(path: "bridge"),
                         to: places.support.appending(path: "bridge"), valveFiles)
@@ -205,23 +219,21 @@ enum NotProtonBackup {
         let app = originalApp(places)
         if let app {
             locations.app = app.path(percentEncoded: false)
-            try fm.moveItem(at: app, to: staging.appending(path: "NotProton.app"))
+            try fm.moveItem(at: app, to: staged.savedApp)
         }
         do {
-            try JSONEncoder().encode(locations).write(to: staging.appending(path: "locations.json"))
+            try JSONEncoder().encode(locations).write(to: staged.record)
             try? fm.removeItem(at: places.backup)
             try fm.moveItem(at: staging, to: places.backup)
         } catch {
-            if let app { try? fm.moveItem(at: staging.appending(path: "NotProton.app"), to: app) }
+            if let app { try? fm.moveItem(at: staged.savedApp, to: app) }
             throw error
         }
 
         try renameTools(in: places.steamConfig, back: false)
         for folder in places.prefixFolders {
             // NotProton's prefix template is Decant's now, so it is not rebuilt.
-            let template = folder.appending(path: "notproton-template")
-            let renamed = folder.appending(path: SupportPaths.prefixTemplateFolder)
-            if exists(template), !exists(renamed) { try? fm.moveItem(at: template, to: renamed) }
+            renameTemplate(in: folder, back: false)
             renameMarkers(in: folder)
         }
         for folder in [places.legacySupport, places.legacyConfig] + legacyTools(places.compatTools) where exists(folder) {
@@ -253,9 +265,7 @@ enum NotProtonBackup {
             // The prefixes stay as they are now, under NotProton's names again.
             for path in locations.prefixFolders {
                 let folder = URL(filePath: path)
-                let template = folder.appending(path: SupportPaths.prefixTemplateFolder)
-                let original = folder.appending(path: "notproton-template")
-                if exists(template), !exists(original) { try? fm.moveItem(at: template, to: original) }
+                renameTemplate(in: folder, back: true)
                 renameMarkers(in: folder, back: true)
             }
         } else {

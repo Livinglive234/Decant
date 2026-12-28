@@ -8,7 +8,7 @@ enum D3DMetal {
     static let step = String(localized: "Import D3DMetal")
     static let downloadPage = URL(string: "https://developer.apple.com/games/game-porting-toolkit/")!
 
-    static var folder: URL { SupportPaths.runners.deletingLastPathComponent().appending(path: "gptk") }
+    static var folder: URL { SupportPaths.support.appending(path: "gptk") }
 
     private static let framework = "external/D3DMetal.framework"
 
@@ -18,13 +18,13 @@ enum D3DMetal {
 
     // The places the launch script borrows a copy from when nothing was imported.
     static func crossOverCopy(
-        applications: [URL] = [URL(filePath: "/Applications"), URL.homeDirectory.appending(path: "Applications")]
+        applications: [URL] = CrossOverSource.searchRoots
     ) -> URL? {
         for folder in applications {
             let apps = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
             // The same order the script's glob takes them in.
             for app in apps.sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
-            where app.lastPathComponent.hasPrefix("CrossOver") && app.pathExtension == "app" {
+            where CrossOverSource.scanFinds(app) {
                 let copy = app.appending(path: "Contents/SharedSupport/CrossOver/lib64/apple_gptk")
                 if isImported(copy) { return copy }
             }
@@ -33,17 +33,14 @@ enum D3DMetal {
     }
 
     static func inCrossOver(
-        applications: [URL] = [URL(filePath: "/Applications"), URL.homeDirectory.appending(path: "Applications")]
+        applications: [URL] = CrossOverSource.searchRoots
     ) -> Bool {
         crossOverCopy(applications: applications) != nil
     }
 
     static func version(_ folder: URL = folder) -> String? {
         let plist = folder.appending(path: framework).appending(path: "Resources/Info.plist")
-        guard let data = try? Data(contentsOf: plist),
-              let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
-        else { return nil }
-        return info["CFBundleShortVersionString"] as? String
+        return SteamBundle.readInfoPlist(at: plist)?["CFBundleShortVersionString"] as? String
     }
 
     // Accepts the folder holding external/ and wine/, or anything above it.
@@ -145,7 +142,10 @@ enum D3DMetal {
             try fm.copyItem(at: library.appending(path: name), to: staging.appending(path: name))
         }
         RunnerInstaller.scrubDownloadMarkers(at: staging)
-        if fm.fileExists(atPath: destination.path(percentEncoded: false)) { try fm.removeItem(at: destination) }
-        try fm.moveItem(at: staging, to: destination)
+        if fm.fileExists(atPath: destination.path(percentEncoded: false)) {
+            _ = try fm.replaceItemAt(destination, withItemAt: staging)
+        } else {
+            try fm.moveItem(at: staging, to: destination)
+        }
     }
 }

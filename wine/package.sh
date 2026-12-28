@@ -15,10 +15,7 @@ dist=$WORK/dist
 root=$dist/Wine
 lib64=$root/lib64
 
-fetch() {
-    [ -f "$dl/$1" ] || curl -sSfL -o "$dl/$1" "$2"
-    echo "$3  $dl/$1" | shasum -a 256 -c - >/dev/null || { echo "checksum mismatch: $1" >&2; exit 1; }
-}
+. "$here/common.sh"
 fetch gst.pkg https://gstreamer.freedesktop.org/data/pkg/osx/1.28.1/gstreamer-1.0-1.28.1-universal.pkg \
     02803f73435daabe8fb12b79c38c6775d0efb83af001474558ba25c4f874d305
 fetch dxmt.tar.gz https://github.com/3Shain/dxmt/releases/download/v0.81/dxmt-v0.81.tar.gz \
