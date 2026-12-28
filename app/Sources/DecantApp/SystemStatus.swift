@@ -776,13 +776,30 @@ final class SystemStatus {
                     : String(localized: "NotProton's files are back. Open NotProton and install it into Steam.")
         }
         notProtonBackedUp = NotProtonBackup.available()
-        if let restored { offerNotProton(at: restored) }
+        if let restored { offerNotProton(at: restored, keptPrefixes: keepingPrefixes) }
     }
 
-    private func offerNotProton(at app: URL) {
+    // What came back, for the popup. The hook is checked rather than assumed.
+    private static func restoredSummary(keptPrefixes: Bool) -> String {
+        var lines = [
+            String(localized: "\u{2022} The NotProton app, its settings and database"),
+            String(localized: "\u{2022} Its compatibility tools and your tool choices for each game"),
+            keptPrefixes
+                ? String(localized: "\u{2022} Your prefixes, kept as they are now with your saves")
+                : String(localized: "\u{2022} Your prefixes as they were before Decant; the newer ones are in the Trash"),
+        ]
+        lines.append(SteamBundle.currentInsert()?.hasSuffix("notproton.dylib") == true
+            ? String(localized: "\u{2022} NotProton's install in Steam")
+            : String(localized: "NotProton is not in Steam yet. Open it and press Install."))
+        lines.append("")
+        lines.append(String(localized: "Decant is removed from Steam."))
+        return lines.joined(separator: "\n")
+    }
+
+    private func offerNotProton(at app: URL, keptPrefixes: Bool) {
         let alert = NSAlert()
         alert.messageText = String(localized: "NotProton is restored")
-        alert.informativeText = outcome ?? ""
+        alert.informativeText = Self.restoredSummary(keptPrefixes: keptPrefixes)
         alert.addButton(withTitle: String(localized: "Quit Decant and Open NotProton"))
         alert.addButton(withTitle: String(localized: "Quit Decant"))
         alert.addButton(withTitle: String(localized: "Close"))

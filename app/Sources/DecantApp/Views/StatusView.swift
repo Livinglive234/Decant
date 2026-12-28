@@ -415,15 +415,21 @@ struct StatusView: View {
         .formStyle(.grouped)
     }
 
+    private var d3dmetalValue: String {
+        if status.d3dmetalImported {
+            guard let version = D3DMetal.version() else { return String(localized: "Imported.") }
+            return String(localized: "Imported: version \(version)")
+        }
+        guard let copy = D3DMetal.crossOverCopy() else { return String(localized: "Not imported.") }
+        guard let version = D3DMetal.version(copy) else { return String(localized: "Using CrossOver's D3DMetal.") }
+        return String(localized: "Using CrossOver's D3DMetal: version \(version)")
+    }
+
     private var d3dmetalSection: some View {
         Section("D3DMetal") {
             StatusRow(
                 title: String(localized: "Apple's D3DMetal"),
-                value: status.d3dmetalImported
-                    ? String(localized: "Imported.")
-                    : D3DMetal.inCrossOver()
-                        ? String(localized: "Using CrossOver's D3DMetal.")
-                        : String(localized: "Not imported."),
+                value: d3dmetalValue,
                 tone: status.d3dmetalImported || D3DMetal.inCrossOver() ? .ok : .neutral,
                 secondaryAction: status.d3dmetalImported
                     ? StatusAction(label: String(localized: "Import Different Version\u{2026}"), isEnabled: status.isIdle) {

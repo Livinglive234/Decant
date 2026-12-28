@@ -5086,6 +5086,34 @@
         }
       }
     },
+    "Decant is removed from Steam." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant wurde aus Steam entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant a été retiré de Steam."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant è stato rimosso da Steam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant 已从 Steam 中移除。"
+          }
+        }
+      }
+    },
     "Decant needs the App Management permission." : {
       "localizations" : {
         "de" : {
@@ -6650,6 +6678,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已导入。"
+          }
+        }
+      }
+    },
+    "Imported: version %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiert: Version %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importé : version %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importato: versione %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入：版本 %@"
           }
         }
       }
@@ -8613,6 +8669,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已安装 NotProton %@。安装时会将其移入备份，之后可以恢复。"
+          }
+        }
+      }
+    },
+    "NotProton is not in Steam yet. Open it and press Install." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton ist noch nicht in Steam. Öffne es und klicke auf Installieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton n’est pas encore dans Steam. Ouvrez-le et cliquez sur Installer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton non è ancora in Steam. Aprilo e premi Installa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton 尚未装入 Steam。请打开它并点按“安装”。"
           }
         }
       }
@@ -15032,6 +15116,34 @@
         }
       }
     },
+    "Using CrossOver's D3DMetal: version %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal von CrossOver: Version %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal de CrossOver : version %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D3DMetal di CrossOver: versione %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在使用 CrossOver 的 D3DMetal：版本 %@"
+          }
+        }
+      }
+    },
     "Verify CrossOver" : {
       "localizations" : {
         "de" : {
@@ -15933,6 +16045,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重复声明了软件包 ID %@。"
+          }
+        }
+      }
+    },
+    "• Its compatibility tools and your tool choices for each game" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Die Kompatibilitätswerkzeuge und deine Werkzeugwahl je Spiel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Ses outils de compatibilité et vos choix d’outil par jeu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Gli strumenti di compatibilità e le scelte per ogni gioco"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• 兼容性工具以及每个游戏的工具选择"
+          }
+        }
+      }
+    },
+    "• NotProton's install in Steam" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Die Installation von NotProton in Steam"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• L’installation de NotProton dans Steam"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• L’installazione di NotProton in Steam"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• NotProton 在 Steam 中的安装"
+          }
+        }
+      }
+    },
+    "• The NotProton app, its settings and database" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Die NotProton-App, ihre Einstellungen und Datenbank"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• L’app NotProton, ses réglages et sa base de données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• L’app NotProton, le impostazioni e il database"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• NotProton 应用及其设置和数据库"
+          }
+        }
+      }
+    },
+    "• Your prefixes as they were before Decant; the newer ones are in the Trash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Deine Präfixe wie vor Decant; die neueren liegen im Papierkorb"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Vos préfixes d’avant Decant ; les plus récents sont dans la corbeille"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• I prefissi com’erano prima di Decant; quelli più recenti sono nel Cestino"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• 前缀已恢复到使用 Decant 之前；较新的在废纸篓中"
+          }
+        }
+      }
+    },
+    "• Your prefixes, kept as they are now with your saves" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Deine Präfixe im jetzigen Zustand, mit Spielständen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Vos préfixes tels qu’ils sont, avec vos sauvegardes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• I prefissi come sono ora, con i salvataggi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• 前缀保持当前状态，包含存档"
           }
         }
       }

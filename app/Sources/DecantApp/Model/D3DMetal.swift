@@ -17,16 +17,33 @@ enum D3DMetal {
     }
 
     // The places the launch script borrows a copy from when nothing was imported.
+    static func crossOverCopy(
+        applications: [URL] = [URL(filePath: "/Applications"), URL.homeDirectory.appending(path: "Applications")]
+    ) -> URL? {
+        for folder in applications {
+            let apps = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+            // The same order the script's glob takes them in.
+            for app in apps.sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
+            where app.lastPathComponent.hasPrefix("CrossOver") && app.pathExtension == "app" {
+                let copy = app.appending(path: "Contents/SharedSupport/CrossOver/lib64/apple_gptk")
+                if isImported(copy) { return copy }
+            }
+        }
+        return nil
+    }
+
     static func inCrossOver(
         applications: [URL] = [URL(filePath: "/Applications"), URL.homeDirectory.appending(path: "Applications")]
     ) -> Bool {
-        applications.contains { folder in
-            let apps = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-            return apps.contains { app in
-                app.lastPathComponent.hasPrefix("CrossOver") && app.pathExtension == "app"
-                    && isImported(app.appending(path: "Contents/SharedSupport/CrossOver/lib64/apple_gptk"))
-            }
-        }
+        crossOverCopy(applications: applications) != nil
+    }
+
+    static func version(_ folder: URL = folder) -> String? {
+        let plist = folder.appending(path: framework).appending(path: "Resources/Info.plist")
+        guard let data = try? Data(contentsOf: plist),
+              let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        else { return nil }
+        return info["CFBundleShortVersionString"] as? String
     }
 
     // Accepts the folder holding external/ and wine/, or anything above it.
