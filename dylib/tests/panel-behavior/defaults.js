@@ -641,7 +641,7 @@ for (const form of Object.keys(FORMS)) {
     row(p, 'High Resolution').props.onChange(true);
     await settle();
     await settle();
-    t.ok(toolLines(sent.length - 1) === 'FEX_X87REDUCEDPRECISION=1;MTL_HUD_ENABLED=1;DECANT_RETINA=1;WINEMSYNC=1',
+    t.ok(toolLines(sent.length - 1) === 'DECANT_RETINA=1;FEX_X87REDUCEDPRECISION=1;MTL_HUD_ENABLED=1;WINEMSYNC=1',
          `two quick changes both get saved (${JSON.stringify(sent[sent.length - 1].text)})`);
     t.ok(g.MSCXBuilds[0].override.MTL_HUD_ENABLED === '1' && g.MSCXBuilds[0].override.DECANT_RETINA === '1',
          'and both reach the game panels');
