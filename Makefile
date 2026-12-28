@@ -940,6 +940,8 @@ app-payload: $(TARGET) $(OVERLAY_SHIM) $(PLUGIN_HOST) $(ICONMAKER) $(APPINFO) $(
 	@if [ ! -d build/fonts ]; then echo "build/fonts is missing, run: $(MAKE) fonts" >&2; exit 1; fi
 	@if [ -f "$(WINE_RUNTIME)" ]; then cp -f "$(WINE_RUNTIME)" "$(APP_PAYLOAD)/runtime.tar.xz"; \
 	elif [ ! -f "$(APP_PAYLOAD)/runtime.tar.xz" ]; then echo "==> no $(WINE_RUNTIME), so the app will need CrossOver. Run: make wine"; fi
+	@if [ -f "$(APP_PAYLOAD)/runtime.tar.xz" ]; then \
+		shasum -a 256 "$(APP_PAYLOAD)/runtime.tar.xz" | cut -d' ' -f1 | tr -d '\n' > "$(APP_PAYLOAD)/runtime.tar.xz.sha256"; fi
 	@mkdir -p "$(APP_PAYLOAD)/fonts"
 	@rsync -a --delete build/fonts/ "$(APP_PAYLOAD)/fonts/"
 	@stamp="$$(git log -1 --format=%ct 2>/dev/null)"; \

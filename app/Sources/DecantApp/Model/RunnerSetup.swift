@@ -69,9 +69,11 @@ enum RunnerSetup {
         }
 
         let root = SupportPaths.clonedRoot(forBuild: build.id, runners: runners)
-        let status = license(root)
-        guard status.licensed else {
-            throw StepFailure(step: String(localized: "Verify CrossOver license"), detail: status.detail)
+        if !build.isBundled {
+            let status = license(root)
+            guard status.licensed else {
+                throw StepFailure(step: String(localized: "Verify CrossOver license"), detail: status.detail)
+            }
         }
 
         try verify(build, root)

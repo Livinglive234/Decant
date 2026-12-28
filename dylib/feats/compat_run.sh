@@ -358,7 +358,8 @@ fi
 case "$np_build" in *[!A-Za-z0-9.-]*) np_build="" ;; esac
 # The bundled Wine lives in wine-11.0/Wine. Copies of the user's CrossOver keep its name.
 np_pfx=crossover np_sub=CrossOver
-[ "$np_build" != 11.0 ] || { np_pfx=wine np_sub=Wine; }
+np_wine_build=11.0
+[ "$np_build" != "$np_wine_build" ] || { np_pfx=wine np_sub=Wine; }
 np_display=$(sed -n 's/.*"display_name"[[:space:]]*"\(.*\)".*/\1/p' \
   "$np_tool_dir/compatibilitytool.vdf" 2>/dev/null | head -1) || np_display=""
 [ -n "$np_display" ] || np_display="CrossOver build ${np_build:-unknown}"
@@ -1883,7 +1884,7 @@ export CX_ROOT
 # Our own Wine reads CrossOver's game fixes through links into database-active. A file the user
 # put in database wins, and otherwise it comes from their activated CrossOver 26. Copies stay
 # after CrossOver is removed.
-if [ "$np_build" = 11.0 ]; then
+if [ "${np_sub:-}" = Wine ]; then
   np_db="$np_support/database-active"
   np_cx=""
   if [ -f "$HOME/Library/Preferences/com.codeweavers.CrossOver.license" ]; then
@@ -3586,7 +3587,7 @@ fi
 bridge_src="$np_support/bridge"
 prefix_steam="$WINEPREFIX/drive_c/Program Files (x86)/Steam"
 verify_runner() {
-  [ "$np_build" != 11.0 ] || return 0
+  [ "${np_sub:-}" != Wine ] || return 0
   if [ ! -d "$bridge_src/wine/$np_build" ]; then
     echo "=== no patched ntdll for build $np_build in the bridge, set it up in Decant ===" >> "$log" 2>&1 || true
     return

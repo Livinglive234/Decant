@@ -2,6 +2,7 @@
 #include "compat.h"
 #include "defaults.h"
 #include "webpatch.h"
+#include "../version.h"
 #include "../util/file.h"
 #include "../util/log.h"
 
@@ -13,7 +14,7 @@
 static int runner_has(const np_compat_tool_info_t *tool, const char *file) {
     const char *home = getenv("HOME");
     char rel[256], path[1024];
-    int ours = strcmp(tool->build, "11.0") == 0;
+    int ours = strcmp(tool->build, DECANT_WINE_BUILD) == 0;
     if (!home || snprintf(rel, sizeof rel, "runners/%s-%s/%s/lib/%s", ours ? "wine" : "crossover",
                           tool->build, ours ? "Wine" : "CrossOver", file)
                      >= (int)sizeof rel)

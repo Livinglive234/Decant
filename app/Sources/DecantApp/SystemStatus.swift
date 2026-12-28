@@ -169,6 +169,24 @@ final class SystemStatus {
         )
     }
 
+    var canSetUpCompatibilityTool: Bool {
+        setupSource != nil || (WineRunner.bundledArchive != nil && decantInSteam)
+    }
+
+    // The menu command and the pane's Repair. Decant Wine is repaired from the app itself, so
+    // it never goes looking for a CrossOver.
+    func setUpCompatibilityTool() async {
+        var broken = snapshot?.damagedRunners ?? []
+        if case .unpatched(let builds, _) = snapshot?.runner { broken += builds }
+        if broken.contains(SupportedRunners.wine.id) {
+            await setUpDecantWine(replacingExisting: true)
+        } else if setupSource == nil {
+            await setUpDecantWine()
+        } else {
+            await requestCompatibilityTool()
+        }
+    }
+
     var repairSource: CrossOverInstall? {
         let builds = snapshot?.runner.builds ?? []
         for wanted in builds {
@@ -325,13 +343,25 @@ final class SystemStatus {
         }
     }
 
-    private static func confirmReplacingCrossOverD3DMetal() -> Bool {
+    // Returns which button was pressed, counting from the first, which is the default.
+    private static func ask(
+        _ title: String, _ text: String, buttons: [String],
+        style: NSAlert.Style = .warning, destructive: Bool = false
+    ) -> Int {
         let alert = NSAlert()
-        alert.messageText = String(localized: "CrossOver already supplies a working D3DMetal")
-        alert.informativeText = String(localized: "An imported version replaces it for Decant Wine and for Decant's CrossOver tool, and may cause problems in games that work now. The CrossOver app itself is not changed.")
-        alert.addButton(withTitle: String(localized: "Import"))
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        return alert.runModal() == .alertFirstButtonReturn
+        alert.alertStyle = style
+        alert.messageText = title
+        alert.informativeText = text
+        for label in buttons { alert.addButton(withTitle: label) }
+        if destructive { alert.buttons.first?.hasDestructiveAction = true }
+        return alert.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+    }
+
+    private static func confirmReplacingCrossOverD3DMetal() -> Bool {
+        return Self.ask(
+            String(localized: "CrossOver already supplies a working D3DMetal"),
+            String(localized: "An imported version replaces it for Decant Wine and for Decant's CrossOver tool, and may cause problems in games that work now. The CrossOver app itself is not changed."),
+            buttons: [String(localized: "Import"), String(localized: "Cancel")]) == 0
     }
 
     func importD3DMetal() async {
@@ -364,18 +394,13 @@ final class SystemStatus {
     }
 
     func deleteD3DMetal() {
-        let alert = NSAlert()
-        if D3DMetal.inCrossOver() {
-            alert.messageText = String(localized: "Revert to CrossOver's D3DMetal?")
-            alert.informativeText = String(localized: "The imported copy is moved to the Trash, and CrossOver's is used from the next game launch.")
-            alert.addButton(withTitle: String(localized: "Revert"))
-        } else {
-            alert.messageText = String(localized: "Delete the imported D3DMetal?")
-            alert.informativeText = String(localized: "It is moved to the Trash. An installed CrossOver's copy is used when there is one.")
-            alert.addButton(withTitle: String(localized: "Delete"))
-        }
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let reverts = D3DMetal.inCrossOver()
+        let pressed = Self.ask(
+            reverts ? String(localized: "Revert to CrossOver's D3DMetal?") : String(localized: "Delete the imported D3DMetal?"),
+            reverts ? String(localized: "The imported copy is moved to the Trash, and CrossOver's is used from the next game launch.")
+                : String(localized: "It is moved to the Trash. An installed CrossOver's copy is used when there is one."),
+            buttons: [reverts ? String(localized: "Revert") : String(localized: "Delete"), String(localized: "Cancel")])
+        guard pressed == 0 else { return }
         clearFailure()
         outcome = nil
         do {
@@ -391,27 +416,21 @@ final class SystemStatus {
     func warnIfD3DMetalMissing() async {
         guard SteamBundle.currentInsert()?.hasSuffix(SupportPaths.dylibName) == true,
               WineRunner.bundledArchive != nil, !D3DMetal.isImported(), !D3DMetal.inCrossOver() else { return }
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = String(localized: "D3DMetal is missing")
-        alert.informativeText = String(localized: "Without Apple's D3DMetal, performance can suffer greatly, and some DirectX 12 games may not start.\n\nDownload the Game Porting Toolkit from Apple, then import its disk image here.")
-        alert.addButton(withTitle: String(localized: "Download from Apple"))
-        alert.addButton(withTitle: String(localized: "Import\u{2026}"))
-        alert.addButton(withTitle: String(localized: "Not Now"))
-        switch alert.runModal() {
-        case .alertFirstButtonReturn: NSWorkspace.shared.open(D3DMetal.downloadPage)
-        case .alertSecondButtonReturn: await importD3DMetal()
+        switch Self.ask(
+            String(localized: "D3DMetal is missing"),
+            String(localized: "Without Apple's D3DMetal, performance can suffer greatly, and some DirectX 12 games may not start.\n\nDownload the Game Porting Toolkit from Apple, then import its disk image here."),
+            buttons: [String(localized: "Download from Apple"), String(localized: "Import\u{2026}"), String(localized: "Not Now")]) {
+        case 0: NSWorkspace.shared.open(D3DMetal.downloadPage)
+        case 1: await importD3DMetal()
         default: break
         }
     }
 
     private func offerToTrash(_ image: (file: URL, mount: URL?)) async {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Move \(image.file.lastPathComponent) to the Trash?")
-        alert.informativeText = String(localized: "D3DMetal has been copied, so the disk image is no longer needed. The space is freed when you empty the Trash.")
-        alert.addButton(withTitle: String(localized: "Keep"))
-        alert.addButton(withTitle: String(localized: "Move to Trash"))
-        guard alert.runModal() == .alertSecondButtonReturn else { return }
+        guard Self.ask(
+            String(localized: "Move \(image.file.lastPathComponent) to the Trash?"),
+            String(localized: "D3DMetal has been copied, so the disk image is no longer needed. The space is freed when you empty the Trash."),
+            buttons: [String(localized: "Keep"), String(localized: "Move to Trash")]) == 1 else { return }
         do {
             try await Task.detached(priority: .userInitiated) { try D3DMetal.trash(image) }.value
             AppLog.note("d3dmetal disk image trashed")
@@ -442,12 +461,10 @@ final class SystemStatus {
         }
         guard !same(picked, current) else { return }
         if SupportPaths.Steam.isUnreachable(current) {
-            let alert = NSAlert()
-            alert.messageText = String(localized: "Steam at \(current.path(percentEncoded: false)) isn't connected.")
-            alert.informativeText = String(localized: "If Decant is installed there, it will stay installed. Continue anyway?")
-            alert.addButton(withTitle: String(localized: "Continue Anyway"))
-            alert.addButton(withTitle: String(localized: "Cancel"))
-            guard alert.runModal() == .alertFirstButtonReturn else { return }
+            guard Self.ask(
+                String(localized: "Steam at \(current.path(percentEncoded: false)) isn't connected."),
+                String(localized: "If Decant is installed there, it will stay installed. Continue anyway?"),
+                buttons: [String(localized: "Continue Anyway"), String(localized: "Cancel")]) == 0 else { return }
         }
         do {
             let lock = try DeploymentContent.acquireInstallationLock()
@@ -624,12 +641,10 @@ final class SystemStatus {
     }
 
     private static func confirmReplacingNotProton() -> Bool {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Replace NotProton with Decant?")
-        alert.informativeText = String(localized: "Steam is closed, and NotProton is removed from it. The NotProton app, its files and a copy of your prefixes are saved in a backup. Decant takes over your prefixes, database and tool choices. You can restore NotProton later from this screen.")
-        alert.addButton(withTitle: String(localized: "Replace NotProton"))
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        return alert.runModal() == .alertFirstButtonReturn
+        return Self.ask(
+            String(localized: "Replace NotProton with Decant?"),
+            String(localized: "Steam is closed, and NotProton is removed from it. The NotProton app, its files and a copy of your prefixes are saved in a backup. Decant takes over your prefixes, database and tool choices. You can restore NotProton later from this screen."),
+            buttons: [String(localized: "Replace NotProton"), String(localized: "Cancel")]) == 0
     }
 
     func installIntoSteam() async {
@@ -672,7 +687,7 @@ final class SystemStatus {
                  license: install.map { CrossOverLicense.check(crossOverRoot: $0.crossOverRoot) })
             }.value
 
-            let hasCrossOver = state.runner.builds.contains { $0 != SupportedRunners.wine.id }
+            let hasCrossOver = state.runner.builds.contains { !SupportedRunners.isDecantWine($0) }
             // Decant Wine goes in by itself only where there is no CrossOver to use. A copy
             // already there is kept current.
             if WineRunner.bundledArchive != nil,
@@ -785,16 +800,12 @@ final class SystemStatus {
     }
 
     func restoreNotProton() async {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Restore NotProton?")
-        alert.informativeText = String(localized: "Decant is removed from Steam, and NotProton is put back into it with its files. You can keep your prefixes as they are now, or go back to how they were when Decant took over, which moves the current ones to the Trash.")
-        // The first button is the default.
-        alert.addButton(withTitle: String(localized: "Restore and Keep Current Prefixes"))
-        alert.addButton(withTitle: String(localized: "Restore Old Prefixes"))
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        let choice = alert.runModal()
-        guard choice == .alertFirstButtonReturn || choice == .alertSecondButtonReturn else { return }
-        let keepingPrefixes = choice == .alertFirstButtonReturn
+        let choice = Self.ask(
+            String(localized: "Restore NotProton?"),
+            String(localized: "Decant is removed from Steam, and NotProton is put back into it with its files. You can keep your prefixes as they are now, or go back to how they were when Decant took over, which moves the current ones to the Trash."),
+            buttons: [String(localized: "Restore and Keep Current Prefixes"), String(localized: "Restore Old Prefixes"), String(localized: "Cancel")])
+        guard choice == 0 || choice == 1 else { return }
+        let keepingPrefixes = choice == 0
         var restored: URL?
         await perform(from: UninstallPhase.stoppingClient.label) { progress in
             try Self.requireNotProtonClosed()
@@ -831,18 +842,15 @@ final class SystemStatus {
     }
 
     private func offerNotProton(at app: URL, keptPrefixes: Bool) {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "NotProton is restored")
-        alert.informativeText = Self.restoredSummary(keptPrefixes: keptPrefixes)
-        alert.addButton(withTitle: String(localized: "Quit Decant and Open NotProton"))
-        alert.addButton(withTitle: String(localized: "Quit Decant"))
-        alert.addButton(withTitle: String(localized: "Close"))
-        switch alert.runModal() {
-        case .alertFirstButtonReturn:
+        switch Self.ask(
+            String(localized: "NotProton is restored"),
+            Self.restoredSummary(keptPrefixes: keptPrefixes),
+            buttons: [String(localized: "Quit Decant and Open NotProton"), String(localized: "Quit Decant"), String(localized: "Close")]) {
+        case 0:
             NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration()) { _, error in
                 if error == nil { Task { @MainActor in NSApp.terminate(nil) } }
             }
-        case .alertSecondButtonReturn:
+        case 1:
             NSApp.terminate(nil)
         default:
             break
@@ -850,13 +858,10 @@ final class SystemStatus {
     }
 
     func deleteNotProtonBackup() {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = String(localized: "Delete the NotProton backup?")
-        alert.informativeText = String(localized: "The saved NotProton app, its files and its copy of your prefixes are moved to the Trash, and NotProton can no longer be restored from Decant. Decant and the prefixes in use are not changed.")
-        alert.addButton(withTitle: String(localized: "Delete")).hasDestructiveAction = true
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard Self.ask(
+            String(localized: "Delete the NotProton backup?"),
+            String(localized: "The saved NotProton app, its files and its copy of your prefixes are moved to the Trash, and NotProton can no longer be restored from Decant. Decant and the prefixes in use are not changed."),
+            buttons: [String(localized: "Delete"), String(localized: "Cancel")], destructive: true) == 0 else { return }
         clearFailure()
         outcome = nil
         discardNotProtonBackup()
@@ -872,13 +877,10 @@ final class SystemStatus {
     }
 
     func removeDecantAndNotProton() async {
-        let alert = NSAlert()
-        alert.alertStyle = .critical
-        alert.messageText = String(localized: "Remove Decant and NotProton?")
-        alert.informativeText = String(localized: "Decant is removed from Steam and the saved NotProton setup, including its copy of your prefixes, is moved to the Trash. Windows games and the prefixes in use are not removed.")
-        alert.addButton(withTitle: String(localized: "Remove Both")).hasDestructiveAction = true
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard Self.ask(
+            String(localized: "Remove Decant and NotProton?"),
+            String(localized: "Decant is removed from Steam and the saved NotProton setup, including its copy of your prefixes, is moved to the Trash. Windows games and the prefixes in use are not removed."),
+            buttons: [String(localized: "Remove Both"), String(localized: "Cancel")], style: .critical, destructive: true) == 0 else { return }
         await removeEverything()
         guard failure == nil else { return }
         discardNotProtonBackup()

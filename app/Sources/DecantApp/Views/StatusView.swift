@@ -717,8 +717,8 @@ struct StatusView: View {
                     label: String(localized: "Repair"),
                     isProminent: true,
                     help: String(localized: "Set up the compatibility tool again."),
-                    isEnabled: status.canInstall && status.setupSource != nil
-                ) { Task { await status.requestCompatibilityTool() } }
+                    isEnabled: status.canInstall && status.canSetUpCompatibilityTool
+                ) { Task { await status.setUpCompatibilityTool() } }
             )
         }
     }
@@ -842,7 +842,7 @@ struct StatusView: View {
             var path = install.bundle.path(percentEncoded: false)
             if path.count > 1, path.hasSuffix("/") { path.removeLast() }
             lines.append(path)
-        } else if row.copy != .unsupported, row.buildID != SupportedRunners.wine.id {
+        } else if row.copy != .unsupported, !row.isDecantWine {
             lines.append(String(localized: "CrossOver app not found."))
         }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")

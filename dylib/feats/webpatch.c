@@ -1,6 +1,7 @@
 // Enables Steam Play in the UI/enables the Compatibility tab in game properties
 #include "webpatch.h"
 #include "compatsvc.h"
+#include "../version.h"
 #include "../util/buildid.h"
 #include "conf.h"
 #include "defaults.h"
@@ -1148,7 +1149,7 @@ static int var_wine_path(const char *p) {
 // Overwriting a file Wine ships ties a variant to its build. New files and DXMT or D3DMetal folders don't.
 // The bundled Wine is <runner>/Wine. Copies of the user's CrossOver are <runner>/CrossOver.
 static const char *var_payload(const char *runner) {
-    return strstr(runner, "/wine-11.0") ? "Wine" : "CrossOver";
+    return strstr(runner, "/wine-" DECANT_WINE_BUILD) ? "Wine" : "CrossOver";
 }
 
 static int var_wine_hit(const np_var_t *v, const char *runner, const char *rel, int depth,
@@ -1458,7 +1459,7 @@ static char *var_rows(const char *home, const var_tools_t *vt, int quiet, np_ref
             char runner[2048];
             if (*list[i].builds && !var_has(list[i].builds, vt->build[t])) continue;
             if (snprintf(runner, sizeof(runner), "%s/%s-%s", runners,
-                         strcmp(vt->build[t], "11.0") ? "crossover" : "wine", vt->build[t])
+                         strcmp(vt->build[t], DECANT_WINE_BUILD) ? "crossover" : "wine", vt->build[t])
                 >= (int)sizeof(runner)) continue;
             if (!var_fits(&list[i], runner, vt->arch[t])) continue;
             if (!*list[i].builds && var_wine_hit(&list[i], runner, "", 0, hit, sizeof(hit))) {

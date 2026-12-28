@@ -47,6 +47,26 @@ struct CrossOverRowTests {
         #expect(CrossOverRow.onStatus(alone).map(\.buildID) == [SupportedRunners.wine.id])
     }
 
+    @Test("An older Decant Wine left on disk is still known as Wine")
+    func olderDecantWine() {
+        #expect(SupportPaths.runnerBuild(fromFolderName: "wine-10.0") == "10.0")
+        #expect(SupportPaths.runnerBuild(fromFolderName: "crossover-26.3.0.39832") == "26.3.0.39832")
+        #expect(SupportPaths.runnerBuild(fromFolderName: "crossover-11.0") == nil)
+        let made = rows([], orphaned: ["10.0"])
+        #expect(made.map(\.title) == ["Decant Wine 10.0"])
+    }
+
+    @Test("The launch script and the dylib name the same Decant Wine as the app")
+    func wineBuildAgrees() throws {
+        let repo = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let script = try String(contentsOf: repo.appending(path: "dylib/feats/compat_run.sh"), encoding: .utf8)
+        let header = try String(contentsOf: repo.appending(path: "dylib/version.h"), encoding: .utf8)
+
+        #expect(script.contains("np_wine_build=\(SupportedRunners.wine.id)\n"))
+        #expect(header.contains("#define DECANT_WINE_BUILD \"\(SupportedRunners.wine.id)\""))
+    }
+
     @Test("Each app gets its own row, tied to its own build")
     func oneRowPerApp() {
         let preview = install("CrossOver Preview", Self.preview)

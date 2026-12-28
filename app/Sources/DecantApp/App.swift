@@ -77,9 +77,9 @@ struct DecantApp: App {
 
             Button("Set Up Compatibility Tool") {
                 pane = .status
-                Task { await status.requestCompatibilityTool() }
+                Task { await status.setUpCompatibilityTool() }
             }
-            .disabled(!status.canInstall || status.setupSource == nil)
+            .disabled(!status.canInstall || !status.canSetUpCompatibilityTool)
 
             Button("Fetch Valve Binaries") { pane = .status; Task { await status.fetchValveBinaries() } }
                 .disabled(!status.canInstall)

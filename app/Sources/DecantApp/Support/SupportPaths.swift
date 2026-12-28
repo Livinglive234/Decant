@@ -68,16 +68,20 @@ enum SupportPaths {
 
     // Only a copy made from the user's CrossOver is named for it. The bundled Wine is just Wine.
     static func runnerFolderName(forBuild build: String) -> String {
-        build == SupportedRunners.wine.id ? "wine-\(build)" : "crossover-\(build)"
+        SupportedRunners.isDecantWine(build) ? "wine-\(build)" : "crossover-\(build)"
     }
 
     static func runnerPayloadName(forBuild build: String) -> String {
-        build == SupportedRunners.wine.id ? "Wine" : "CrossOver"
+        SupportedRunners.isDecantWine(build) ? "Wine" : "CrossOver"
     }
 
     static func runnerBuild(fromFolderName name: String) -> String? {
-        if name == runnerFolderName(forBuild: SupportedRunners.wine.id) { return SupportedRunners.wine.id }
-        return name.hasPrefix("crossover-") ? String(name.dropFirst("crossover-".count)) : nil
+        for prefix in ["crossover-", "wine-"] where name.hasPrefix(prefix) {
+            let build = String(name.dropFirst(prefix.count))
+            // Only a folder that maps back to the same name is one of ours.
+            if runnerFolderName(forBuild: build) == name { return build }
+        }
+        return nil
     }
 
     static func runnerRoot(forBuild build: String, runners: URL = SupportPaths.runners) -> URL {

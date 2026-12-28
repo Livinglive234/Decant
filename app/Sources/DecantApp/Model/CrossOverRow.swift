@@ -23,11 +23,13 @@ struct CrossOverRow: Identifiable, Equatable {
 
     var title: String {
         if let install { return install.name }
-        if buildID == SupportedRunners.wine.id { return "Decant Wine" }
+        if isDecantWine {
+            return buildID == SupportedRunners.wine.id ? "Decant Wine" : "Decant Wine \(buildID)"
+        }
         return "CrossOver \(SupportedRunners.displayVersion(forID: buildID))"
     }
 
-    var isDecantWine: Bool { buildID == SupportedRunners.wine.id }
+    var isDecantWine: Bool { SupportedRunners.isDecantWine(buildID) }
     var canSetUp: Bool { (install != nil || isDecantWine) && unsupportedVersion == nil }
     var isManual: Bool { install?.isManual ?? false }
 

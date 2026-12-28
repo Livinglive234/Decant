@@ -32,6 +32,9 @@ struct RunnerBuild: Sendable, Equatable, Identifiable {
 
     var rebuilds: [RunnerRebuild] = []
 
+    // Ships inside the app, so it has no license, loader pin or patch table of CrossOver's.
+    var isBundled = false
+
     var id: String { flavor.map { "\(bundleVersion)-\($0)" } ?? bundleVersion }
 
     func matching(loaderSHA256 hash: String) -> RunnerBuild? {
@@ -401,8 +404,17 @@ enum SupportedRunners {
     static let wine = RunnerBuild(
         bundleVersion: "11.0", releaseVersion: "11.0", flavor: nil,
         loaderSHA256: "", cleanNtdll: [:], patchedNtdll: [:],
-        tools: [CompatTool(name: "decant-proton-wine", flavor: .rosetta, display: "Decant Wine 11.0")]
+        tools: [CompatTool(name: "decant-proton-wine", flavor: .rosetta, display: "Decant Wine 11.0")],
+        isBundled: true
     )
+
+    // CrossOver numbers its builds in four parts and Wine in fewer, so an older Decant Wine
+    // left on disk is still known for what it is.
+    static func isDecantWine(_ id: String) -> Bool {
+        let number = id.prefix { $0 != "-" }
+        return !number.isEmpty && number.allSatisfy { $0.isNumber || $0 == "." }
+            && number.split(separator: ".").count < 4 && number.contains(".")
+    }
 
     static func build(id: String) -> RunnerBuild? {
         (all + [wine]).first { $0.id == id }

@@ -45,7 +45,10 @@ enum WineRunner {
     ) throws {
         let fm = FileManager.default
         let target = SupportPaths.runnerRoot(forBuild: SupportedRunners.wine.id, runners: runners)
-        guard let digest = Digest.sha256IfPresent(archive) else {
+        // The app is built with the digest beside the archive, which saves hashing it each time.
+        let recorded = (try? String(contentsOf: archive.appendingPathExtension("sha256"), encoding: .utf8))?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let digest = recorded.flatMap({ $0.isEmpty ? nil : $0 }) ?? Digest.sha256IfPresent(archive) else {
             throw StepFailure(step: step, detail: String(localized: "This build of Decant carries no components at all."))
         }
         let stamp = target.appending(path: "archive.sha256")
@@ -83,12 +86,6 @@ enum WineRunner {
         report(.unpacking)
         try unpack(archive, replacingExisting: replacingExisting)
         try makeDatabaseFolder()
-        // No CrossOver is involved, so there is no license or loader pin to check.
-        return try RunnerSetup.prepare(
-            SupportedRunners.wine,
-            license: { _ in CrossOverLicense.Status(licensed: true, detail: "", diagnostic: "bundled Wine") },
-            verify: { _, _ in },
-            report: report
-        )
+        return try RunnerSetup.prepare(SupportedRunners.wine, report: report)
     }
 }
