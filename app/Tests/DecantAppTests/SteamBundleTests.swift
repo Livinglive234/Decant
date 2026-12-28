@@ -54,7 +54,7 @@ struct SteamBundleTests {
     }
 
     private func deployment(
-        insert: Insert, dylib: Bool, version: String?, steam: Bool = true
+        insert: Insert, dylib: Bool, version: String?, steam: Bool = true, takingOver: Bool = false
     ) throws -> SteamDeployment {
         let root = URL.temporaryDirectory.appending(path: "np-deploy-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
@@ -63,7 +63,8 @@ struct SteamBundleTests {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         if let version { try Data("\(version)\n".utf8).write(to: versionFile) }
         if steam { try stubBundle(app, insert: insert, dylib: dylib) }
-        return SteamBundle.deployment(bundledVersion: "0.2.0", app: app, versionFile: versionFile)
+        return SteamBundle.deployment(bundledVersion: "0.2.0", app: app, versionFile: versionFile,
+                                      takingOverNotProton: takingOver)
     }
 
     private func stubBundle(_ app: URL, insert: Insert, dylib: Bool) throws {
@@ -126,6 +127,13 @@ struct SteamBundleTests {
             try deployment(insert: .ownWithoutControllerBlock, dylib: true, version: "0.2.0")
                 == .outdated(deployed: "0.2.0", bundled: "0.2.0")
         )
+    }
+
+    @Test("NotProton's insert can be installed over only while it can be moved aside")
+    func notProtonInsert() throws {
+        let hook = "/Applications/Steam.app/Contents/MacOS/notproton.dylib"
+        #expect(try deployment(insert: .other(hook), dylib: false, version: nil, takingOver: true) == .notInstalled)
+        #expect(try deployment(insert: .other(hook), dylib: false, version: nil) == .foreign(insert: hook))
     }
 
     @Test("Somebody else's insert is left alone")

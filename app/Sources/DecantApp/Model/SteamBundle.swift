@@ -79,7 +79,8 @@ enum SteamBundle {
     static func deployment(
         bundledVersion: String,
         app: URL = SupportPaths.Steam.app,
-        versionFile: URL = SupportPaths.deployedVersion
+        versionFile: URL = SupportPaths.deployedVersion,
+        takingOverNotProton: Bool = NotProtonBackup.needed()
     ) -> SteamDeployment {
         let files = FileManager.default
         guard files.fileExists(atPath: app.path(percentEncoded: false)) else { return .steamMissing }
@@ -92,7 +93,9 @@ enum SteamBundle {
         let components = insert.split(separator: ":").map(String.init)
         guard components.contains(deployedDylib) else {
             // Our dylib at another path means Steam.app moved after install. Installing again rewrites it.
-            let others = components.filter { URL(filePath: $0).lastPathComponent != SupportPaths.dylibName }
+            // NotProton's hook is not a stranger's while Install can still move NotProton aside.
+            let ours = takingOverNotProton ? [SupportPaths.dylibName, "notproton.dylib"] : [SupportPaths.dylibName]
+            let others = components.filter { !ours.contains(URL(filePath: $0).lastPathComponent) }
             return others.isEmpty ? .notInstalled : .foreign(insert: insert)
         }
 

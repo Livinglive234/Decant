@@ -151,7 +151,13 @@ enum NotProtonBackup {
         }
 
         try renameTools(in: places.steamConfig, back: false)
-        for folder in places.prefixFolders { renameMarkers(in: folder) }
+        for folder in places.prefixFolders {
+            // NotProton's prefix template is Decant's now, so it is not rebuilt.
+            let template = folder.appending(path: "notproton-template")
+            let renamed = folder.appending(path: SupportPaths.prefixTemplateFolder)
+            if exists(template), !exists(renamed) { try? fm.moveItem(at: template, to: renamed) }
+            renameMarkers(in: folder)
+        }
         for folder in [places.legacySupport, places.legacyConfig] + legacyTools(places.compatTools) where exists(folder) {
             try fm.removeItem(at: folder)
         }
@@ -181,6 +187,12 @@ enum NotProtonBackup {
         for (index, path) in locations.prefixFolders.enumerated() {
             for prefix in contents(places.savedPrefixes.appending(path: "\(index)")) {
                 try restore(prefix, to: URL(filePath: path).appending(path: prefix.lastPathComponent))
+            }
+        }
+        for path in locations.prefixFolders {
+            let renamed = URL(filePath: path).appending(path: SupportPaths.prefixTemplateFolder)
+            if exists(URL(filePath: path).appending(path: "notproton-template")), exists(renamed) {
+                try? fm.trashItem(at: renamed, resultingItemURL: nil)
             }
         }
         try renameTools(in: places.steamConfig, back: true)
