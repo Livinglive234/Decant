@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix="np-shortcut-icons-") as temporary:
     desktop_icon = root / "Desktop/Game.app/Contents/Resources/shortcut.icns"
     desktop_icon.write_bytes(b"user icon")
 
-    support = root / "Library/Application Support/notproton"
+    support = root / "Library/Application Support/decant"
     support.mkdir(parents=True)
     (support / "appinfo").write_text("#!/bin/sh\nprintf 'name=Game\\nicon=abc123\\n'\n")
     (support / "iconmaker").write_text(
@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix="np-shortcut-icons-") as temporary:
     assert state(edited) == (stock_run + "echo mine\n", b"MZgood exe")
     assert state(other) == (stock_run.replace("-1832369722", "-5"), b"MZgood exe")
     assert state(steam_game) == (stock_run.replace("-1832369722", "100"), b"MZgood exe")
-    assert [p.name for p in root.rglob("*.notproton*")] == []
+    assert [p.name for p in root.rglob("*.decant*")] == []
     assert fix("2462597574", "10576776043572494336", str(client)) == 0
     assert state(game) == (fixed_run, b"made")
 

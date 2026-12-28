@@ -1,6 +1,6 @@
 // Hook definitions, Dobby installation, and shared hook infrastructure.
-#ifndef NOTPROTON_HOOKS_HOOKS_H
-#define NOTPROTON_HOOKS_HOOKS_H
+#ifndef DECANT_HOOKS_HOOKS_H
+#define DECANT_HOOKS_HOOKS_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -82,7 +82,7 @@ int np_hooks_install_steamui(const struct mach_header_64 *mh, intptr_t slide,
                              int *total_out);
 
 // True when `label` is one entry of the comma-separated value of env var `var`.
-// NOTPROTON_DISABLE uses this to skip named hooks.
+// DECANT_DISABLE uses this to skip named hooks.
 int np_hooks_env_lists_label(const char *var, const char *label);
 
 void np_hooks_launch_install(const struct mach_header_64 *mh, intptr_t slide);
@@ -98,4 +98,4 @@ void np_hooks_rumble_install(const struct mach_header_64 *mh, intptr_t slide);
 
 void np_hooks_inputgen_install(const struct mach_header_64 *mh, intptr_t slide);
 
-#endif // NOTPROTON_HOOKS_HOOKS_H
+#endif // DECANT_HOOKS_HOOKS_H

@@ -1,5 +1,5 @@
 #include "check.h"
-#include "../notproton_plugin.h"
+#include "../decant_plugin.h"
 
 #include <dlfcn.h>
 #include <unistd.h>
@@ -88,10 +88,10 @@ int main(int argc, char **argv) {
 
     char home[1024], installed[1200], *real_home = getenv("HOME") ? strdup(getenv("HOME")) : NULL;
     snprintf(home, sizeof(home), "%s/home", scratch);
-    snprintf(installed, sizeof(installed), "%s/Library/Application Support/notproton", home);
+    snprintf(installed, sizeof(installed), "%s/Library/Application Support/decant", home);
     char *mk[] = { "/bin/mkdir", "-p", installed, NULL };
     run(mk, log, out, sizeof(out));
-    snprintf(installed, sizeof(installed), "%s/Library/Application Support/notproton/plugin-host.dylib", home);
+    snprintf(installed, sizeof(installed), "%s/Library/Application Support/decant/plugin-host.dylib", home);
     unlink(installed);
     setenv("HOME", home, 1);
 

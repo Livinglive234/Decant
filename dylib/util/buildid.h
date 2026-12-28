@@ -1,6 +1,6 @@
 // CrossOver build IDs
-#ifndef NOTPROTON_UTIL_BUILDID_H
-#define NOTPROTON_UTIL_BUILDID_H
+#ifndef DECANT_UTIL_BUILDID_H
+#define DECANT_UTIL_BUILDID_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -18,4 +18,4 @@ static inline bool np_is_build_id(const char *s) {
     return n > 0 && n <= NP_BUILD_ID_MAX;
 }
 
-#endif // NOTPROTON_UTIL_BUILDID_H
+#endif // DECANT_UTIL_BUILDID_H

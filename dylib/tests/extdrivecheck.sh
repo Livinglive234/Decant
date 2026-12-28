@@ -75,12 +75,12 @@ run() {
 	env restarts="$work/restarts" asked="$work/asked" helper_asked="$work/helper-asked" disks="$disks" volumes="$volumes" np_support="${helper-$work/none}" \
 		WINESERVER=/runner/wineserver \
 		WINEPREFIX="$compat/pfx" STEAM_COMPAT_DATA_PATH="$compat" log="$work/log" app_id="$1" body="$body" \
-		NOTPROTON_EXTERNAL_DRIVES="${2-}" \
-		sh -ec 'eval "$body"; [ -n "$NOTPROTON_EXTERNAL_DRIVES" ] || unset NOTPROTON_EXTERNAL_DRIVES; map_external_drives; echo reached' \
+		DECANT_EXTERNAL_DRIVES="${2-}" \
+		sh -ec 'eval "$body"; [ -n "$DECANT_EXTERNAL_DRIVES" ] || unset DECANT_EXTERNAL_DRIVES; map_external_drives; echo reached' \
 		> "$work/out" 2>&1 || true
 }
 at() { readlink "$work/compatdata/$1/pfx/dosdevices/$2:" 2>/dev/null || echo none; }
-record() { cut -f1,2 "$work/compatdata/$1/notproton-drive-letters" 2>/dev/null | tr '\t\n' ': ' || true; }
+record() { cut -f1,2 "$work/compatdata/$1/decant-drive-letters" 2>/dev/null | tr '\t\n' ': ' || true; }
 restarted() { tr '\n' ' ' < "$work/restarts"; }
 
 a=3000000001
@@ -138,7 +138,7 @@ echo "== the disk comes back under another name and gets its letter back"
 disk "LaCie 1" 353CB2E4-83EC-44B1-AC6F-D7BDFCDF1AEA
 run $a
 is "E: is LaCie again" "$volumes/LaCie 1" "$(at $a e)"
-is "the record follows it" "$volumes/LaCie 1" "$(grep '^353CB2E4' "$work/compatdata/$a/notproton-drive-letters" | cut -f3)"
+is "the record follows it" "$volumes/LaCie 1" "$(grep '^353CB2E4' "$work/compatdata/$a/decant-drive-letters" | cut -f3)"
 
 echo "== a link someone else made is left alone"
 rm -f "$work/compatdata/$a/pfx/dosdevices/f:"
@@ -177,7 +177,7 @@ is "nor is the sshfs share" no "$(grep -qx Remote "$work/asked" && echo yes || e
 is "nor is the backup" no "$(grep -qx "Backups of Studio" "$work/asked" && echo yes || echo no)"
 is "nor is a disk mounted inside another" no "$(grep -qx Inner "$work/asked" && echo yes || echo no)"
 is "LaCie still is" yes "$(grep -qx "LaCie 1" "$work/asked" && echo yes || echo no)"
-is "none of them gets a letter" "" "$(grep CCCCCCCC "$work/compatdata/$a/notproton-drive-letters" || true)"
+is "none of them gets a letter" "" "$(grep CCCCCCCC "$work/compatdata/$a/decant-drive-letters" || true)"
 unplug Share
 unplug Remote
 unplug "Backups of Studio"
@@ -205,7 +205,7 @@ echo "== a disk diskutil reports without a UUID gets no letter"
 disk Blank ""
 run $a
 is "it is checked" yes "$(grep -qx Blank "$work/asked" && echo yes || echo no)"
-is "it gets no letter" "" "$(grep -F "$volumes/Blank" "$work/compatdata/$a/notproton-drive-letters" || true)"
+is "it gets no letter" "" "$(grep -F "$volumes/Blank" "$work/compatdata/$a/decant-drive-letters" || true)"
 unplug Blank
 
 echo "== the helper answers for diskutil"
@@ -238,7 +238,7 @@ run $a
 is "a disk that moved since mount was read gets no letter" none "$(at $a e)"
 printf '#!/bin/sh\nprintf "%s\\tnot/a/uuid\\tfalse\\tfalse\\tfalse\\t%s\\n"\n' "$lacie" "$volumes/LaCie 1" > "$helper/appinfo"
 run $a
-is "nor does a disk with a bad UUID" no "$(grep -q not/a/uuid "$work/compatdata/$a/notproton-drive-letters" && echo yes || echo no)"
+is "nor does a disk with a bad UUID" no "$(grep -q not/a/uuid "$work/compatdata/$a/decant-drive-letters" && echo yes || echo no)"
 printf '#!/bin/sh\nexit 2\n' > "$helper/appinfo"
 run $a
 is "an old helper falls back to diskutil" yes "$(grep -qx "Samsung T7" "$work/asked" && echo yes || echo no)"
@@ -249,14 +249,14 @@ unset helper
 echo "== a Steam game gets nothing"
 run 1574480
 is "no E:" none "$(at 1574480 e)"
-is "no record" no "$([ -e "$work/compatdata/1574480/notproton-drive-letters" ] && echo yes || echo no)"
+is "no record" no "$([ -e "$work/compatdata/1574480/decant-drive-letters" ] && echo yes || echo no)"
 is "wine is not restarted" "" "$(restarted)"
 is "the launch continues" reached "$(tail -1 "$work/out")"
 
 echo "== a prefix without dosdevices yet is left for later"
 mkdir -p "$work/compatdata/3000000003/pfx"
 run 3000000003
-is "no record yet" no "$([ -e "$work/compatdata/3000000003/notproton-drive-letters" ] && echo yes || echo no)"
+is "no record yet" no "$([ -e "$work/compatdata/3000000003/decant-drive-letters" ] && echo yes || echo no)"
 
 if [ "$fails" -ne 0 ]; then
 	echo "==> extdrivecheck: $fails check(s) failed"

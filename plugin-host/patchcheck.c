@@ -334,7 +334,7 @@ int main(int argc, char **argv) {
     if (!g_nplugins) return 2;
 
     const char *home = getenv("HOME");
-    snprintf(runners, sizeof(runners), "%s/Library/Application Support/notproton/runners", home ? home : "");
+    snprintf(runners, sizeof(runners), "%s/Library/Application Support/decant/runners", home ? home : "");
     DIR *d = opendir(runners);
     char *names[RUNNERS_MAX];
     int n = 0;

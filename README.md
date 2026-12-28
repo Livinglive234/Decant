@@ -8,9 +8,11 @@ Report problems with Decant here, not upstream.
 
 ## Coming from NotProton
 
-Decant replaces NotProton in Steam. On first install it sets your NotProton app and files aside
-(in `~/Library/Application Support/Decant-NotProton-backup`), and **Restore** in the app puts them
-back. Quit NotProton before installing.
+Decant replaces NotProton in Steam and uses its own names and folders. On first install it moves your
+NotProton app, data and tools into `~/Library/Application Support/Decant-NotProton-backup`, keeps a
+copy of your prefixes there as they were, and carries over your database, plugins and each game's tool
+choice. **Restore** puts it all back; **Remove Decant and NotProton** sends both to the Trash. Quit
+NotProton before installing. Plugins written for NotProton need rebuilding for Decant.
 
 ## What is different from NotProton
 

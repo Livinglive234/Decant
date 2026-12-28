@@ -1,5 +1,5 @@
 // Prefix state for the Compatibility page. Mirrors the run script's checks
-// (prefix_machine, notproton-build) so the page can say what a launch would say.
+// (prefix_machine, decant-build) so the page can say what a launch would say.
 #include "prefixstate.h"
 
 #include <errno.h>
@@ -136,11 +136,11 @@ static void chomp(char *s) {
     while (n && (s[n - 1] == '\n' || s[n - 1] == '\r')) s[--n] = '\0';
 }
 
-// notproton-build is the build on one line and its display name on the next.
+// decant-build is the build on one line and its display name on the next.
 static void read_build_record(const char *compatdata, char *build, char *display) {
     build[0] = display[0] = '\0';
     char path[PATH_MAX];
-    snprintf(path, sizeof path, "%s/notproton-build", compatdata);
+    snprintf(path, sizeof path, "%s/decant-build", compatdata);
     FILE *f = fopen(path, "r");
     if (!f) return;
     if (fgets(build, FIELD_MAX, f)) chomp(build);
@@ -205,12 +205,12 @@ static int is_phase(const char *p, const char *const *set) {
 static const char *const ACTIVE_PHASES[] = { "setup", "copy", "finish", NULL };
 static const char *const DONE_PHASES[]   = { "done", "done-backup", "failed", NULL };
 
-// notproton-rebuild is the phase on one line and the app's pid on the next. A pid of 0 is
+// decant-rebuild is the phase on one line and the app's pid on the next. A pid of 0 is
 // a rebuild the dylib just started, before the app has written anything.
 static void read_rebuild(const char *compatdata, char *phase, size_t cap) {
     phase[0] = '\0';
     char path[PATH_MAX], line[FIELD_MAX], pid_text[FIELD_MAX] = "";
-    snprintf(path, sizeof path, "%s/notproton-rebuild", compatdata);
+    snprintf(path, sizeof path, "%s/decant-rebuild", compatdata);
     struct stat st;
     FILE *f = fopen(path, "r");
     if (!f) return;
@@ -228,7 +228,7 @@ static void read_rebuild(const char *compatdata, char *phase, size_t cap) {
     if (!is_phase(line, ACTIVE_PHASES)) return;
 
     char lock_path[PATH_MAX];
-    snprintf(lock_path, sizeof lock_path, "%s/.notproton-rebuild.lock", compatdata);
+    snprintf(lock_path, sizeof lock_path, "%s/.decant-rebuild.lock", compatdata);
     int fd = open(lock_path, O_RDWR | O_NOFOLLOW | O_CLOEXEC);
     int held = fd >= 0 && flock(fd, LOCK_EX | LOCK_NB) != 0 && errno == EWOULDBLOCK;
     if (fd >= 0) close(fd);

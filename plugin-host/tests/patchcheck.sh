@@ -3,7 +3,7 @@ set -e
 tool="$1"
 d=$(cd "$2" && pwd)
 home="$d/home"
-runners="$home/Library/Application Support/notproton/runners"
+runners="$home/Library/Application Support/decant/runners"
 confs="$home/confs"
 fail=0
 
@@ -21,42 +21,42 @@ mkdir -p "$runners/crossover-bare/CrossOver/lib/wine" "$runners/crossover-aligne
 cp "$d/npfixture.dylib" "$runners/crossover-aligned/CrossOver/lib64/npfixture.dylib"
 
 cat > "$confs/10-fix.conf" <<CONF
-[NOTPROTON_A]
+[DECANT_A]
 label = A
 patch = npfixture.dll: 31 d2 e8 ?? ?? ?? ?? 75=eb 05
 patch = npfixture.dll: 48 8b 0b 41 b8 01=00 00 00 00
-[NOTPROTON_B]
+[DECANT_B]
 label = B
 patch = npfixture.dll: 90 90 b0 07=08 c3 | 0f 1f 44 00 00 b0 07=08 c3
 CONF
 : > "$confs/15-locked.conf"
 chmod 000 "$confs/15-locked.conf"
 cat > "$confs/20-twice.conf" <<CONF
-[NOTPROTON_C]
+[DECANT_C]
 label = C
 patch = npfixture.dll: cc cc cc cc cc=90
 CONF
 cat > "$confs/30-refused.conf" <<CONF
-[NOTPROTON_D]
+[DECANT_D]
 label = D
 patch = npfixture.dll: 31 d2 zz 75=eb
 CONF
 cat > "$confs/40-none.conf" <<CONF
-[NOTPROTON_E]
+[DECANT_E]
 label = E
 CONF
 cat > "$confs/42-arch.conf" <<CONF
-[NOTPROTON_H]
+[DECANT_H]
 label = H
 patch = npfixture.dll/x86_64: 31 d2 e8 ?? ?? ?? ?? 75=eb 05
 patch = npfixture.dll/arm64: cc cc cc cc cc=90
-[NOTPROTON_I]
+[DECANT_I]
 label = I
 patch = npfixture.dll/arm64: 31 d2 e8 ?? ?? ?? ?? 75=eb 05
 CONF
-printf '[NOTPROTON_G]\nlabel = %03000d\n' 0 > "$confs/45-long.conf"
+printf '[DECANT_G]\nlabel = %03000d\n' 0 > "$confs/45-long.conf"
 cat > "$confs/50-dylib.conf" <<CONF
-[NOTPROTON_F]
+[DECANT_F]
 label = F
 patch = npfixture.dylib: b8 34=35 12 5a 5a c3
 CONF
@@ -83,7 +83,7 @@ says "packed sections" "patched      crossover-packed: $dll (patch 1 at +0x1107,
 says "no module" "missing      crossover-bare (no npfixture.dll)"
 says "forms" "patched      crossover-aligned: $dll (patch 1 form 2 at +0x1306)"
 silent "variant builds" "+extra"
-silent "other files" "NOTPROTON_C"
+silent "other files" "DECANT_C"
 silent "other files' refusals" "refused"
 
 check "$confs/10-fix.conf" "$home/npfixture.dll" "$home/other.dll"
@@ -97,7 +97,7 @@ says "nowhere" "patched nowhere"
 
 check "$confs/30-refused.conf"
 exits "refused" 1
-says "refusal" "NOTPROTON_D refused, bad-value:patch"
+says "refusal" "DECANT_D refused, bad-value:patch"
 
 check "$confs/40-none.conf"
 exits "no patch lines" 2

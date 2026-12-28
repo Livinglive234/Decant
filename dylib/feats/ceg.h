@@ -1,6 +1,6 @@
 // Support for Steam CEG
-#ifndef NOTPROTON_FEATS_CEG_H
-#define NOTPROTON_FEATS_CEG_H
+#ifndef DECANT_FEATS_CEG_H
+#define DECANT_FEATS_CEG_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -52,4 +52,4 @@ uint32_t np_ceg_service_call(const void *module, uint32_t module_size, uint32_t 
 
 void np_ceg_stop(void);
 
-#endif // NOTPROTON_FEATS_CEG_H
+#endif // DECANT_FEATS_CEG_H

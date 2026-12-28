@@ -64,7 +64,7 @@ rm -rf "$vc_work"
 echo "== Apple GPTK initialization and launcher environment =="
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-np_support="$work/Application Support/notproton"
+np_support="$work/Application Support/decant"
 np_build="test"
 library="$np_support/runners/crossover-$np_build/CrossOver/lib64/apple_gptk/external/libd3dshared.dylib"
 init=$(sed -n '/^CX_ROOT=/,/^wine_unix=/p' "$SRC")
@@ -138,13 +138,13 @@ is "and still drops the Rosetta setting" "ROSETTA_ADVERTISE_AVX" "$np_dropped"
 unset -v CX_GRAPHICS_BACKEND D3DM_ENABLE_METALFX DXMT_CONFIG
 
 echo "== plugin libraries saved for another tool =="
-export NOTPROTON_PLUGIN_LIBS=/stale.dylib NOTPROTON_PLUGIN_PATCHES=X:a.dll:90=cc NOTPROTON_PLUGIN_DLLS="X	a.exe	/a.dll"
+export NOTPROTON_PLUGIN_LIBS=/stale.dylib DECANT_PLUGIN_PATCHES=X:a.dll:90=cc DECANT_PLUGIN_DLLS="X	a.exe	/a.dll"
 eval "$defaults"
 is "a saved plugin list does not reach Wine" "unset" "$(sh -c 'printf %s "${NOTPROTON_PLUGIN_LIBS-unset}"')"
 is "nor patches or Windows DLLs from launch options" "unset unset" \
-  "$(sh -c 'printf "%s %s" "${NOTPROTON_PLUGIN_PATCHES-unset}" "${NOTPROTON_PLUGIN_DLLS-unset}"')"
-unset -v NOTPROTON_PLUGIN_LIBS NOTPROTON_PLUGIN_PATCHES NOTPROTON_PLUGIN_DLLS
-clear_at=$(grep -n '^unset -v NOTPROTON_PLUGIN_LIBS NOTPROTON_PLUGIN_PATCHES NOTPROTON_PLUGIN_DLLS$' "$SRC" | cut -d: -f1)
+  "$(sh -c 'printf "%s %s" "${DECANT_PLUGIN_PATCHES-unset}" "${DECANT_PLUGIN_DLLS-unset}"')"
+unset -v NOTPROTON_PLUGIN_LIBS DECANT_PLUGIN_PATCHES DECANT_PLUGIN_DLLS
+clear_at=$(grep -n '^unset -v NOTPROTON_PLUGIN_LIBS DECANT_PLUGIN_PATCHES DECANT_PLUGIN_DLLS$' "$SRC" | cut -d: -f1)
 # shellcheck disable=SC2016
 wine_at=$(grep -nE '"\$(WINELOADER|WINESERVER)" ' "$SRC" | grep -v '\[ ' | head -1 | cut -d: -f1)
 [ "${clear_at:-999999}" -lt "$wine_at" ] ||
@@ -205,7 +205,7 @@ CX_GRAPHICS_BACKEND=dxmt
 DXMT_CONFIG=d3d11.metalSpatialUpscaleFactor=1.5
 FEX_X87REDUCEDPRECISION=0
 CX_GRAPHICS_BACKEND=vulkan
-NOTPROTON_RETINA=yes
+DECANT_RETINA=yes
 DXMT_CONFIG=d3d11.metalSpatialUpscaleFactor=1;touch x
 WINEDEBUG=+all
 FOO=$(touch "$work/ran")
@@ -214,7 +214,7 @@ EOF
 printf 'D3DM_ENABLE_METALFX=1\nCX_GRAPHICS_BACKEND=d3dmetal\nWINEMSYNC=1\nFEX_X87REDUCEDPRECISION=0' \
   > "$np_support/defaults-fex"
 keys="MTL_HUD_ENABLED WINEMSYNC ROSETTA_ADVERTISE_AVX CX_GRAPHICS_BACKEND DXMT_CONFIG \
-FEX_X87REDUCEDPRECISION NOTPROTON_RETINA D3DM_ENABLE_METALFX WINEDEBUG FOO"
+FEX_X87REDUCEDPRECISION DECANT_RETINA D3DM_ENABLE_METALFX WINEDEBUG FOO"
 clear() { for k in $keys; do unset -v "$k"; done; }
 clear
 wine_unix="/R R/lib/wine/x86_64-unix"
@@ -225,7 +225,7 @@ is "unset settings take the default" "1 1 0 dxmt" \
 is "the default factor is the DXMT_CONFIG" "d3d11.metalSpatialUpscaleFactor=1.5" "${DXMT_CONFIG-}"
 is "the game gets them" "1" "$(sh -c 'printf %s "$MTL_HUD_ENABLED"')"
 is "lines that are not settings for this runner are skipped" "unset unset unset unset" \
-  "${FEX_X87REDUCEDPRECISION-unset} ${NOTPROTON_RETINA-unset} ${WINEDEBUG-unset} ${FOO-unset}"
+  "${FEX_X87REDUCEDPRECISION-unset} ${DECANT_RETINA-unset} ${WINEDEBUG-unset} ${FOO-unset}"
 is "nothing in the file runs" "absent" "$([ -e "$work/ran" ] && echo ran || echo absent)"
 is "the run log names what came from the defaults" \
   "MTL_HUD_ENABLED=1 WINEMSYNC=1 ROSETTA_ADVERTISE_AVX=0 CX_GRAPHICS_BACKEND=dxmt DXMT_CONFIG=d3d11.metalSpatialUpscaleFactor=1.5" \
@@ -329,31 +329,31 @@ echo "== Game Mode default =="
 gm_wine_unix=$wine_unix
 wine_unix="/R R/lib/wine/x86_64-unix"
 cp "$np_support/defaults-rosetta" "$work/rosetta.gm"
-printf 'NOTPROTON_GAME_MODE=0\n' > "$np_support/defaults-rosetta"
-unset -v NOTPROTON_GAME_MODE
+printf 'DECANT_GAME_MODE=0\n' > "$np_support/defaults-rosetta"
+unset -v DECANT_GAME_MODE
 eval "$defaults"
-is "a default of 0 turns Game Mode off" "defaults-rosetta 0" "${np_defaults_file##*/} ${NOTPROTON_GAME_MODE-unset}"
-export NOTPROTON_GAME_MODE=1
+is "a default of 0 turns Game Mode off" "defaults-rosetta 0" "${np_defaults_file##*/} ${DECANT_GAME_MODE-unset}"
+export DECANT_GAME_MODE=1
 eval "$defaults"
-is "the game's 1 wins over the default" "1" "$NOTPROTON_GAME_MODE"
-unset -v NOTPROTON_GAME_MODE
-printf 'NOTPROTON_GAME_MODE=no\n' > "$np_support/defaults-rosetta"
+is "the game's 1 wins over the default" "1" "$DECANT_GAME_MODE"
+unset -v DECANT_GAME_MODE
+printf 'DECANT_GAME_MODE=no\n' > "$np_support/defaults-rosetta"
 eval "$defaults"
-is "a Game Mode value other than 0 or 1 is skipped" "unset" "${NOTPROTON_GAME_MODE-unset}"
+is "a Game Mode value other than 0 or 1 is skipped" "unset" "${DECANT_GAME_MODE-unset}"
 mv "$work/rosetta.gm" "$np_support/defaults-rosetta"
 wine_unix="/R R/lib/wine/aarch64-unix"
-printf 'NOTPROTON_GAME_MODE=0\n' > "$np_support/defaults-fex"
+printf 'DECANT_GAME_MODE=0\n' > "$np_support/defaults-fex"
 eval "$defaults"
-is "FEX takes the Game Mode default too" "defaults-fex 0" "${np_defaults_file##*/} ${NOTPROTON_GAME_MODE-unset}"
+is "FEX takes the Game Mode default too" "defaults-fex 0" "${np_defaults_file##*/} ${DECANT_GAME_MODE-unset}"
 rm -f "$np_support/defaults-fex"
-unset -v NOTPROTON_GAME_MODE
+unset -v DECANT_GAME_MODE
 wine_unix=$gm_wine_unix
 
 echo "== Per-build defaults =="
 printf 'WINEMSYNC=1\nFEX_X87REDUCEDPRECISION=0\n' > "$np_support/defaults-fex"
 printf 'MTL_HUD_ENABLED=1\nFEX_X87REDUCEDPRECISION=1\n' > "$np_support/defaults-override-26.1-fex"
-printf 'NOTPROTON_RETINA=1\n' > "$np_support/defaults-override-26.1-rosetta"
-clear; unset -v MTL_HUD_ENABLED NOTPROTON_RETINA
+printf 'DECANT_RETINA=1\n' > "$np_support/defaults-override-26.1-rosetta"
+clear; unset -v MTL_HUD_ENABLED DECANT_RETINA
 np_build=26.1 np_flavor=fex
 eval "$defaults"
 is "a build's own file replaces the runner's" "defaults-override-26.1-fex" "${np_defaults_file##*/}"
@@ -369,12 +369,12 @@ clear
 eval "$defaults"
 is "an empty build file means no defaults for that build" "unset" "${WINEMSYNC-unset}"
 rm -f "$np_support/defaults-override-27.0-fex"
-clear; unset -v NOTPROTON_RETINA
+clear; unset -v DECANT_RETINA
 np_build=26.1 np_flavor=rosetta wine_unix="/R R/lib/wine/x86_64-unix"
 eval "$defaults"
 is "the same build on Rosetta reads its Rosetta file" "defaults-override-26.1-rosetta 1" \
-  "${np_defaults_file##*/} ${NOTPROTON_RETINA-unset}"
-clear; unset -v NOTPROTON_RETINA
+  "${np_defaults_file##*/} ${DECANT_RETINA-unset}"
+clear; unset -v DECANT_RETINA
 np_build="" np_flavor=""
 eval "$defaults"
 is "no build reads the runner's file" "defaults-rosetta" "${np_defaults_file##*/}"
@@ -385,20 +385,20 @@ is "a FEX tool on x86 Wine still reads the FEX file the page shows" "defaults-fe
 is "and still skips what x86 Wine cannot take" "unset" "${FEX_X87REDUCEDPRECISION-unset}"
 rm -f "$np_support/defaults-fex" "$np_support/defaults-override-26.1-fex" "$np_support/defaults-override-26.1-rosetta"
 unset -v np_build np_flavor
-clear; unset -v MTL_HUD_ENABLED NOTPROTON_RETINA
+clear; unset -v MTL_HUD_ENABLED DECANT_RETINA
 verb=run
 
 echo "== MSync carry-over =="
-msync=$(sed -n '/^  msync_from=environment$/,/notproton-msync" 2>\/dev\/null || true$/p' "$SRC")
+msync=$(sed -n '/^  msync_from=environment$/,/decant-msync" 2>\/dev\/null || true$/p' "$SRC")
 [ -n "$msync" ] || { echo "FAIL: the MSync block was not found"; exit 1; }
 STEAM_COMPAT_DATA_PATH="$work/compat"
 mkdir -p "$STEAM_COMPAT_DATA_PATH"
-printf 1 > "$STEAM_COMPAT_DATA_PATH/notproton-msync"
+printf 1 > "$STEAM_COMPAT_DATA_PATH/decant-msync"
 np_defaulted="" WINEMSYNC="" verb=waitforexitandrun
 eval "$msync"
 is "a game without MSync set does not inherit its last launch" "0 default" "$WINEMSYNC $msync_from"
-is "and helpers then follow it" "0" "$(cat "$STEAM_COMPAT_DATA_PATH/notproton-msync")"
-printf 1 > "$STEAM_COMPAT_DATA_PATH/notproton-msync"
+is "and helpers then follow it" "0" "$(cat "$STEAM_COMPAT_DATA_PATH/decant-msync")"
+printf 1 > "$STEAM_COMPAT_DATA_PATH/decant-msync"
 WINEMSYNC="" verb=run
 eval "$msync"
 is "a helper follows the game's last launch" "1 carried-over" "$WINEMSYNC $msync_from"

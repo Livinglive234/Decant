@@ -33,7 +33,7 @@ static void wrong(const char *fmt, ...) {
 static void *rewrite_fallback(void *arg) {
     atomic_int *stop = arg;
     while (!atomic_load(stop))
-        np_webpatch_set_fallback_tool("notproton-fex");
+        np_webpatch_set_fallback_tool("decant-proton-fex");
     return NULL;
 }
 
@@ -42,7 +42,7 @@ static void check_fallback(void) {
         "return t?(0,i.jsx)(m.B,{feature:p.OK,label:(0,l.we)"
         "(\"#Settings_SteamPlay_DefaultTool\"),rgOptions:A,disabled:0==A.length,"
         "selectedOption:t,onChange:e=>g(e.data)}):null";
-    np_webpatch_set_fallback_tool("notproton-fex");
+    np_webpatch_set_fallback_tool("decant-proton-fex");
     atomic_int stop = 0;
     pthread_t writer;
     if (pthread_create(&writer, NULL, rewrite_fallback, &stop) != 0) {
@@ -56,9 +56,9 @@ static void check_fallback(void) {
         char *out = np_webpatch_transform((const uint8_t *)source, sizeof(source) - 1,
                                          &length, NULL);
         int ok = out && !memchr(out, '\0', length)
-            && strstr(out, "A.some(e=>e.data===\"notproton-fex\")")
-            && strstr(out, "selectedOption:t||\"notproton-fex\"")
-            && strstr(out, "globalThis.MSCXDefaultTool=t||\"notproton-fex\"");
+            && strstr(out, "A.some(e=>e.data===\"decant-proton-fex\")")
+            && strstr(out, "selectedOption:t||\"decant-proton-fex\"")
+            && strstr(out, "globalThis.MSCXDefaultTool=t||\"decant-proton-fex\"");
         free(out);
         if (!ok) {
             wrong("concurrent fallback writes changed a chunk's tool name");
@@ -71,9 +71,9 @@ static void check_fallback(void) {
 }
 
 static void check_fex_tools(void) {
-    np_webpatch_set_fex_tools((const char *[]){ "notproton-fex", "bad name", NULL, "",
-                                                "x\"y", "notproton-fex-41069" }, 6);
-    if (strcmp(marker_text(NP_FEX_TOOLS[0]), "[\"notproton-fex\",\"notproton-fex-41069\"]") != 0)
+    np_webpatch_set_fex_tools((const char *[]){ "decant-proton-fex", "bad name", NULL, "",
+                                                "x\"y", "decant-proton-fex-41069" }, 6);
+    if (strcmp(marker_text(NP_FEX_TOOLS[0]), "[\"decant-proton-fex\",\"decant-proton-fex-41069\"]") != 0)
         wrong("the FEX tool array is %s", marker_text(NP_FEX_TOOLS[0]));
 
     np_webpatch_set_fex_tools(NULL, 0);
@@ -136,25 +136,25 @@ static void check_defaults(void) {
     np_webpatch_set_defaults("", "");
 
     const np_webpatch_build_t builds[] = {
-        { "notproton-26.1-fex", "26.1", "CrossOver 26.1 (FEX)", 1, "WINEMSYNC=0\nBAD\"=1" },
-        { "notproton-26.1", "26.1", "CrossOver 26.1 (Preview)", 0, NULL },
-        { "notproton-25.0", "25.0", "CrossOver 25", 0, "" },
-        { "notproton-evil", "26.2", "Evil\"});alert(1);({", 0, NULL },
-        { "notproton-slash", "26.2", "Back\\slash", 0, NULL },
-        { "notproton-nl", "26.2", "Line\nbreak", 0, NULL },
-        { "notproton-path", "../x", "Path", 0, NULL },
+        { "decant-proton-26.1-fex", "26.1", "CrossOver 26.1 (FEX)", 1, "WINEMSYNC=0\nBAD\"=1" },
+        { "decant-proton-26.1", "26.1", "CrossOver 26.1 (Preview)", 0, NULL },
+        { "decant-proton-25.0", "25.0", "CrossOver 25", 0, "" },
+        { "decant-proton-evil", "26.2", "Evil\"});alert(1);({", 0, NULL },
+        { "decant-proton-slash", "26.2", "Back\\slash", 0, NULL },
+        { "decant-proton-nl", "26.2", "Line\nbreak", 0, NULL },
+        { "decant-proton-path", "../x", "Path", 0, NULL },
         { "bad name", "26.2", "Name", 0, NULL },
         { NULL, "26.2", "No name", 0, NULL },
-        { "notproton-nolabel", "26.2", "", 0, NULL },
+        { "decant-proton-nolabel", "26.2", "", 0, NULL },
     };
     int saved = np_log_level;
     np_log_level = -1;
     np_webpatch_set_builds(builds, sizeof builds / sizeof builds[0]);
     const char *want =
-        "[{id:\"notproton-26.1-fex\",build:\"26.1\",runner:\"fex\",label:\"CrossOver 26.1 (FEX)\","
+        "[{id:\"decant-proton-26.1-fex\",build:\"26.1\",runner:\"fex\",label:\"CrossOver 26.1 (FEX)\","
         "override:{\"WINEMSYNC\":\"0\"}},"
-        "{id:\"notproton-26.1\",build:\"26.1\",runner:\"rosetta\",label:\"CrossOver 26.1 (Preview)\",override:null},"
-        "{id:\"notproton-25.0\",build:\"25.0\",runner:\"rosetta\",label:\"CrossOver 25\",override:{}}]";
+        "{id:\"decant-proton-26.1\",build:\"26.1\",runner:\"rosetta\",label:\"CrossOver 26.1 (Preview)\",override:null},"
+        "{id:\"decant-proton-25.0\",build:\"25.0\",runner:\"rosetta\",label:\"CrossOver 25\",override:{}}]";
     if (strcmp(marker_text(NP_BUILDS[0]), want) != 0)
         wrong("the builds are %s", marker_text(NP_BUILDS[0]));
 
@@ -166,9 +166,9 @@ static void check_defaults(void) {
     enum { MOST = NP_WEBPATCH_BUILDS_MAX };
     static char ids[MOST][64], tools[MOST][NP_TOOL_NAME_MAX], labels[MOST][96];
     const char *full = "CX_GRAPHICS_BACKEND=d3dmetal\nMTL_HUD_ENABLED=1\nD3DM_ENABLE_METALFX=1\n"
-        "DXMT_ENABLE_NVEXT=1\nROSETTA_ADVERTISE_AVX=1\nWINEMSYNC=1\nNOTPROTON_RETINA=1\n"
+        "DXMT_ENABLE_NVEXT=1\nROSETTA_ADVERTISE_AVX=1\nWINEMSYNC=1\nDECANT_RETINA=1\n"
         "DXMT_METALFX_SPATIAL_SWAPCHAIN=1\nDXMT_CONFIG=d3d11.metalSpatialUpscaleFactor=1.72\n"
-        "NOTPROTON_RAW_CONTROLLERS=1\nNOTPROTON_DISABLE_HIDRAW=1\n";
+        "DECANT_RAW_CONTROLLERS=1\nDECANT_DISABLE_HIDRAW=1\n";
     np_webpatch_build_t most[MOST];
     for (int i = 0; i < MOST; i++) {
         snprintf(ids[i], sizeof ids[i], "%02d%061d", i, 0);
@@ -182,7 +182,7 @@ static void check_defaults(void) {
     }
     np_webpatch_set_builds(most, MOST);
     const char *js = marker_text(NP_BUILDS[0]);
-    if (strcmp(js, "[]") == 0 || !strstr(js, "\"NOTPROTON_DISABLE_HIDRAW\":\"1\"}}]"))
+    if (strcmp(js, "[]") == 0 || !strstr(js, "\"DECANT_DISABLE_HIDRAW\":\"1\"}}]"))
         wrong("every tool with the longest names and a full set does not fit the page");
     np_webpatch_set_builds(NULL, 0);
     np_log_level = saved;
@@ -588,7 +588,7 @@ static void check_barrel_drift(const np_ui_shape_t *S, const uint8_t *buf, size_
 }
 
 static const char g_test_lists[] =
-    "window.__NOTPROTON_NATIVE_PLATFORM__={mac:new Set([1,4]),windows:new Set([2,4])};\n";
+    "window.__DECANT_NATIVE_PLATFORM__={mac:new Set([1,4]),windows:new Set([2,4])};\n";
 
 static char *library_transform(const char *src, size_t len, size_t *out_len) {
     int saved = np_log_level;
@@ -636,7 +636,7 @@ static void check_library(const char *path, const char *out_path, int literal_ve
     } else {
         if (strncmp(out, g_test_lists, sizeof(g_test_lists) - 1) != 0)
             wrong("%s does not start with the platform lists", path);
-        if (!strstr(out, "SelectCollectionsAppFilterOption(\"notprotonWindows\""))
+        if (!strstr(out, "SelectCollectionsAppFilterOption(\"decantWindows\""))
             wrong("%s has no Windows button", path);
         for (size_t a = 0; a < NP_LIBRARY_ANCHORS; a++) {
             if (count_matches(out, out_len, library_anchor(a)->find))
@@ -656,7 +656,7 @@ static void check_library(const char *path, const char *out_path, int literal_ve
 
     g_platform_js = NULL;
     out = library_transform((const char *)buf, len, &out_len);
-    if (out && (strstr(out, "__NOTPROTON") || strstr(out, "notprotonWindows")))
+    if (out && (strstr(out, "__DECANT") || strstr(out, "decantWindows")))
         wrong("%s got the Apple filter without platform lists", path);
     free(out);
 
@@ -675,7 +675,7 @@ static void check_library(const char *path, const char *out_path, int literal_ve
             i += used;
         }
         out = library_transform(copy, len, &out_len);
-        if (!out || strstr(out, "npWindows") || strstr(out, "m_filterSpec.notprotonWindows") ||
+        if (!out || strstr(out, "npWindows") || strstr(out, "m_filterSpec.decantWindows") ||
             !strstr(out, ".mac.has("))
             wrong("drift in library anchor %zu of %s left a partial filter", g, path);
         free(out);
@@ -797,7 +797,7 @@ static void check_older_filter(const char *out_path) {
     size_t out_len = 0;
     char *out = library_transform(source, sizeof(source) - 1, &out_len);
     g_platform_js = NULL;
-    if (!out || !strstr(out, "case L.Pu:return (0,P.Pr)()&&window.__NOTPROTON_NATIVE_PLATFORM__.mac.has(e.appid)"))
+    if (!out || !strstr(out, "case L.Pu:return (0,P.Pr)()&&window.__DECANT_NATIVE_PLATFORM__.mac.has(e.appid)"))
         wrong("the older filter was not patched");
     else if (out_path && !write_file(out_path, out, out_len))
         wrong("cannot write %s", out_path);
@@ -832,8 +832,8 @@ int main(int argc, char **argv) {
         return g_wrong;
     }
 
-    np_webpatch_set_fallback_tool("notproton-fex");
-    np_webpatch_set_fex_tools((const char *[]){ "notproton-fex", "notproton-fex-41069" }, 2);
+    np_webpatch_set_fallback_tool("decant-proton-fex");
+    np_webpatch_set_fex_tools((const char *[]){ "decant-proton-fex", "decant-proton-fex-41069" }, 2);
 
     for (int i = 1; i < argc; i++) {
         size_t len = 0;

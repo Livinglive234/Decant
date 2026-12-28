@@ -1,5 +1,5 @@
 // Plugin host
-#include "notproton_plugin.h"
+#include "decant_plugin.h"
 
 #include <dlfcn.h>
 #include <fcntl.h>
@@ -988,7 +988,7 @@ static int dos_path(const char *unix_path, char *out, size_t cap) {
     return (size_t)snprintf(out, cap, "%c:%s", drive - 'a' + 'A', real + best) < cap;
 }
 
-// NOTPROTON_PLUGIN_DLLS: "plugin\tproc,proc\t/unix/path.dll" entries joined by '|', in UTF-8.
+// DECANT_PLUGIN_DLLS: "plugin\tproc,proc\t/unix/path.dll" entries joined by '|', in UTF-8.
 static void parse_dlls(const char *spec) {
     while (*spec) {
         if (g_ndlls == DLLS_MAX) {
@@ -1459,9 +1459,9 @@ static void plugin_host_init(void) {
         const char *name = _dyld_get_image_name(i);
         g_late = name && strstr(name, "-unix/ntdll.so") != NULL;
     }
-    const char *spec = getenv("NOTPROTON_PLUGIN_PATCHES");
+    const char *spec = getenv("DECANT_PLUGIN_PATCHES");
     if (spec && *spec) parse_spec(spec);
-    const char *dlls = getenv("NOTPROTON_PLUGIN_DLLS");
+    const char *dlls = getenv("DECANT_PLUGIN_DLLS");
     if (dlls && *dlls) parse_dlls(dlls);
     watch_pe(0, __atomic_load_n(&g_npatches, __ATOMIC_ACQUIRE));
     _dyld_register_func_for_add_image(on_add_image);

@@ -1,6 +1,6 @@
 // Default compatibility settings
-#ifndef NOTPROTON_FEATS_DEFAULTS_H
-#define NOTPROTON_FEATS_DEFAULTS_H
+#ifndef DECANT_FEATS_DEFAULTS_H
+#define DECANT_FEATS_DEFAULTS_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -23,7 +23,7 @@ int np_defaults_read(uint32_t runner, char *out, size_t size);
 // Returns 0 if the version has no settings of its own, -1 if they can't be read.
 int np_defaults_read_build(const char *build, uint32_t runner, char *out, size_t size);
 
-// One "windows NOTPROTON_X" or "macos NOTPROTON_X" per line.
+// One "windows DECANT_X" or "macos DECANT_X" per line.
 #define NP_PLUGIN_DEFAULTS_FILE    "plugin-defaults"
 #define NP_PLUGIN_DEFAULTS_MAX     (64 * 1024)
 #define NP_PLUGIN_DEFAULT_WINDOWS  1u
@@ -34,4 +34,4 @@ unsigned np_defaults_plugin_bits(const char *text, size_t len, const char *id, s
 
 int np_defaults_save_plugin(const char *id, unsigned on);
 
-#endif // NOTPROTON_FEATS_DEFAULTS_H
+#endif // DECANT_FEATS_DEFAULTS_H

@@ -2,5 +2,5 @@
 # de.lang in Application Support is left out, and so is 20-base's fr.lang in the config
 # folder, which has no 20-base.conf beside it.
 
-it	NOTPROTON_SHARED	label	Dalla cartella di configurazione
-it	NOTPROTON_BASE	label	Base
+it	DECANT_SHARED	label	Dalla cartella di configurazione
+it	DECANT_BASE	label	Base

@@ -19,10 +19,10 @@ size_t np_compat_tools(np_compat_tool_info_t *out, size_t max) {
     return n;
 }
 
-const char *np_compat_fallback_tool_name(void) { return "notproton-26.1"; }
+const char *np_compat_fallback_tool_name(void) { return "decant-proton-26.1"; }
 
 size_t np_compat_fex_tools(const char **names, size_t max) {
-    if (max) names[0] = "notproton-26.1-fex";
+    if (max) names[0] = "decant-proton-26.1-fex";
     return max ? 1 : 0;
 }
 
@@ -117,13 +117,13 @@ int main(void) {
     put_file("defaults-fex", "MTL_HUD_ENABLED=0\n");
     put_file("defaults-override-26.1-fex", "WINEMSYNC=0\n");
     put_file("defaults-override-25.0-rosetta", "");
-    g_tools[0] = (np_compat_tool_info_t){ "notproton-26.1-fex", "26.1", "CrossOver 26.1 (FEX)", true };
-    g_tools[1] = (np_compat_tool_info_t){ "notproton-26.1", "26.1", "CrossOver 26.1", false };
-    g_tools[2] = (np_compat_tool_info_t){ "notproton-25.0", "25.0", "CrossOver 25", false };
+    g_tools[0] = (np_compat_tool_info_t){ "decant-proton-26.1-fex", "26.1", "CrossOver 26.1 (FEX)", true };
+    g_tools[1] = (np_compat_tool_info_t){ "decant-proton-26.1", "26.1", "CrossOver 26.1", false };
+    g_tools[2] = (np_compat_tool_info_t){ "decant-proton-25.0", "25.0", "CrossOver 25", false };
     g_tool_count = 3;
 
     publish();
-    check(strcmp(g_fallback, "notproton-26.1") == 0 && strcmp(g_fex, "notproton-26.1-fex") == 0,
+    check(strcmp(g_fallback, "decant-proton-26.1") == 0 && strcmp(g_fex, "decant-proton-26.1-fex") == 0,
           "every chunk gets the fallback and the FEX tools");
     check(g_pub_calls == 0, "a chunk without a compat UI reads no defaults");
 
@@ -131,7 +131,7 @@ int main(void) {
     publish();
     check(!g_pub_unread && strcmp(g_pub_rosetta, "WINEMSYNC=1\n") == 0 &&
           strcmp(g_pub_fex, "MTL_HUD_ENABLED=0\n") == 0, "the page gets each runner's set");
-    check(g_pub_count == 3 && g_pub[0].fex && strcmp(g_pub[0].tool, "notproton-26.1-fex") == 0 &&
+    check(g_pub_count == 3 && g_pub[0].fex && strcmp(g_pub[0].tool, "decant-proton-26.1-fex") == 0 &&
           strcmp(g_pub[0].build, "26.1") == 0 && strcmp(g_pub[0].label, "CrossOver 26.1 (FEX)") == 0,
           "the page gets every tool with its build and label");
     check(g_pub[0].override && strcmp(g_pub[0].override, "WINEMSYNC=0\n") == 0,
@@ -161,7 +161,7 @@ int main(void) {
     unlock_file("defaults-fex");
     lock_file("defaults-override-26.1-fex");
     publish();
-    check(!g_pub_unread && g_pub_count == 2 && strcmp(g_pub[0].tool, "notproton-26.1") == 0,
+    check(!g_pub_unread && g_pub_count == 2 && strcmp(g_pub[0].tool, "decant-proton-26.1") == 0,
           "a build's own set that cannot be read leaves only that build out");
     unlock_file("defaults-override-26.1-fex");
 

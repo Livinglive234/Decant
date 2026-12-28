@@ -1,0 +1,52 @@
+--- a/dlls/ntdll/unix/loader.c	2026-12-27 08:08:23
++++ b/dlls/ntdll/unix/loader.c	2026-12-27 08:08:23
+@@ -2212,7 +2212,41 @@
+     //NtProtectVirtualMemory(proc, (void **)hooked_function, &size, old_protect, &old_protect);
+ }
+ #endif
++
++/* Decant: without cxcompatdb.so, pick the Direct3D translation layer here */
++static void np_select_graphics_backend(void)
++{
++    const char *root = getenv( "CX_ROOT" ), *backend = getenv( "CX_GRAPHICS_BACKEND" );
++    char *dxmt = NULL, *d3dmetal = NULL, *dxvk = NULL;
++    BOOL have_d3dmetal;
+ 
++    if (!root) return;
++    if (backend && !strcmp( backend, "wined3d" ))
++    {
++        setenv( "CX_ACTIVE_GRAPHICS_BACKEND", "wined3d", 1 );
++        return;
++    }
++    asprintf( &dxmt, "%s/lib/dxmt", root );
++    asprintf( &dxvk, "%s/lib/dxvk", root );
++    asprintf( &d3dmetal, "%s/lib64/apple_gptk/wine", root );
++    have_d3dmetal = getenv( "CX_APPLEGPTK_LIBD3DSHARED_PATH" ) && !access( d3dmetal, R_OK );
++
++    if (backend && !strcmp( backend, "dxvk" ))
++    {
++        prepend_dll_path( dxvk );
++        setenv( "CX_ACTIVE_GRAPHICS_BACKEND", "dxvk", 1 );
++        return;
++    }
++    /* D3DMetal is 64-bit only, so DXMT stays behind it for 32-bit games */
++    prepend_dll_path( dxmt );
++    if (have_d3dmetal && !(backend && !strcmp( backend, "dxmt" )))
++    {
++        prepend_dll_path( d3dmetal );
++        setenv( "CX_ACTIVE_GRAPHICS_BACKEND", "d3dmetal", 1 );
++    }
++    else setenv( "CX_ACTIVE_GRAPHICS_BACKEND", "dxmt", 1 );
++}
++
+ /***********************************************************************
+  *           start_main_thread
+  */
+@@ -2256,6 +2290,7 @@
+                 WARN( "error loading cxcompatdb.so: %s\n", dlerror() );
+             free(name);
+         }
++        if (!cxcompatdb) np_select_graphics_backend();
+     }
+ 
+     server_init_process_done();

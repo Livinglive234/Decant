@@ -13,130 +13,130 @@ esac
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-plugins="$work/Library/Application Support/notproton/plugins"
+plugins="$work/Library/Application Support/decant/plugins"
 mkdir -p "$plugins" "$work/lib"
 printf '\317\372\355\376\014\000\000\001' > "$work/lib/mac.dylib"
 printf 'MZ' > "$work/lib/win.dll"
 cat > "$plugins/10-parity.conf" <<EOF
-[NOTPROTON_PLAIN]
+[DECANT_PLAIN]
 label = Plain
 env = PLAIN=1
 
-[NOTPROTON_NATIVE]
+[DECANT_NATIVE]
 label = Native
 compatible_with = native
 env = NATIVE=1
 
-[NOTPROTON_NPNATIVE]
+[DECANT_NPNATIVE]
 label = Np native
-compatible_with = np-native
+compatible_with = dc-native
 env = NPNATIVE=1
 
-[NOTPROTON_BOTH]
+[DECANT_BOTH]
 label = Both
 compatible_with = rosetta
 compatible_with = native
 env = BOTH=1
 
-[NOTPROTON_DYLIB]
+[DECANT_DYLIB]
 label = Dylib
 compatible_with = *
 inject = 1
 requires = lib/mac.dylib
 
-[NOTPROTON_GONE]
+[DECANT_GONE]
 label = Gone
 compatible_with = *
 inject = 1
 requires = lib/gone.dylib
 
-[NOTPROTON_DLL]
+[DECANT_DLL]
 label = Dll
 compatible_with = *
 inject = 1
 requires = lib/win.dll
 
-[NOTPROTON_DATA]
+[DECANT_DATA]
 label = Data
 compatible_with = *
 requires = lib/mac.dylib
 
-[NOTPROTON_RESERVED]
+[DECANT_RESERVED]
 label = Reserved
 compatible_with = *
 env = DYLD_FALLBACK_LIBRARY_PATH=/x
 
-[NOTPROTON_HOMEVAR]
+[DECANT_HOMEVAR]
 label = Home
 compatible_with = native
 env = HOME=/x
 
-[NOTPROTON_STAGE32]
+[DECANT_STAGE32]
 label = Stage32
 compatible_with = *
 env = S=1
 stage32 = lib/win.dll
 
-[NOTPROTON_PRESENT]
+[DECANT_PRESENT]
 label = Present
 compatible_with = *
 env = P=1
 present = game.exe
 
-[NOTPROTON_CHOICE]
+[DECANT_CHOICE]
 label = Choice
 type = choice
 choice = a
 choice = b
 
-[NOTPROTON_LAUNCH]
+[DECANT_LAUNCH]
 label = Launch
 compatible_with = *
 env = L=1
 launch = Launcher = launcher.exe =
 
-[NOTPROTON_ZERO]
+[DECANT_ZERO]
 label = Zero
 on = 0
 env = Z=1
 
-[NOTPROTON_SAME]
+[DECANT_SAME]
 label = Same
 on = yes
 off = yes
 env = SAME=1
 
-[NOTPROTON_NATIVEKID]
+[DECANT_NATIVEKID]
 label = Native kid
-depends = NOTPROTON_NATIVE
+depends = DECANT_NATIVE
 env = NK=1
 
-[NOTPROTON_PLAINKID]
+[DECANT_PLAINKID]
 label = Plain kid
-depends = NOTPROTON_PLAIN
+depends = DECANT_PLAIN
 env = PK=1
 
-[NOTPROTON_GRANDKID]
+[DECANT_GRANDKID]
 label = Grandkid
-depends = NOTPROTON_NATIVEKID
+depends = DECANT_NATIVEKID
 env = GK=1
 EOF
 
 page=$(HOME="$work" "$EMIT" live | tr '{' '\n' |
-  sed -n -e 's/^"k":"\(NOTPROTON_[A-Z0-9_]*\)".*"de":\([0-3]\).*/\1 \2/p' -e t \
-         -e 's/^"k":"\(NOTPROTON_[A-Z0-9_]*\)".*/\1 0/p' | sort)
+  sed -n -e 's/^"k":"\(DECANT_[A-Z0-9_]*\)".*"de":\([0-3]\).*/\1 \2/p' -e t \
+         -e 's/^"k":"\(DECANT_[A-Z0-9_]*\)".*/\1 0/p' | sort)
 
 # shellcheck disable=SC2016 # expanded by the inner shell
 scripts=$(env -i PATH="$PATH" HOME="$work" sh -c '
   eval "$1"
-  np_conf_feat_table=$(np_conf_normalise "$HOME/Library/Application Support/notproton/plugins" "" plugin "")
+  np_conf_feat_table=$(np_conf_normalise "$HOME/Library/Application Support/decant/plugins" "" plugin "")
   np_conf_ids "$np_conf_feat_table" | while IFS= read -r id; do
     b=0
-    np_tool_name=notproton np_flavor=rosetta
+    np_tool_name=decant np_flavor=rosetta
     if np_feat_default_ok "$id" windows && np_feat_for_tool "$id"; then b=1; fi
-    np_tool_name=notproton-fex np_flavor=fex
+    np_tool_name=decant-proton-fex np_flavor=fex
     if [ "$b" = 0 ] && np_feat_default_ok "$id" windows && np_feat_for_tool "$id"; then b=1; fi
-    np_tool_name=np-native np_flavor=native
+    np_tool_name=dc-native np_flavor=native
     if np_feat_default_ok "$id" macos && np_feat_for_tool "$id"; then b=$((b + 2)); fi
     echo "$id $b"
   done' sh "$rules" | sort)
@@ -154,25 +154,25 @@ if [ "$page" != "$scripts" ]; then
   diff "$work/page" "$work/scripts" | sed -n 's/^[<>]/    &/p'
   fail=1
 fi
-want='NOTPROTON_BOTH 3
-NOTPROTON_CHOICE 0
-NOTPROTON_DATA 1
-NOTPROTON_DLL 1
-NOTPROTON_DYLIB 3
-NOTPROTON_GONE 3
-NOTPROTON_GRANDKID 2
-NOTPROTON_HOMEVAR 0
-NOTPROTON_LAUNCH 0
-NOTPROTON_NATIVE 2
-NOTPROTON_NATIVEKID 2
-NOTPROTON_NPNATIVE 2
-NOTPROTON_PLAIN 1
-NOTPROTON_PLAINKID 1
-NOTPROTON_PRESENT 1
-NOTPROTON_RESERVED 1
-NOTPROTON_SAME 0
-NOTPROTON_STAGE32 1
-NOTPROTON_ZERO 0'
+want='DECANT_BOTH 3
+DECANT_CHOICE 0
+DECANT_DATA 1
+DECANT_DLL 1
+DECANT_DYLIB 3
+DECANT_GONE 3
+DECANT_GRANDKID 2
+DECANT_HOMEVAR 0
+DECANT_LAUNCH 0
+DECANT_NATIVE 2
+DECANT_NATIVEKID 2
+DECANT_NPNATIVE 2
+DECANT_PLAIN 1
+DECANT_PLAINKID 1
+DECANT_PRESENT 1
+DECANT_RESERVED 1
+DECANT_SAME 0
+DECANT_STAGE32 1
+DECANT_ZERO 0'
 if [ "$page" != "$want" ]; then
   echo "  FAIL  the page doesn't give the expected sections"
   printf '%s\n' "$want" > "$work/want"

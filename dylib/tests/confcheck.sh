@@ -63,13 +63,13 @@ confdump=${3-}
 [ -n "$(lookup "$SRC")" ] || { echo "FAIL: the config folder lookup not found in $SRC"; exit 1; }
 for xdg in unset "" relative/dir /abs/dir; do
   case $xdg in
-    (unset) want=/h/.config/notproton; set -- env -u XDG_CONFIG_HOME HOME=/h ;;
-    (/*) want=$xdg/notproton; set -- env HOME=/h XDG_CONFIG_HOME="$xdg" ;;
-    (*) want=/h/.config/notproton; set -- env HOME=/h XDG_CONFIG_HOME="$xdg" ;;
+    (unset) want=/h/.config/decant; set -- env -u XDG_CONFIG_HOME HOME=/h ;;
+    (/*) want=$xdg/decant; set -- env HOME=/h XDG_CONFIG_HOME="$xdg" ;;
+    (*) want=/h/.config/decant; set -- env HOME=/h XDG_CONFIG_HOME="$xdg" ;;
   esac
   # shellcheck disable=SC2016 # expanded by the inner shell
   got=$("$@" sh -c "$(lookup "$SRC")"'
-printf "%s/notproton" "$np_config"')
+printf "%s/decant" "$np_config"')
   [ "$got" = "$want" ] || { echo "FAIL: ${SRC##*/} puts the config folder at $got for XDG_CONFIG_HOME=$xdg, not $want"; exit 1; }
   if [ -n "$confdump" ]; then
     got=$("$@" "$confdump" --config /h)

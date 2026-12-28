@@ -1,5 +1,5 @@
-#ifndef NOTPROTON_CORE_MACHO_H
-#define NOTPROTON_CORE_MACHO_H
+#ifndef DECANT_CORE_MACHO_H
+#define DECANT_CORE_MACHO_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -32,4 +32,4 @@ const char *np_import_stub_symbol(const struct mach_header_64 *mh, intptr_t slid
 uintptr_t np_import_stub_for_symbol(const struct mach_header_64 *mh, intptr_t slide,
                                     const char *symbol);
 
-#endif // NOTPROTON_CORE_MACHO_H
+#endif // DECANT_CORE_MACHO_H

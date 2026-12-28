@@ -76,14 +76,14 @@ bundles() (
 )
 bundles 27.1 runner "" wine
 r="$T/plists/runner.plist" t="$T/plists/tile/Contents/Info.plist"
-is "runner identity" "com.notproton.launcher.100|wine|true" "$(key "$r" CFBundleIdentifier)|$(key "$r" CFBundleExecutable)|$(key "$r" LSUIElement)"
+is "runner identity" "com.livenet.decant.launcher.100|wine|true" "$(key "$r" CFBundleIdentifier)|$(key "$r" CFBundleExecutable)|$(key "$r" LSUIElement)"
 is "runner out of the Games app" "-|true" "$(key "$r" LSApplicationCategoryType)|$(key "$r" LSSupportsGameMode)"
-is "tile identity" "com.notproton.game.100|launcher|Game|-" "$(key "$t" CFBundleIdentifier)|$(key "$t" CFBundleExecutable)|$(key "$t" CFBundleDisplayName)|$(key "$t" LSUIElement)"
+is "tile identity" "com.livenet.decant.game.100|launcher|Game|-" "$(key "$t" CFBundleIdentifier)|$(key "$t" CFBundleExecutable)|$(key "$t" CFBundleDisplayName)|$(key "$t" LSUIElement)"
 is "tile in the Games app" "public.app-category.games" "$(key "$t" LSApplicationCategoryType)"
 sed -i '' "s|/usr/bin/open|$T/open|" "$T/plists/tile/Contents/MacOS/launcher"
 is "tile hands off" "open steam://rungameid/100" "$("$T/plists/tile/Contents/MacOS/launcher")"
 is "tile ignores arguments" "open steam://rungameid/100" "$("$T/plists/tile/Contents/MacOS/launcher" -psn_0_1)"
-(export NOTPROTON_HIDE_LAUNCHER_TILE=1; bundles 27.1 runner "" wine)
+(export DECANT_HIDE_LAUNCHER_TILE=1; bundles 27.1 runner "" wine)
 is "hide setting leaves the tile alone" "-|public.app-category.games" "$(key "$t" LSUIElement)|$(key "$t" LSApplicationCategoryType)"
 bundles 15.7 runner "" wine
 is "runner before macOS 26" "public.app-category.games|-" "$(key "$r" LSApplicationCategoryType)|$(key "$r" LSSupportsGameMode)"
@@ -91,7 +91,7 @@ bundles 27.1 runner 12884901888033554432 wine
 sed -i '' "s|/usr/bin/open|$T/open|" "$T/plists/tile/Contents/MacOS/launcher"
 is "shortcut" "open steam://rungameid/12884901888033554432" "$("$T/plists/tile/Contents/MacOS/launcher")"
 bundles 27.1 "" "" Game
-is "own WINEDLLPATH bundle" "com.notproton.launcher.100|launcher|public.app-category.games" \
+is "own WINEDLLPATH bundle" "com.livenet.decant.launcher.100|launcher|public.app-category.games" \
   "$(key "$t" CFBundleIdentifier)|$(key "$t" CFBundleExecutable)|$(key "$t" LSApplicationCategoryType)"
 is "own WINEDLLPATH has no runner plist" "no" "$([ -e "$r" ] && echo yes || echo no)"
 loader_launcher() (
@@ -100,7 +100,7 @@ loader_launcher() (
 $launcher_body" | sed "s|/usr/bin/open|$T/open|" > "$T/loader-launcher"
   chmod 755 "$T/loader-launcher"
   "$T/loader-launcher" "$@"
-  cat "$T/plists/notproton-wine.log" 2>/dev/null
+  cat "$T/plists/decant-wine.log" 2>/dev/null
 )
 is "own WINEDLLPATH, standalone" "open steam://rungameid/100" "$(loader_launcher)"
 is "own WINEDLLPATH, psn" "open steam://rungameid/100" "$(loader_launcher -psn_0_1)"
@@ -391,7 +391,7 @@ is "exit game tears the prefix down" yes "$(grep -q kill "$T/session.ev" && echo
 echo "== runner copy =="
 eval "$runner_funcs"
 pick() {
-  wine_unix="$1"; user_dllpath="$2"; loader_root="$T/game"; NOTPROTON_HIDE_LAUNCHER_TILE=0
+  wine_unix="$1"; user_dllpath="$2"; loader_root="$T/game"; DECANT_HIDE_LAUNCHER_TILE=0
   eval "$runner_pick"
 }
 pick /cx/lib/wine/aarch64-unix ""
@@ -578,7 +578,7 @@ runner_fixture() (
   np_game_names
   r="$1/runner/lib/wine/x86_64-unix/wine.app/Contents"
   mkdir -p "$r/Resources" "$1/runner/lib/wine/aarch64-unix/wine.app/Contents"
-  bundle_plist wine "com.notproton.launcher.$3" wine "$games_arg
+  bundle_plist wine "com.livenet.decant.launcher.$3" wine "$games_arg
   <key>LSUIElement</key><true/>" > "$r/Info.plist"
   printf 'game icon' > "$r/Resources/game.icns"
 )
@@ -586,7 +586,7 @@ loader_fixture() (
   game_name=$2 icon_arg=""
   np_game_names
   mkdir -p "$1/$4.app/Contents/MacOS"
-  bundle_plist "$game_name_xml" "com.notproton.launcher.$3" launcher "$games_arg" > "$1/$4.app/Contents/Info.plist"
+  bundle_plist "$game_name_xml" "com.livenet.decant.launcher.$3" launcher "$games_arg" > "$1/$4.app/Contents/Info.plist"
   printf '#!/bin/sh\nexport WINELOADER="/w/wine"\nexec "/w/wine" "$@"\n' > "$1/$4.app/Contents/MacOS/launcher"
   chmod 755 "$1/$4.app/Contents/MacOS/launcher"
 )
@@ -595,9 +595,9 @@ runner_fixture "$g" "Agent 64: Spies Never Die" 1574480
 loader_fixture "$g" "Agent 64: Spies Never Die" 1574480 "Old Name"
 game_tile 27.1 1574480 1574480 "$g"
 r="$g/runner/lib/wine/x86_64-unix/wine.app/Contents/Info.plist" t="$g/Agent 64 Spies Never Die.app"
-is "runner leaves the Games app" "-|true|wine|com.notproton.launcher.1574480" \
+is "runner leaves the Games app" "-|true|wine|com.livenet.decant.launcher.1574480" \
   "$(key "$r" LSApplicationCategoryType)|$(key "$r" LSSupportsGameMode)|$(key "$r" CFBundleExecutable)|$(key "$r" CFBundleIdentifier)"
-is "tile identity" "com.notproton.game.1574480|launcher|Agent 64: Spies Never Die|public.app-category.games|game" \
+is "tile identity" "com.livenet.decant.game.1574480|launcher|Agent 64: Spies Never Die|public.app-category.games|game" \
   "$(key "$t/Contents/Info.plist" CFBundleIdentifier)|$(key "$t/Contents/Info.plist" CFBundleExecutable)|$(key "$t/Contents/Info.plist" CFBundleDisplayName)|$(key "$t/Contents/Info.plist" LSApplicationCategoryType)|$(key "$t/Contents/Info.plist" CFBundleIconFile)"
 is "tile icon" "game icon" "$(cat "$t/Contents/Resources/game.icns")"
 is "old bundles gone" "Agent 64 Spies Never Die.app" "$(find "$g" -maxdepth 1 -name '*.app' -exec basename {} \; | sort | paste -sd '|' -)"
@@ -679,7 +679,7 @@ kept() (cd "$1" && find . -type f ! -name Info.plist ! -name .lock | LC_ALL=C so
 g="$T/untile/2062120"
 runner_fixture "$g" "Resident Evil Village" 2062120
 loader_fixture "$g" "Resident Evil Village" 2062120 "Resident Evil Village"
-printf 'wine log' > "$g/notproton-wine.log"
+printf 'wine log' > "$g/decant-wine.log"
 printf 'ico' > "$g/clienticon-abc.ico"
 printf 'icns' > "$g/game.icns"
 before=$(kept "$g")
@@ -688,14 +688,14 @@ rw="$g/runner/lib/wine/x86_64-unix/wine.app"
 is "gone from the Games app" "-|-" "$(category "$rw")|$(category "$g/Resident Evil Village.app")"
 is "both registered" "wine.app|Resident Evil Village.app" "$(registered)"
 is "nothing else touched" "$before" "$(kept "$g")"
-is "identity kept" "com.notproton.launcher.2062120|wine|com.notproton.launcher.2062120|launcher" \
+is "identity kept" "com.livenet.decant.launcher.2062120|wine|com.livenet.decant.launcher.2062120|launcher" \
   "$(key "$rw/Contents/Info.plist" CFBundleIdentifier)|$(key "$rw/Contents/Info.plist" CFBundleExecutable)|$(key "$g/Resident Evil Village.app/Contents/Info.plist" CFBundleIdentifier)|$(key "$g/Resident Evil Village.app/Contents/Info.plist" CFBundleExecutable)"
 game_untile 27.1 2062120 "$g"
 is "second untile changes nothing" "" "$(registered)"
 
 game_tile 27.1 2062120 2062120 "$g"
 t="$g/Resident Evil Village.app"
-is "reinstalled game is back" "public.app-category.games|com.notproton.game.2062120|true" \
+is "reinstalled game is back" "public.app-category.games|com.livenet.decant.game.2062120|true" \
   "$(category "$t")|$(key "$t/Contents/Info.plist" CFBundleIdentifier)|$(key "$rw/Contents/Info.plist" LSSupportsGameMode)"
 game_untile 27.1 2062120 "$g"
 is "tile leaves too" "-" "$(category "$t")"
@@ -745,12 +745,12 @@ gm() {
 mkdir -p "$T/gm/wine.app" "$T/gm/Game.app"
 game_mode runner
 is "game mode left alone" "" "$(gm)"
-(export NOTPROTON_GAME_MODE=1; game_mode runner)
+(export DECANT_GAME_MODE=1; game_mode runner)
 is "game mode 1 leaves it alone" "" "$(gm)"
-(export NOTPROTON_GAME_MODE=0; game_mode runner)
+(export DECANT_GAME_MODE=0; game_mode runner)
 is "game mode off on the runner" "off wine.app,wine.app " "$(gm)"
-is "game mode off is logged" "1" "$(grep -c 'game mode turned off by NOTPROTON_GAME_MODE' "$T/gm/log")"
-(export NOTPROTON_GAME_MODE=0; game_mode runner)
+is "game mode off is logged" "1" "$(grep -c 'game mode turned off by DECANT_GAME_MODE' "$T/gm/log")"
+(export DECANT_GAME_MODE=0; game_mode runner)
 is "game mode off again is noted once" "off wine.app,off wine.app,wine.app " "$(gm)"
 rm -f "$T/gm/set"
 game_mode runner
@@ -758,14 +758,14 @@ is "game mode back on" "on wine.app," "$(gm)"
 game_mode runner
 is "game mode not set twice" "on wine.app," "$(gm)"
 rm -f "$T/gm/set"
-(export NOTPROTON_GAME_MODE=0; game_mode runner)
-(export NOTPROTON_GAME_MODE=0; game_mode "")
+(export DECANT_GAME_MODE=0; game_mode runner)
+(export DECANT_GAME_MODE=0; game_mode "")
 is "own WINEDLLPATH game mode off" "off wine.app,off Game.app,wine.app Game.app " "$(gm)"
 rm -f "$T/gm/set"
 game_mode ""
 is "both bundles back on" "on wine.app,on Game.app," "$(gm)"
 rm -f "$T/gm/set"
-(export NOTPROTON_GAME_MODE=0; game_mode runner)
+(export DECANT_GAME_MODE=0; game_mode runner)
 rm -f "$T/gm/set"
 rmdir "$T/gm/wine.app"
 game_mode ""
@@ -779,7 +779,7 @@ game_mode runner
 is "switch back retried" "on wine.app," "$(gm)"
 rm -f "$T/gm/set"
 : > "$T/gm/broken"
-(export NOTPROTON_GAME_MODE=0; game_mode runner)
+(export DECANT_GAME_MODE=0; game_mode runner)
 is "failed switch off is not noted" "" "$(gm)"
 rm -f "$T/gm/broken"
 
@@ -793,7 +793,7 @@ chmod +x "$game_app/Contents/MacOS/wine"
 ownlaunch="$T/exec/ownlaunch"
 printf '#!/bin/sh\nprintf "%%s" "$*" > "%s/exec/own"\nwhile [ "${1#/}" = "$1" ]; do case "$1" in (DYLD_*) ;; (*) export "$1" ;; esac; shift; done\nexec "$@"\n' "$T" > "$ownlaunch"
 run_game() (
-  shim_exe="C:\\shim.exe" inserts="$1" np_feat_envs="" np_env_names="FOO" NOTPROTON_ENV_FOO=bar
+  shim_exe="C:\\shim.exe" inserts="$1" np_feat_envs="" np_env_names="FOO" DECANT_ENV_FOO=bar
   shift
   rm -f "$T/exec/ran" "$T/exec/own"
   eval "$game_exec"

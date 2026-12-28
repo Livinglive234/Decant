@@ -1,5 +1,5 @@
 #include "check.h"
-#include "../notproton_plugin.h"
+#include "../decant_plugin.h"
 
 #include <dlfcn.h>
 #include <mach-o/dyld.h>
@@ -139,7 +139,7 @@ static int child_pe(const char *host, const char *dll, const char *trigger, cons
     if (!pe_parse(dll, &pe)) { printf("cannot read %s\n", dll); return 2; }
     unsigned char *base = pe_load(dll, &pe, from_file, NULL);
     if (!base) { printf("cannot load %s\n", dll); return 2; }
-    setenv("NOTPROTON_PLUGIN_PATCHES", spec, 1);
+    setenv("DECANT_PLUGIN_PATCHES", spec, 1);
     if (!dlopen(host, RTLD_NOW)) { printf("dlopen %s: %s\n", host, dlerror()); return 2; }
     pe_changes(&pe, base, got, sizeof(got));
     if (*got) { printf("patched before the unix half loaded: %s\n", got); return 1; }
@@ -190,7 +190,7 @@ static int child_map(const char *host, const char *ntdll, const char *dll, const
     struct pe pe, game;
     void *self = (void *)~(uintptr_t)0;
     if (!pe_parse(dll, &pe) || !pe_parse(exe, &game)) { printf("cannot read %s or %s\n", dll, exe); return 2; }
-    setenv("NOTPROTON_PLUGIN_PATCHES", "NP_A:npfixture.dll: 31 d2 e8 ?? ?? ?? ?? 75=eb 05;"
+    setenv("DECANT_PLUGIN_PATCHES", "NP_A:npfixture.dll: 31 d2 e8 ?? ?? ?? ?? 75=eb 05;"
                                        "NP_B:npgame.exe: 31 d2 e8 ?? ?? ?? ?? 75=eb 05", 1);
     if (!dlopen(host, RTLD_NOW)) { printf("dlopen %s: %s\n", host, dlerror()); return 2; }
     void *nt = dlopen(ntdll, RTLD_NOW);
@@ -227,7 +227,7 @@ static int child_map(const char *host, const char *ntdll, const char *dll, const
 static int child_late(const char *host, const char *ntdll, const char *exe) {
     struct pe game;
     if (!pe_parse(exe, &game)) { printf("cannot read %s\n", exe); return 2; }
-    setenv("NOTPROTON_PLUGIN_PATCHES", "NP_B:npgame.exe: 31 d2 e8 ?? ?? ?? ?? 75=eb 05", 1);
+    setenv("DECANT_PLUGIN_PATCHES", "NP_B:npgame.exe: 31 d2 e8 ?? ?? ?? ?? 75=eb 05", 1);
     if (!dlopen(ntdll, RTLD_NOW)) { printf("dlopen %s: %s\n", ntdll, dlerror()); return 2; }
     unsigned char *gbase = pe_load(exe, &game, 1, NULL);
     if (!gbase) { printf("cannot load %s\n", exe); return 2; }
@@ -264,8 +264,8 @@ static int data_words(const char *path, struct words *out, int max) {
 
 static int child_ntdll(const char *host, const char *path, const char *mode) {
     const char *pe = "NP_A:npfixture.dll: 31 d2 e8 ?? ?? ?? ?? 75=eb 05";
-    if (strcmp(mode, "pe") == 0) setenv("NOTPROTON_PLUGIN_PATCHES", pe, 1);
-    if (strcmp(mode, "macho") == 0) setenv("NOTPROTON_PLUGIN_PATCHES", "NP_A:D3DMetal: b8 34=35 12 5a 5a c3", 1);
+    if (strcmp(mode, "pe") == 0) setenv("DECANT_PLUGIN_PATCHES", pe, 1);
+    if (strcmp(mode, "macho") == 0) setenv("DECANT_PLUGIN_PATCHES", "NP_A:D3DMetal: b8 34=35 12 5a 5a c3", 1);
     if (!dlopen(path, RTLD_NOW | RTLD_LOCAL)) { printf("dlopen %s: %s\n", path, dlerror()); return 3; }
     struct words segs[8];
     int nsegs = data_words(path, segs, 8);
@@ -293,7 +293,7 @@ static int child_ntdll(const char *host, const char *path, const char *mode) {
 }
 
 static int child_fixture_dylib(const char *host, const char *dylib) {
-    setenv("NOTPROTON_PLUGIN_PATCHES", "NOTPROTON_HOSTCHECK:npfixture.dylib: b8 34=35 12 5a 5a c3", 1);
+    setenv("DECANT_PLUGIN_PATCHES", "DECANT_HOSTCHECK:npfixture.dylib: b8 34=35 12 5a 5a c3", 1);
     if (!dlopen(host, RTLD_NOW)) { printf("dlopen %s: %s\n", host, dlerror()); return 2; }
     void *h = dlopen(dylib, RTLD_NOW);
     if (!h) { printf("dlopen %s: %s\n", dylib, dlerror()); return 2; }
@@ -319,13 +319,13 @@ static int child_macho(const char *host, const char *d3dmetal) {
         return 3;
     }
     char spec[512];
-    int n = snprintf(spec, sizeof(spec), "NOTPROTON_HOSTCHECK:D3DMetal:");
+    int n = snprintf(spec, sizeof(spec), "DECANT_HOSTCHECK:D3DMetal:");
     for (int i = -12; i < 15; i++) {
         if (i == 0) n += snprintf(spec + n, sizeof(spec) - (size_t)n, " 31=b0");
         else if (i == 1) n += snprintf(spec + n, sizeof(spec) - (size_t)n, " c0=01");
         else n += snprintf(spec + n, sizeof(spec) - (size_t)n, " %02x", fn[i]);
     }
-    setenv("NOTPROTON_PLUGIN_PATCHES", spec, 1);
+    setenv("DECANT_PLUGIN_PATCHES", spec, 1);
     if (!dlopen(host, RTLD_NOW)) { printf("dlopen %s: %s\n", host, dlerror()); return 2; }
     unsigned after = call() & 0xff;
     if (after != 1) { printf("returned %u before and %u after\n", before, after); return 1; }
@@ -412,7 +412,7 @@ static void fixture_cases(const char *self, const char *host, const char *dir, c
     rc = run(argv, log, out, sizeof(out));
 #if defined(__x86_64__)
     expect("fixture: a dylib's code changes in memory and the change runs", rc, out, 0,
-           "NOTPROTON_HOSTCHECK: patched npfixture.dylib", 1);
+           "DECANT_HOSTCHECK: patched npfixture.dylib", 1);
 #else
     expect("fixture: arm64 code is left alone", rc, out, 0, "arm64 code can't be changed", 1);
 #endif
@@ -451,7 +451,7 @@ int main(int argc, char **argv) {
                  runner_of(metals.gl_pathv[i]));
         int rc = run(a, log, out, sizeof(out));
         if (rc == 3) printf("  SKIP  %s: %s", what, out);
-        else expect(what, rc, out, 0, "NOTPROTON_HOSTCHECK: patched D3DMetal", 1);
+        else expect(what, rc, out, 0, "DECANT_HOSTCHECK: patched D3DMetal", 1);
     }
     globfree(&metals);
 #endif

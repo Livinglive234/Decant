@@ -299,9 +299,9 @@ void np_webpatch_set_builds(const np_webpatch_build_t *builds, size_t count) {
 
 static int has_suffix(const char *s, const char *suf);
 
-// "Developer" section rows are declared in ~/Library/Application Support/notproton/plugins/*.conf,
+// "Developer" section rows are declared in ~/Library/Application Support/decant/plugins/*.conf,
 // read by conf.c and applied at launch by compat_run.sh.
-#define NP_FEAT_DIR  "Library/Application Support/notproton/plugins"
+#define NP_FEAT_DIR  "Library/Application Support/decant/plugins"
 
 static int feat_pe(const char *path) {
     unsigned char h[4096 + 26];
@@ -677,7 +677,7 @@ static int feat_put_tr(np_out_t *o, const np_conf_rec_t *rec, const np_conf_tr_t
 // Same list as np_env_reserved in compat_run.sh.
 #define NP_RESERVED_ENV "DYLD_*|PATH|HOME|CX_ROOT|CX_HOME|CX_APPLEGPTK_LIBD3DSHARED_PATH|STEAM_COMPAT_*" \
     "|STEAM_DYLD_INSERT_LIBRARIES|WINEPREFIX|WINELOADER|WINESERVER|WINEDLLPATH|WINEDLLOVERRIDES|WINEMSYNC" \
-    "|NOTPROTON_*|UID|EUID|PPID|SHELLOPTS|BASHOPTS"
+    "|DECANT_*|UID|EUID|PPID|SHELLOPTS|BASHOPTS"
 
 static int feat_reserved_env(const char *name, size_t len) {
     for (const char *p = NP_RESERVED_ENV; *p;) {
@@ -706,8 +706,8 @@ static unsigned feat_default_bits(const np_conf_rec_t *list, int count, int r, i
     if (t < 0) bits = 1;
     for (int it = 0; t >= 0 && np_conf_next(&list[t], &it, &n, &v);)
         if ((strcmp(n, "compatible_with") == 0 || strcmp(n, "tools") == 0)
-            && strcmp(v, "native") != 0 && strcmp(v, "np-native") != 0) bits = 1;
-    if (windll || !np_conf_for_tool(list, count, r, "np-native", "native")) return bits;
+            && strcmp(v, "native") != 0 && strcmp(v, "dc-native") != 0) bits = 1;
+    if (windll || !np_conf_for_tool(list, count, r, "dc-native", "native")) return bits;
     for (size_t i = 0; i < sizeof runner / sizeof *runner; i++)
         if (np_conf_get(rec, runner[i])) return bits;
     for (int it = 0; np_conf_next(rec, &it, &n, &v);) {
@@ -766,10 +766,10 @@ static int dismissed_put(np_out_t *o, const char *home, const char *file) {
     for (char *p = (char *)buf, *end = p + len; buf && p < end && n < 4096;) {
         char *nl = memchr(p, '\n', (size_t)(end - p)), *line_end = nl ? nl : end;
         char *tab = memchr(p, '\t', (size_t)(line_end - p));
-        int good = tab && tab > p && tab - p <= 10 && line_end - tab > 11
-                   && line_end - tab < 193 && strncmp(tab + 1, "NOTPROTON_", 10) == 0;
+        int good = tab && tab > p && tab - p <= 10 && line_end - tab > 8
+                   && line_end - tab < 193 && strncmp(tab + 1, "DECANT_", 7) == 0;
         for (char *q = p; good && q < tab; q++) good = *q >= '0' && *q <= '9';
-        for (char *q = tab ? tab + 11 : p; good && q < line_end; q++)
+        for (char *q = tab ? tab + 8 : p; good && q < line_end; q++)
             good = (*q >= 'A' && *q <= 'Z') || (*q >= '0' && *q <= '9') || *q == '_';
         if (good) {
             rows[n].app = strtoul(p, NULL, 10);
@@ -1450,7 +1450,7 @@ static char *var_rows(const char *home, const var_tools_t *vt, int quiet, np_ref
             continue;
         }
         if (var_bridge_hit(&list[i], hit, sizeof(hit))) {
-            if (!quiet) NP_WARN("variants: %s would change %s, which carries NotProton's Steam bridge, not offered",
+            if (!quiet) NP_WARN("variants: %s would change %s, which carries Decant's Steam bridge, not offered",
                     list[i].name, hit);
             continue;
         }
@@ -1731,11 +1731,11 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "M=new Map,gt=k=>M.has(k)?M.get(k):L.g(k)," \
     "sp=v=>v.split(" NP_PATH_SPLIT "),put=(k,x)=>{const c=sp(gt(k)).filter(y=>y&&y!==x);c.push(x);M.set(k,c.join(\":\"))};" \
     "mac&&F.forEach(f=>{if(f.rn||!cw(f).some(fr))return;const v=L.g(f.k);if(!v)return;" \
-    "if(f.ty){const k=f.k.replace(/^NOTPROTON_ENV_/,\"\");k!==f.k&&!L.g(k)&&M.set(k,v);return}" \
+    "if(f.ty){const k=f.k.replace(/^DECANT_ENV_/,\"\");k!==f.k&&!L.g(k)&&M.set(k,v);return}" \
     "if(v!==f.on||!(f.rq||(f.ev||[]).length)||f.rq&&f.ar===0)return;f.rq&&put(\"NOTPROTON_PLUGIN_LIBS\",f.rq);" \
     "(f.ev||[]).forEach(e=>{const k=e.slice(0,e.indexOf(\"=\")),x=e.slice(e.indexOf(\"=\")+1);" \
     "/_PATH$/.test(k)?put(k,x):M.set(k,x)})});" \
-    "const ks=L.k.filter(k=>mac?/^(NOTPROTON_(?!PLUGIN_LIBS$)\\w+|CX_GRAPHICS_BACKEND|MTL_HUD_ENABLED|D3DM_ENABLE_METALFX" \
+    "const ks=L.k.filter(k=>mac?/^(DECANT_(?!PLUGIN_LIBS$)\\w+|CX_GRAPHICS_BACKEND|MTL_HUD_ENABLED|D3DM_ENABLE_METALFX" \
     "|DXMT_ENABLE_NVEXT|ROSETTA_ADVERTISE_AVX|WINEMSYNC|DXMT_METALFX_SPATIAL_SWAPCHAIN|DXMT_CONFIG" \
     "|FEX_X87REDUCEDPRECISION|CX_X86_EMULATOR)$/.test(k)&&!F.some(f=>f.k===k&&" NP_CX_DEFAULT_ON "(f,2,t.unAppID)&&L.g(k)===(f.off||\"0\"))" \
     ":k===\"ROSETTA_ADVERTISE_AVX\"||!dm&&(/^D3DM_[A-Z0-9_]*$/.test(k)" \
@@ -1794,7 +1794,7 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
 
 #define NP_CX_REFUSED_ROW(RT, BARREL) \
     "(()=>{const EB=globalThis.MSCXLive||{},EL=EB.e||[],EN=+EB.en||0;if(!EN)return null;" \
-    "const T={\"unknown-field\":" NP_WEB_EN("%s is not a field that this version of NotProton recognizes") "," \
+    "const T={\"unknown-field\":" NP_WEB_EN("%s is not a field that this version of Decant recognizes") "," \
     "\"empty-value\":" NP_WEB_EN("%s has no value") "," \
     "\"tab-in-value\":" NP_WEB_EN("%s has an unsupported character as its value") "," \
     "\"duplicate-field\":" NP_WEB_EN("%s is duplicated") "," \
@@ -1802,7 +1802,7 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "\"row-too-long\":" NP_WEB_EN("The row is too long") "," \
     "\"missing-required\":" NP_WEB_EN("%s is missing") "," \
     "\"bad-value\":" NP_WEB_EN("%s has an invalid value") "," \
-    "\"bad-type\":" NP_WEB_EN("%s is not a row type that NotProton supports") "," \
+    "\"bad-type\":" NP_WEB_EN("%s is not a row type that Decant supports") "," \
     "\"slider-shape\":" NP_WEB_EN("The slider's values are invalid") "," \
     "\"not-for-type\":" NP_WEB_EN("%s can't be used on this type of row") "," \
     "\"button-shape\":" NP_WEB_EN("Each button needs its own text, and a row can have up to four") "," \
@@ -1851,10 +1851,10 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
 #define NP_PREFIX_COPY NP_WEB_TEXT("Copying your files\\u2026", "Copying your files\\u2026", "Copia dei tuoi file\\u2026")
 #define NP_PREFIX_FINISH NP_WEB_TEXT("Finishing\\u2026", "Finishing\\u2026", "Ultimi passaggi\\u2026")
 #define NP_PREFIX_DONE NP_WEB_TEXT("Prefix rebuilt.", "Prefix rebuilt.", "Prefisso ricostruito.")
-#define NP_PREFIX_DONE_BACKUP NP_WEB_TEXT("Prefix rebuilt. A backup of the original is in NotProton's Prefixes view.", "Prefix rebuilt. A backup of the original is in NotProton's Prefixes view.", "Prefisso ricostruito. Il backup dell'originale \\u00e8 nella sezione Prefissi di NotProton.")
+#define NP_PREFIX_DONE_BACKUP NP_WEB_TEXT("Prefix rebuilt. A backup of the original is in Decant's Prefixes view.", "Prefix rebuilt. A backup of the original is in Decant's Prefixes view.", "Prefisso ricostruito. Il backup dell'originale \\u00e8 nella sezione Prefissi di Decant.")
 #define NP_PREFIX_FAILED NP_WEB_TEXT("Prefix rebuild failed!", "Prefix rebuild failed!", "Ricostruzione del prefisso non riuscita.")
 #define NP_PREFIX_LOG NP_WEB_TEXT("Open Log", "Open Log", "Apri registro")
-#define NP_PREFIX_APP NP_WEB_TEXT("Couldn't find the NotProton app. Move NotProton to Applications, open it and click Install again.", "Couldn't find the NotProton app. Move NotProton to Applications, open it and click Install again.", "App NotProton non trovata. Sposta NotProton in Applicazioni, aprila e fai di nuovo clic su Installa.")
+#define NP_PREFIX_APP NP_WEB_TEXT("Couldn't find the Decant app. Move Decant to Applications, open it and click Install again.", "Couldn't find the Decant app. Move Decant to Applications, open it and click Install again.", "App Decant non trovata. Sposta Decant in Applicazioni, aprila e fai di nuovo clic su Installa.")
 
 #define NP_CX_PREFIX_ROW \
     "globalThis.MSCXPrefixRow=(e,id)=>{if(e.npApp===id)return;e.npStop&&e.npStop();e.npApp=id;let ter" \
@@ -1885,16 +1885,16 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "},el=(tag,cls,txt)=>{const n=e.ownerDocument.createElement(tag);if(cls)n.className=cls;if(txt!=n" \
     "ull)n.textContent=txt;return n},btn=(txt,main,off,on)=>{const b=el('button','MSCXBtn'+(main?' MS" \
     "CXMain':''),txt);b.disabled=!!off;b.onclick=on;return b},call=r=>MSCXRoute(r,id).then(j=>JSON.pa" \
-    "rse(j||'{}')),refresh=()=>{if(stopped)return;if(!e.isConnected||e.npApp!==id)return stop();return MSCXRoute('NotProton.PrefixState#1',id).t" \
+    "rse(j||'{}')),refresh=()=>{if(stopped)return;if(!e.isConnected||e.npApp!==id)return stop();return MSCXRoute('Decant.PrefixState#1',id).t" \
     "hen(j=>draw(JSON.parse(j))).catch(()=>{if(stopped||!e.isConnected||e.npApp!==id)return;clearTimeout(timer);if(busy||live)timer=setTimeout(refresh,500);else e.style.display='none'})},start=r=>{term='';busy=1;t0=Date.now();draw(null);cal" \
     "l(r).then(j=>{j.error==='spawn'&&(term='failed')},()=>0).finally(()=>{busy=0;refresh()})},pair=off=>{const r=el('div','MSCXBtns');r.app" \
-    "end(btn(T.backup,1,off,()=>start('NotProton.BackupAndRebuildPrefix#1')),btn(T.rebuild,0,off,()=>" \
-    "start('NotProton.RebuildPrefix#1')));return r},draw=s=>{if(stopped||!e.isConnected||e.npApp!==id)return;clearTimeout(timer);live=0;const ph=s?s.rebuild" \
+    "end(btn(T.backup,1,off,()=>start('Decant.BackupAndRebuildPrefix#1')),btn(T.rebuild,0,off,()=>" \
+    "start('Decant.RebuildPrefix#1')));return r},draw=s=>{if(stopped||!e.isConnected||e.npApp!==id)return;clearTimeout(timer);live=0;const ph=s?s.rebuild" \
     ":'',k=[];if(ph==='done'||ph==='done-backup'||ph==='failed')term=ph;s&&s.needsRebuild&&term!=='failed'&&(term='');if(busy||ph==='setup'||ph==='" \
     "copy'||ph==='finish'){k.push(el('div','',ph==='copy'?T.copy:ph==='finish'?T.finish:T.setup));con" \
     "st b=el('div','MSCXBar');t0||(t0=Date.now());const m=el('div','');m.style.animationDelay=-((Date.now()-t0)%1200)+'ms';b.append(m);k.push(b);live=1;timer=setTimeout(refresh,500)}else if((t0=0)||" \
     "term==='failed'){k.push(el('div','',T.failed));const r=el('div','MSCXBtns');r.append(btn(T.log,0" \
-    ",0,()=>call('NotProton.OpenPrefixLog#1').catch(()=>0)));k.push(r);s&&s.needsRebuild&&s.app&&!s.r" \
+    ",0,()=>call('Decant.OpenPrefixLog#1').catch(()=>0)));k.push(r);s&&s.needsRebuild&&s.app&&!s.r" \
     "unning&&k.push(pair(0))}else if(term)k.push(el('div','',term==='done-backup'?T.doneBackup:T.done" \
     "));else if(s&&s.needsRebuild){if(!s.app)k.push(el('div','',T.app));else{k.push(el('div','',s.run" \
     "ning?T.running:T.need),pair(s.running));s.running&&(timer=setTimeout(refresh,3e3))}}e.replaceChi" \
@@ -1975,7 +1975,7 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "&&(!f.ap||!app||" NP_CX_SHOW_ALL "||f.ap.includes(String(app)))" \
     "&&(!f.pr||" NP_CX_SHOW_ALL "||(app&&" NP_CX_PRESENT "(app).includes(f.k))))," \
     "npCx=ours&&!MSCXFeat.some(f=>f.hc),MSCXVar=npLv?npLv.v:" NP_VARS "," \
-    "npRd=k=>{const f=MSCXFeat.find(x=>x.k===k||x.ty&&x.k===\"NOTPROTON_ENV_\"+k);" \
+    "npRd=k=>{const f=MSCXFeat.find(x=>x.k===k||x.ty&&x.k===\"DECANT_ENV_\"+k);" \
     "return MSCXReady[f?f.k:k]!==0&&!(f&&f.ar!==undefined&&!(f.ar&npArch))" \
     "&&!(f&&f.va&&f.va.some(x=>!MSCXVar.some(v=>v.k===x)))}," \
     /* A toggle parent is satisfied by its on value; one that holds a value, such as a
@@ -1987,7 +1987,7 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     /* How deep the chain of parents runs, so a sub-option of a sub-option indents twice. */ \
     "dl=(k,n)=>{const p=MSCXFeat.find(x=>x.k===k);" \
     "return n<32&&p&&p.dep?dl(p.dep,n+1):n}," \
-    "vcur=G(\"NOTPROTON_RUNNER_VARIANT\").split(\"+\").filter(x=>x)," \
+    "vcur=G(\"DECANT_RUNNER_VARIANT\").split(\"+\").filter(x=>x)," \
     "vav=dev&&npCx?MSCXVar.filter(v=>v.t.indexOf(tool)>=0&&(!v.ap||!app||" NP_CX_SHOW_ALL \
     "||v.ap.includes(String(app))||vcur.indexOf(v.k)>=0)" \
     "&&(vcur.indexOf(v.k)>=0||!npFeat0.some(f=>(f.va||[]).indexOf(v.k)>=0))):[]," \
@@ -1999,7 +1999,7 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "vids=vav.filter(v=>!v.b).map(v=>v.v).filter((d,i,a)=>a.indexOf(d)===i)," \
     "vset=(id,val)=>{const keep=vcur.filter(x=>MSCXVar.some(v=>v.k===x&&v.v!==id))," \
     "all=(val?keep.concat([val]):keep).filter((x,i,a)=>a.indexOf(x)===i).sort();" \
-    "s([[\"NOTPROTON_RUNNER_VARIANT\",all.join(\"+\")]])}," \
+    "s([[\"DECANT_RUNNER_VARIANT\",all.join(\"+\")]])}," \
     "V=id=>{const vd=vav.filter(v=>v.v===id)," \
     "sel=vcur.find(x=>vd.some(v=>v.k===x))||\"\";" \
     "return(0," RT ".jsx)(" BARREL ".m," \
@@ -2016,9 +2016,9 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "r=c.filter(x=>x!==p);on&&r.push(p);return r.join(\":\")}," \
     /* Without our run script a plugin's own launch option means nothing, so the row reads
        and writes what the script would have done: the insert list and the variables. */ \
-    "npKey=f=>ours&&!f.ty?f.k:f.k.replace(/^NOTPROTON_ENV_/,\"\")," \
+    "npKey=f=>ours&&!f.ty?f.k:f.k.replace(/^DECANT_ENV_/,\"\")," \
     "npRes=" NP_CX_RESERVED_ENV "," \
-    "npEk=k=>\"NOTPROTON_ENV_\"+k,npOld=k=>ours&&!npRes(k)&&MSCXFeat.some(f=>f.ty&&f.k===npEk(k))," \
+    "npEk=k=>\"DECANT_ENV_\"+k,npOld=k=>ours&&!npRes(k)&&MSCXFeat.some(f=>f.ty&&f.k===npEk(k))," \
     "Gv=k=>G(k)||(npOld(k)?G(npEk(k)):\"\")," \
     "sv=(ps,pe)=>s(ps.concat(ps.filter(p=>npOld(p[0])).map(p=>[npEk(p[0]),\"\"])),pe)," \
     "npK=f=>f.ty&&npOld(npKey(f))||!ours?npKey(f):f.k," \
@@ -2084,10 +2084,10 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "notchLabels:ch.map((c,i)=>({notchIndex:i,label:c.l}))," \
     "renderValue:x=>{const c=ch.find(y=>y.v===x);return c?c.l:String(x)}," \
     "onChangeComplete:x=>sv([[k,x===df?\"\":x]],pe)},k)}," \
-    /* Run buttons pass the row ID and index to NotProton, NotProton runs that button's script. */ \
+    /* Run buttons pass the row ID and index to Decant, Decant runs that button's script. */ \
     /* If a row defines more than two buttons, those buttons are presented on their own line underneath the label and description. */ \
-    "TB=(f,d,lv)=>{const m=MSCXReady[f.k],G=globalThis.MSCXUI?.ct,P=globalThis.MSCXSpecifyRoute,run=i=>P(\"NotProton.PluginRun#1\",app,f.k+\"\\n\"+i)" \
-    ".then(y=>y.BSuccess()||Promise.reject(y.GetEResult())).catch(e=>console.error(\"NotProton: \"+f.k+\" didn't start\",e));" \
+    "TB=(f,d,lv)=>{const m=MSCXReady[f.k],G=globalThis.MSCXUI?.ct,P=globalThis.MSCXSpecifyRoute,run=i=>P(\"Decant.PluginRun#1\",app,f.k+\"\\n\"+i)" \
+    ".then(y=>y.BSuccess()||Promise.reject(y.GetEResult())).catch(e=>console.error(\"Decant: \"+f.k+\" didn't start\",e));" \
     "const c=(f.ba||[]).map((a,i)=>bt((f.bl||[])[i]||npL(\"Open\",\"打开\",\"Apri\")," \
     "()=>a.r?run(i):a.ow?SteamClient.System.OpenInSystemBrowser(a.op)" \
     ":SteamClient.System.OpenLocalDirectoryInSystemExplorer(a.op),\"b\"+i," \
@@ -2161,13 +2161,13 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "bpick=d=>{const gv=gvar.find(v=>\"var:\"+v.k===d),bk=gv?gv.b:d," \
     "keep=vcur.filter(x=>!MSCXVar.some(m=>m.k===x&&m.b)),nv=keep.concat(gv?[gv.k]:[])," \
     "vp=nv.length===vcur.length&&(!gv||vcur.indexOf(gv.k)>=0)?[]" \
-    ":[[\"NOTPROTON_RUNNER_VARIANT\",nv.filter((x,i,a)=>a.indexOf(x)===i).sort().join(\"+\")]];" \
+    ":[[\"DECANT_RUNNER_VARIANT\",nv.filter((x,i,a)=>a.indexOf(x)===i).sort().join(\"+\")]];" \
     "return{bk,vp}}," \
     "pick=f=>\"1\"===f(\"DXMT_METALFX_SPATIAL_SWAPCHAIN\")?(U.find(u=>u.data&&+u.data===pf(f(\"DXMT_CONFIG\")||\"\"))" \
     "||{data:String(pf(f(\"DXMT_CONFIG\")||\"\"))}).data:\"\"," \
     "pickFps=f=>pfp(f(\"DXMT_CONFIG\")||\"\");" \
     "const npRows=ours?MSCXFeat:!npLv?[]:MSCXFeat.filter(f=>((npLv.m||[]).indexOf(npTool)>=0||npCw(f).indexOf(npTool)>=0)&&!f.rn&&(\"button\"===f.ty||(f.ty" \
-    "?/^NOTPROTON_ENV_/.test(f.k):f.rq||(f.ev||[]).length)))," \
+    "?/^DECANT_ENV_/.test(f.k):f.rq||(f.ev||[]).length)))," \
     "npP=g=>g.split(\"/\").map(s=>s.trim().replace(/ +/g,\" \"))," \
     "npGr=f=>f.gr||f.dep&&(npRows.find(x=>x.k===f.dep)||{}).gr||\"\"," \
     "npG=f=>npP(npGr(f)).join(\" / \").toLowerCase()," \
@@ -2233,14 +2233,14 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "npRedraw=()=>globalThis.dispatchEvent?.(new CustomEvent(\"mscxplugins\"))," \
     "npDismiss=()=>{const ks=npRec.map(f=>f.k),a=String(app),x=npLv.x,was=x[a];" \
     "x[a]=(was||[]).concat(ks);npRedraw();" \
-    "globalThis.MSCXSpecifyRoute(\"NotProton.DismissFixes#1\",app,ks.join(\"\\n\"))" \
+    "globalThis.MSCXSpecifyRoute(\"Decant.DismissFixes#1\",app,ks.join(\"\\n\"))" \
     ".then(r=>{if(r&&r.BSuccess&&!r.BSuccess())throw\"result \"+r.GetEResult()})" \
-    ".catch(e=>{x[a]=was;npRedraw();console.error(\"NotProton: dismissing the fixes was not saved\",e)})}," \
+    ".catch(e=>{x[a]=was;npRedraw();console.error(\"Decant: dismissing the fixes was not saved\",e)})}," \
     "npHideMark=k=>{const a=String(app),y=npLv.y,was=y[a];" \
     "y[a]=(was||[]).concat([k]);npRedraw();" \
-    "globalThis.MSCXSpecifyRoute(\"NotProton.DismissMark#1\",app,k)" \
+    "globalThis.MSCXSpecifyRoute(\"Decant.DismissMark#1\",app,k)" \
     ".then(r=>{if(r&&r.BSuccess&&!r.BSuccess())throw\"result \"+r.GetEResult()})" \
-    ".catch(e=>{y[a]=was;npRedraw();console.error(\"NotProton: dismissing the highlight was not saved\",e)})}," \
+    ".catch(e=>{y[a]=was;npRedraw();console.error(\"Decant: dismissing the highlight was not saved\",e)})}," \
     "npRecB=npRec.length&&!(npHid&1)?(0," RT ".jsx)(" BARREL ".XY,{label:npL(\"Fixes for This Game\",\"Fixes for This Game\"," \
     "\"Fixes for This Game\"),children:(0," RT ".jsx)(" BARREL ".D0,{className:\"MSCXRec\"," \
     "label:npL(\"Fixes for this game are available\",\"Fixes for this game are available\",\"Fixes for this game are available\")," \
@@ -2267,7 +2267,7 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "npBody=[npRecB,npCx&&head," \
     "npCx&&app>=2147483648&&fex&&(0," RT ".jsx)(" BARREL ".XY,{label:npL(\"Steam Overlay\",\"Steam Overlay\",\"Steam Overlay\")," \
     "children:(0," RT ".jsx)(" BARREL ".Yh,{className:\"MSCXRow\",label:npL(\"Enable Steam Overlay and Steam Input for non-Steam games\",\"Enable Steam Overlay and Steam Input for non-Steam games\",\"Enable Steam Overlay and Steam Input for non-Steam games\")," \
-    "checked:\"1\"===G(\"NOTPROTON_FEX_OVERLAY\"),onChange:v=>s([[\"NOTPROTON_FEX_OVERLAY\",v?\"1\":\"\"]])},\"NOTPROTON_FEX_OVERLAY\")},\"ovl\")," \
+    "checked:\"1\"===G(\"DECANT_FEX_OVERLAY\"),onChange:v=>s([[\"DECANT_FEX_OVERLAY\",v?\"1\":\"\"]])},\"DECANT_FEX_OVERLAY\")},\"ovl\")," \
     "npCx&&fex&&(0," RT ".jsxs)(" BARREL ".XY,{label:npL(\"CPU Emulation\",\"CPU Emulation\",\"CPU Emulation\")," \
     "children:[xa&&(0," RT ".jsx)(" BARREL ".Vb,{label:\"Emulation\",bMatchWidth:!1," \
     "rgOptions:[{data:\"\",label:npL(\"Automatic\",\"自动\",\"Automatico\")},{data:\"fex\",label:\"FEX\"},{data:\"crossarch\",label:\"CrossArch\"}]," \
@@ -2288,10 +2288,10 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "\"dxmt\"===b&&T(\"DXMT_ENABLE_NVEXT\",\"DLSS\")," \
     "!fex&&D(\"ROSETTA_ADVERTISE_AVX\",npL(\"Advertise AVX2 to Rosetta\",\"向 Rosetta 声明 AVX2 支持\",\"Segnala AVX2 a Rosetta\"))," \
     "T(\"WINEMSYNC\",\"MSync\")," \
-    "T(\"NOTPROTON_RETINA\",npL(\"High Resolution\",\"高分辨率\",\"Alta risoluzione\"))," \
+    "T(\"DECANT_RETINA\",npL(\"High Resolution\",\"高分辨率\",\"Alta risoluzione\"))," \
     /* On writes 0, the run script's opt-out, and off writes 1 only to beat a default of 0. */ \
     "(0," RT ".jsx)(" BARREL ".Yh,{className:\"MSCXRow\",label:npL(\"Don't Scale Windows DPI (Fixes games that only offer low resolutions when High Resolution is on)\",\"Don't Scale Windows DPI (Fixes games that only offer low resolutions when High Resolution is on)\",\"Don't Scale Windows DPI (Fixes games that only offer low resolutions when High Resolution is on)\")," \
-    "checked:\"0\"===G(\"NOTPROTON_RETINA_DPI\"),onChange:v=>s([[\"NOTPROTON_RETINA_DPI\",w(\"NOTPROTON_RETINA_DPI\",v?\"0\":\"1\",\"1\")]])},\"NOTPROTON_RETINA_DPI\")" \
+    "checked:\"0\"===G(\"DECANT_RETINA_DPI\"),onChange:v=>s([[\"DECANT_RETINA_DPI\",w(\"DECANT_RETINA_DPI\",v?\"0\":\"1\",\"1\")]])},\"DECANT_RETINA_DPI\")" \
     "].concat(npGfx.map(npGR))},\"gfx\")," \
     "npCx&&dx&&(0," RT ".jsx)(" BARREL ".XY," \
     "{label:npL(\"MetalFX Upscaling (Samples from the resolution the game is set to)\"," \
@@ -2310,16 +2310,16 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "?[[\"DXMT_CONFIG\",fxFps(\"\")]]" \
     ":[[\"DXMT_CONFIG\",fxFps(v.data||(dflt?\"0\":\"\"))]])})},\"fps\")," \
     "npCx&&(0," RT ".jsxs)(" BARREL ".XY,{label:npL(\"Controllers\",\"控制器\",\"Controller\"),children:[" \
-    "T(\"NOTPROTON_RAW_CONTROLLERS\",npL(\"Let Games Read Controllers Directly (May break Steam Input. Not recommended)\"," \
+    "T(\"DECANT_RAW_CONTROLLERS\",npL(\"Let Games Read Controllers Directly (May break Steam Input. Not recommended)\"," \
     "\"允许游戏直接读取控制器（可能导致 Steam Input 失效，不推荐）\"," \
     "\"Lascia che i giochi leggano direttamente i controller (pu\\u00f2 interferire con Steam Input, sconsigliato)\"))," \
-    "T(\"NOTPROTON_DISABLE_HIDRAW\",npL(\"Disable hidraw\",\"停用 hidraw\",\"Disattiva hidraw\"))" \
+    "T(\"DECANT_DISABLE_HIDRAW\",npL(\"Disable hidraw\",\"停用 hidraw\",\"Disattiva hidraw\"))" \
     "]},\"ctl\")," \
     "npCx&&(0," RT ".jsxs)(" BARREL ".XY,{label:npL(\"Miscellaneous\",\"Miscellaneous\",\"Miscellaneous\"),children:[" \
     "(0," RT ".jsx)(" BARREL ".Yh,{className:\"MSCXRow\",label:npL(\"Disable macOS Game Mode\",\"Disable macOS Game Mode\",\"Disable macOS Game Mode\")," \
-    "checked:\"0\"===G(\"NOTPROTON_GAME_MODE\"),onChange:v=>s([[\"NOTPROTON_GAME_MODE\",w(\"NOTPROTON_GAME_MODE\",v?\"0\":\"1\",\"1\")]])},\"NOTPROTON_GAME_MODE\")," \
+    "checked:\"0\"===G(\"DECANT_GAME_MODE\"),onChange:v=>s([[\"DECANT_GAME_MODE\",w(\"DECANT_GAME_MODE\",v?\"0\":\"1\",\"1\")]])},\"DECANT_GAME_MODE\")," \
     "app>=2147483648&&(0," RT ".jsx)(" BARREL ".Yh,{className:\"MSCXRow\",label:npL(\"Assign External Drives a Drive Letter (Some game launchers will not install to a drive that does not have a drive letter)\",\"Assign External Drives a Drive Letter (Some game launchers will not install to a drive that does not have a drive letter)\",\"Assign External Drives a Drive Letter (Some game launchers will not install to a drive that does not have a drive letter)\")," \
-    "checked:\"0\"!==G(\"NOTPROTON_EXTERNAL_DRIVES\"),onChange:v=>s([[\"NOTPROTON_EXTERNAL_DRIVES\",v?\"\":\"0\"]])},\"NOTPROTON_EXTERNAL_DRIVES\")" \
+    "checked:\"0\"!==G(\"DECANT_EXTERNAL_DRIVES\"),onChange:v=>s([[\"DECANT_EXTERNAL_DRIVES\",v?\"\":\"0\"]])},\"DECANT_EXTERNAL_DRIVES\")" \
     "]},\"misc\")," \
     "exe," \
     "dev&&(npIn(\"\").length||vids.length)?(0," RT ".jsx)(" BARREL ".J1,{children:(0," RT ".jsx)(" BARREL ".XY," \
@@ -2371,19 +2371,19 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "[r,sr]=use(d0&&\"fex\"===d0.runner?1:0),[id,si]=use(d0?d0.id:\"\"),[,bump]=use(0),[ok,sok]=use(\"\"),all=" NP_CX_DEFAULTS "," \
     "fex=1===r,n=fex?\"fex\":\"rosetta\",b=BL.find(x=>x.id===id)," \
     "set=(nn,c)=>c?c.override||all[nn]||{}:all[nn]||{},DF=set(n,b),G=k=>DF[k]||\"\"," \
-    "q=f=>{Q=Q.then(f).catch(e=>console.error(\"NotProton: the defaults were not saved\",e))}," \
+    "q=f=>{Q=Q.then(f).catch(e=>console.error(\"Decant: the defaults were not saved\",e))}," \
     "clr=()=>{gen++;sok(\"\")}," \
     "done=(x,f)=>{if(x.BSuccess()){f();bump(c=>c+1);return 1}" \
-    "console.error(\"NotProton: the defaults were not saved, result \"+x.GetEResult());return 0}," \
-    "put=(rv,nn,c,d)=>(c?send(\"NotProton.SetToolDefaults#1\",0,c.id+\"\\n\"+ser(d))" \
-    ":send(\"NotProton.SetDefaults#1\",rv,ser(d))).then(x=>done(x,()=>{c?c.override=d:all[nn]=d}))," \
+    "console.error(\"Decant: the defaults were not saved, result \"+x.GetEResult());return 0}," \
+    "put=(rv,nn,c,d)=>(c?send(\"Decant.SetToolDefaults#1\",0,c.id+\"\\n\"+ser(d))" \
+    ":send(\"Decant.SetDefaults#1\",rv,ser(d))).then(x=>done(x,()=>{c?c.override=d:all[nn]=d}))," \
     "s=ps=>{const rv=r,nn=n,c=b;clr();q(()=>{const d=Object.assign({},set(nn,c));" \
     "ps.forEach(p=>{p[1]&&\"auto\"!==p[1]?d[p[0]]=p[1]:delete d[p[0]]});return put(rv,nn,c,d)})}," \
     "kind=only===n?\"CrossOver\":fex?\"ARM64\":\"Rosetta\"," \
     "apply=()=>{const nn=n,c=b,kk=kind;clr();const my=gen;" \
     "q(()=>{const d=Object.assign({},c.override||all[nn]||{});" \
-    "return send(\"NotProton.ApplyToolDefaults#1\",0,c.id).then(x=>{" \
-    "if(" NP_STR(NP_COMPATSVC_PARTLY_APPLIED) "===x.GetEResult()){all[nn]=d;lost=1;globalThis.MSCXDefaultsLost=1;bump(c=>c+1);console.error(\"NotProton: Apply left some versions " \
+    "return send(\"Decant.ApplyToolDefaults#1\",0,c.id).then(x=>{" \
+    "if(" NP_STR(NP_COMPATSVC_PARTLY_APPLIED) "===x.GetEResult()){all[nn]=d;lost=1;globalThis.MSCXDefaultsLost=1;bump(c=>c+1);console.error(\"Decant: Apply left some versions " \
     "with their own settings, so Default Compatibility Settings are hidden until Steam restarts\");return}" \
     "done(x,()=>{all[nn]=d;BL.forEach(y=>{y.runner===nn&&(y.override=null)})})" \
     "&&my===gen&&sok(" NP_WEB_IS_IT "?\"Applicate. Ora tutti gli strumenti di compatibilit\\u00e0 \"+kk+\" usano queste impostazioni.\":\"Applied. Every \"+kk+\" Compatibility Tool now uses these settings.\")})})}," \
@@ -2393,22 +2393,22 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "onClick:f,children:t})},k);" \
     "eff(()=>{const on=e=>pickTool(e.detail);globalThis.addEventListener?.(\"mscxdefaulttool\",on);" \
     "return()=>globalThis.removeEventListener?.(\"mscxdefaulttool\",on)},[]);if(lost)return null;" \
-    "const NPS=(0," RT ".jsx)(" BARREL ".J1,{children:(0," RT ".jsx)(" BARREL ".XY,{label:" NP_WEB_TEXT("NotProton", "NotProton", "NotProton") "," \
+    "const NPS=(0," RT ".jsx)(" BARREL ".J1,{children:(0," RT ".jsx)(" BARREL ".XY,{label:" NP_WEB_TEXT("Decant", "Decant", "Decant") "," \
     "children:[(0," RT ".jsx)(" BARREL ".y4,{label:" NP_WEB_TEXT("Game-Specific Plugins Are Shown as Available for Every Game", "Game-Specific Plugins Are Shown as Available for Every Game", "Game-Specific Plugins Are Shown as Available for Every Game") "," \
-    "checked:!!" NP_CX_SHOW_ALL ",onChange:v=>q(()=>send(\"NotProton.SetShowAllPlugins#1\",v?1:0,\"\")" \
+    "checked:!!" NP_CX_SHOW_ALL ",onChange:v=>q(()=>send(\"Decant.SetShowAllPlugins#1\",v?1:0,\"\")" \
     ".then(x=>done(x,()=>{globalThis.MSCXShowAllPlugins=!!v})))},\"showall\")," \
     "...[[1,\"fixalert\"," NP_WEB_TEXT("Hide the \\u201cFixes for This Game\\u201d Alert", "Hide the \\u201cFixes for This Game\\u201d Alert", "Hide the \\u201cFixes for This Game\\u201d Alert") "]," \
     "[2,\"fixmark\"," NP_WEB_TEXT("Hide Alerts on Individual Plugins", "Hide Alerts on Individual Plugins", "Hide Alerts on Individual Plugins") "," \
     NP_WEB_TEXT(NP_FIX_MARK_DESC, NP_FIX_MARK_DESC, NP_FIX_MARK_DESC) "]]" \
     ".map(([bit,k,l,d])=>(0," RT ".jsx)(" BARREL ".y4,{label:l,description:d," \
     "checked:!!(+" NP_CX_FIX_NOTICES "&bit),onChange:v=>q(()=>{const h=v?+" NP_CX_FIX_NOTICES "|bit:+" NP_CX_FIX_NOTICES "&~bit;" \
-    "return send(\"NotProton.SetFixNotices#1\",h,\"\").then(x=>done(x,()=>{globalThis.MSCXFixNotices=h}))})},k))," \
+    "return send(\"Decant.SetFixNotices#1\",h,\"\").then(x=>done(x,()=>{globalThis.MSCXFixNotices=h}))})},k))," \
     NP_CX_REFUSED_ROW(RT, BARREL) "]})},\"plugins\");" \
     "const LV=globalThis.MSCXLive,PR=LV?LV.r:" NP_READY ",PD=" NP_CX_PLUGIN_DEFAULTS ",PT=" NP_WEB_TR "," \
     "PL=f=>{const t=PT(f.tr);return t?{...f,l:t.l??f.l,d:t.d??f.d,gr:t.gr??f.gr}:f}," \
     "PF=(LV?LV.f:" NP_FEATS ").filter(f=>f.de&&PR[f.k]!==0).map(PL)," \
     "pdSet=(f,bit,v)=>q(()=>{const m=globalThis.MSCXPluginDefaults||(globalThis.MSCXPluginDefaults={}),n=v?PD(f)|bit:PD(f)&~bit;" \
-    "return send(\"NotProton.SetPluginDefault#1\",n,f.k).then(x=>done(x,()=>{m[f.k]=n}))})," \
+    "return send(\"Decant.SetPluginDefault#1\",n,f.k).then(x=>done(x,()=>{m[f.k]=n}))})," \
     "NPD=[[1," NP_WEB_EN("Enable Plugins for All Windows Games") "]," \
     "[2," NP_WEB_EN("Enable Plugins for All macOS Games") "]]" \
     ".map(([bit,l])=>{const gone=(LV&&LV.o||[]).map(([k,b])=>({k,l:k,pd:b})).concat((LV?LV.f:" NP_FEATS ").filter(f=>PR[f.k]===0).map(PL))" \
@@ -2426,10 +2426,10 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "return()=>{const up=typeof globalThis.MSCXUseState==\"function\"&&typeof globalThis.MSCXUseEffect==\"function\"" \
     "&&typeof globalThis.MSCXSpecifyRoute==\"function\";" \
 "const dd=" NP_CX_DEFAULTS ";if(null===dd.rosetta||null===dd.fex){" \
-    "warned||(warned=1,console.error(\"NotProton: the saved defaults could not be read, so Default Compatibility Settings are hidden\"));" \
+    "warned||(warned=1,console.error(\"Decant: the saved defaults could not be read, so Default Compatibility Settings are hidden\"));" \
     "return null}" \
     "if(up&&" NP_CX_BARREL_READY(BARREL) ")return(0," RT ".jsx)(I,{});" \
-    "up&&!warned&&(warned=1,console.error(\"NotProton: Steam renamed its settings components, so Default Compatibility Settings are hidden\"));" \
+    "up&&!warned&&(warned=1,console.error(\"Decant: Steam renamed its settings components, so Default Compatibility Settings are hidden\"));" \
     "return null}})()"
 #define NP_CX_CAPTURE(BODY, RT, BARREL) \
     "((npReact,npUI)=>" BODY("npReact()", "npUI()") ")(()=>" RT ",()=>" BARREL ")"
@@ -2437,16 +2437,16 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
 #define NP_CX_PRESENT \
     "(a=>{const g=globalThis,c=g.MSCXPresent||(g.MSCXPresent={}),e=c[a]||(c[a]={k:[],t:0});" \
     "if(!e.b&&Date.now()-e.t>5000&&typeof g.MSCXRoute===\"function\"){e.b=1;" \
-    "g.MSCXRoute(\"NotProton.PluginPresent#1\",a).then(j=>{const k=JSON.parse(j||\"[]\");" \
+    "g.MSCXRoute(\"Decant.PluginPresent#1\",a).then(j=>{const k=JSON.parse(j||\"[]\");" \
     "e.t=Date.now();if(JSON.stringify(k)!==JSON.stringify(e.k)){e.k=k;g.dispatchEvent?.(new CustomEvent(\"mscxplugins\"))}})" \
-    ".catch(x=>{e.t=Date.now();console.error(\"NotProton: present rows were not read\",x)}).finally(()=>{e.b=0})}" \
+    ".catch(x=>{e.t=Date.now();console.error(\"Decant: present rows were not read\",x)}).finally(()=>{e.b=0})}" \
     "return e.k})"
 
 #define NP_CX_LIVE_FETCH \
     "(()=>{const g=globalThis;if(g.MSCXLiveBusy||typeof g.MSCXRoute!==\"function\")return;g.MSCXLiveBusy=1;" \
-    "g.MSCXRoute(\"NotProton.GetPlugins#1\",0).then(j=>{if(!j||j===g.MSCXLiveRaw)return;const d=JSON.parse(j);" \
+    "g.MSCXRoute(\"Decant.GetPlugins#1\",0).then(j=>{if(!j||j===g.MSCXLiveRaw)return;const d=JSON.parse(j);" \
     "g.MSCXLiveRaw=j;g.MSCXLive=d;g.MSCXShowAllPlugins=!!d.s;g.MSCXFixNotices=+d.h||0;delete g.MSCXPluginDefaults;g.dispatchEvent?.(new CustomEvent(\"mscxplugins\"))})" \
-    ".catch(e=>console.error(\"NotProton: the plugin list was not refreshed\",e)).finally(()=>{g.MSCXLiveBusy=0})})"
+    ".catch(e=>console.error(\"Decant: the plugin list was not refreshed\",e)).finally(()=>{g.MSCXLiveBusy=0})})"
 
 #define NP_CX_LIVE_WRAP(RT, C) \
     "((npR,C)=>{const W=p=>{const[,b]=globalThis.MSCXUseState(0);" \
@@ -2494,24 +2494,24 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "const on=(o,k,v)=>{const c=o.search(/%command%/i);return(c<0?o:o.slice(0,c)).split(/\\s+/)" \
     ".some(w=>w===k+\"=\"+v||w===k+\"='\"+v+\"'\"||w===k+'=\"'+v+'\"')};" \
     "const pick=id=>id<2**31||typeof globalThis.MSCXRoute!==\"function\"?Promise.resolve(null):" \
-    "Promise.all([det(id),globalThis.MSCXRoute(\"NotProton.PluginLaunch#1\",id)]).then(([d,j])=>{" \
+    "Promise.all([det(id),globalThis.MSCXRoute(\"Decant.PluginLaunch#1\",id)]).then(([d,j])=>{" \
     "const o=d?.strLaunchOptions||\"\",es=d?JSON.parse(j||\"[]\").filter(e=>on(o,e.k,e.on)):[];" \
-    "return es.length?es:null}).catch(e=>(console.error(\"NotProton: no plugin launch choices\",e),null));" \
+    "return es.length?es:null}).catch(e=>(console.error(\"Decant: no plugin launch choices\",e),null));" \
     "const tr=" NP_WEB_TR "," \
     "list=es=>es.map((e,i)=>({nIndex:i,strDescription:tr(e.tr)||e.l,strGameName:\"\",eType:0}));" \
     "A.GetLaunchOptionsForApp=function(id,...r){return pick(id).then(es=>es?.length>1?list(es):opts.call(A,id,...r))};" \
     "A.RunGame=function(g,x,n,...r){let id=0;try{id=Number(BigInt(g)>>32n)}catch(e){}" \
     "const go=()=>run.call(A,g,x,n,...r),L=globalThis.MSCXLaunchOptions,P=globalThis.MSCXSpecifyRoute;" \
     "if(id<2**31||x||n!==-1||typeof L!==\"function\"||typeof P!==\"function\")return go();" \
-    "const use=e=>P(\"NotProton.PluginLaunchPick#1\",id,e?.a||\"\").then(y=>y.BSuccess()||Promise.reject(y.GetEResult()))" \
-    ".catch(e=>console.error(\"NotProton: the launch choice was lost\",e)).then(go);" \
+    "const use=e=>P(\"Decant.PluginLaunchPick#1\",id,e?.a||\"\").then(y=>y.BSuccess()||Promise.reject(y.GetEResult()))" \
+    ".catch(e=>console.error(\"Decant: the launch choice was lost\",e)).then(go);" \
     "pick(id).then(es=>!es?go():es.length<2?use(es[0]):L({appid:id,continue:i=>use(es[i]),onCancel:()=>{}},list(es)))}})();"
 
 // 1.0.x saved CrossOver settings without %command%, this migrates them.
 #define NP_LAUNCH_MIGRATION_RULE \
     "o=>{const T=/(?:[^\\s\"'\\\\]|\\\\[^]|\"(?:[^\"\\\\]|\\\\[^])*\"|'[^']*')+/g," \
     "w=o.match(T)||[]," \
-    "k=x=>/^(CX_GRAPHICS|D3DM_|DXMT_|DXVK_|MTL_|NOTPROTON_|ROSETTA_|WINE)\\w*=/.test(x)," \
+    "k=x=>/^(CX_GRAPHICS|D3DM_|DXMT_|DXVK_|MTL_|DECANT_|ROSETTA_|WINE)\\w*=/.test(x)," \
     "e=w.filter(k);" \
     "if(/%command%/i.test(o)||o.replace(T,\"\").trim()||!e.length)return null;" \
     "return\"/usr/bin/env \"+e.map(x=>{const i=x.indexOf(\"=\"),v=x.slice(i+1);" \
@@ -2520,21 +2520,21 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
 
 #define NP_LAUNCH_MIGRATION \
     "(async()=>{try{" \
-    "const K=\"NotProtonLaunchMigrated_\"+this.m_cm.steamid.GetAccountID();" \
+    "const K=\"DecantLaunchMigrated_\"+this.m_cm.steamid.GetAccountID();" \
     "if(localStorage.getItem(K))return;" \
     "const M=" NP_LAUNCH_MIGRATION_RULE ";" \
     "const A=[...window.appStore.m_mapApps.values()].filter(a=>a);let n=0;" \
     "for(let i=0;i<A.length;i+=20)await Promise.all(A.slice(i,i+20).map(async a=>{const id=a.appid;" \
     "const t=await Promise.race([window.appDetailsStore.RequestAppDetails(id)," \
     "new Promise(r=>setTimeout(r,5e3))]);" \
-    "if(!t){console.warn(\"NotProton: no details for app \"+id+\", its launch options were not moved\");return}" \
+    "if(!t){console.warn(\"Decant: no details for app \"+id+\", its launch options were not moved\");return}" \
     "if(!(id<2147483648&&(t.vecPlatforms||[]).indexOf(\"osx\")>=0&&!t.strCompatToolName)){" \
     "const r=M(t.strLaunchOptions||\"\");" \
     "if(r!==null){SteamClient.Apps.SetAppLaunchOptions(id,r);n++;" \
-    "console.log(\"NotProton: moved the launch options of app \"+id)}}}));" \
-    "console.log(\"NotProton: checked the launch options of \"+A.length+\" apps, moved \"+n);" \
+    "console.log(\"Decant: moved the launch options of app \"+id)}}}));" \
+    "console.log(\"Decant: checked the launch options of \"+A.length+\" apps, moved \"+n);" \
     "localStorage.setItem(K,\"1\")" \
-    "}catch(e){console.error(\"NotProton: launch options migration failed\",e)}})()"
+    "}catch(e){console.error(\"Decant: launch options migration failed\",e)}})()"
 
 static const np_gate_t g_gates_forcetool[] = {
     // SteamPlay settings section
@@ -2630,7 +2630,7 @@ static const np_gate_t g_gates_selecttool[] = {
       ".SendMsg(\"CompatManager.SpecifyCompatTool#1\",(0," NP_C7 ".I8)(" NP_C8 "," NP_C2 "),"
       NP_C9 ",{ePrivilege:1,eClientExecutionSite:2})}"
       "globalThis.MSCXSpecifyRoute=(npRt,npA,npX)=>{const npT=(0," NP_C4 ".OI)().GetDefaultTransport();"
-      "return!/^NotProton\\./.test(npRt)?Promise.reject(\"not a NotProton route\"):"
+      "return!/^Decant\\./.test(npRt)?Promise.reject(\"not a Decant route\"):"
       "npT==null?Promise.reject(\"Transport Error: no transport is available for request\"):"
       "npT.SendMsg(npRt,(0," NP_C7 ".I8)(" NP_C8 ",{appid:npA,tool_name:npX}),"
       NP_C9 ",{ePrivilege:1,eClientExecutionSite:2})},"
@@ -2647,7 +2647,7 @@ static const np_gate_t g_gates_selecttool[] = {
       "[" NP_C1 "," NP_C2 "]=(typeof MSCXToolQuery==\"function\"?MSCXToolQuery:r=>r)"
       "((0," NP_C3 ".cT)(" NP_C4 ")," NP_C4 ");if(" NP_C1
       ".isLoading||!" NP_C1 ".data?.tools?.length)return null;", 1, 1 },
-    // CompatManager service: hands the page's transport to MSCXRoute for NotProton's own routes
+    // CompatManager service: hands the page's transport to MSCXRoute for Decant's own routes
     { NP_C7 "=" NP_C7 "||(0," NP_C8 ".OI)().GetDefaultTransport(),"
       NP_C7 "==null?new Promise((" NP_C9 "," NP_C10 ")=>{console.error(\"Transport Error: no transport is available for request\"),"
       NP_C10 "(\"Transport Error: no transport is available for request\")}):"
@@ -2659,7 +2659,7 @@ static const np_gate_t g_gates_selecttool[] = {
       NP_C7 ".SendMsg(\"CompatManager.GetCompatTools#1\",(0," NP_C1 ".I8)(" NP_C2 "," NP_C3 ")," NP_C4 ","
       "{ePrivilege:1,eClientExecutionSite:2})}"
       "globalThis.MSCXRoute=(r,id)=>{const t=(0," NP_C8 ".OI)().GetDefaultTransport();"
-      "return!/^NotProton\\./.test(r)?Promise.reject(\"not a NotProton route\"):t?t.SendMsg(r,(0," NP_C1 ".I8)(" NP_C2 ",{appid:id})," NP_C4 ",{ePrivilege:1,eClientExecutionSite:2})"
+      "return!/^Decant\\./.test(r)?Promise.reject(\"not a Decant route\"):t?t.SendMsg(r,(0," NP_C1 ".I8)(" NP_C2 ",{appid:id})," NP_C4 ",{ePrivilege:1,eClientExecutionSite:2})"
       ".then(x=>x.BSuccess()?x.Body().toObject().default_tool_identifier||\"\":Promise.reject(\"result \"+x.GetEResult()))"
       ":Promise.reject(\"no transport\")};" NP_CX_PREFIX_ROW NP_C5 ".GetCompatTools=" NP_C6 ";", 1, 1 },
     { "get is_invalid_os_type(){return this.most_available_per_client_data.is_invalid_os_type}",
@@ -2712,7 +2712,7 @@ static const np_gate_t g_gates_selecttool_ui[] = {
       ".SendMsg(`CompatManager.SpecifyCompatTool#1`," NP_C7 "(" NP_C8 "," NP_C2 ")," NP_C9
       ",{ePrivilege:1,eClientExecutionSite:2})}"
       "globalThis.MSCXSpecifyRoute=(npRt,npA,npX)=>{const npT=" NP_C4 "().GetDefaultTransport();"
-      "return!/^NotProton\\./.test(npRt)?Promise.reject(\"not a NotProton route\"):"
+      "return!/^Decant\\./.test(npRt)?Promise.reject(\"not a Decant route\"):"
       "npT==null?Promise.reject(\"Transport Error: no transport is available for request\"):"
       "npT.SendMsg(npRt," NP_C7 "(" NP_C8 ",{appid:npA,tool_name:npX}),"
       NP_C9 ",{ePrivilege:1,eClientExecutionSite:2})},"
@@ -2734,7 +2734,7 @@ static const np_gate_t g_gates_selecttool_ui[] = {
       ")=>{console.error(`Transport Error: no transport is available for request`)," NP_C10 "(`Transport Error: no transport is available for request`)}):" NP_C7 ".SendMsg(`CompatManager.GetCompatTools#1`,"
       NP_C1 "(" NP_C2 "," NP_C3 ")," NP_C4 ",{ePrivilege:1,eClientExecutionSite:2})}"
       "globalThis.MSCXRoute=(r,id)=>{const t=" NP_C8 "().GetDefaultTransport();"
-      "return!/^NotProton\\./.test(r)?Promise.reject(\"not a NotProton route\"):t?t.SendMsg(r," NP_C1 "(" NP_C2 ",{appid:id})," NP_C4 ",{ePrivilege:1,eClientExecutionSite:2})"
+      "return!/^Decant\\./.test(r)?Promise.reject(\"not a Decant route\"):t?t.SendMsg(r," NP_C1 "(" NP_C2 ",{appid:id})," NP_C4 ",{ePrivilege:1,eClientExecutionSite:2})"
       ".then(x=>x.BSuccess()?x.Body().toObject().default_tool_identifier||\"\":Promise.reject(\"result \"+x.GetEResult()))"
       ":Promise.reject(\"no transport\")};" NP_CX_PREFIX_ROW NP_C5 ".GetCompatTools=" NP_C6 ";", 1, 1 },
     { "get is_invalid_os_type(){return this.most_available_per_client_data.is_invalid_os_type}",
@@ -2747,7 +2747,7 @@ static const np_gate_t g_gates_selecttool_ui[] = {
       NP_COMPAT_HINT, 1, 0 },
 };
 
-#define NP_PLATFORM_LISTS "window.__NOTPROTON_NATIVE_PLATFORM__"
+#define NP_PLATFORM_LISTS "window.__DECANT_NATIVE_PLATFORM__"
 #define NP_MAC_64(APP) \
     "(" NP_PLATFORM_LISTS ".mac.has(" APP ".appid)&&!" APP ".most_available_per_client_data?.is_invalid_os_type)"
 #define NP_MAC_CHECK_ON(MAC, APP) \
@@ -2757,7 +2757,7 @@ static const np_gate_t g_gates_selecttool_ui[] = {
     APP ".is_available_on_current_platform&&!" APP ".most_available_per_client_data?.is_invalid_os_type:"
 #define NP_MAC_CHECK(OS, APP) NP_MAC_CHECK_ON("(0," OS ".Pr)()", APP)
 // .exe shortcuts = Windows
-#define NP_RUNS_EXE "window.__NOTPROTON_RUNS_EXE__"
+#define NP_RUNS_EXE "window.__DECANT_RUNS_EXE__"
 #define NP_RUNS_EXE_JS \
     NP_RUNS_EXE "=a=>{if(!a.BIsShortcut?.())return!1;const s=window.appDetailsStore,e=s?.m_mapAppData?.get(a.appid);" \
     "s&&!e?.cRegistered&&queueMicrotask(()=>s.m_mapAppData.get(a.appid)?.cRegistered||s.RegisterForAppData(a.appid));" \
@@ -2765,10 +2765,10 @@ static const np_gate_t g_gates_selecttool_ui[] = {
 #define NP_WINDOWS(APP) \
     "(" NP_PLATFORM_LISTS ".windows.has(" APP ".appid)||" NP_RUNS_EXE "(" APP "))"
 #define NP_WINDOWS_ONLY_CASE_ON(MAC, APP) \
-    "case\"notprotonWindows\":return " MAC "&&" NP_WINDOWS(APP) "&&!" \
+    "case\"decantWindows\":return " MAC "&&" NP_WINDOWS(APP) "&&!" \
     NP_MAC_64(APP) ";"
 #define NP_WINDOWS_ONLY_CASE(OS, APP) \
-    "case\"notprotonWindows\":return(0," OS ".Pr)()&&" NP_WINDOWS(APP) "&&!" \
+    "case\"decantWindows\":return(0," OS ".Pr)()&&" NP_WINDOWS(APP) "&&!" \
     NP_MAC_64(APP) ";"
 
 static const np_gate_t g_fixes[] = {
@@ -2877,7 +2877,7 @@ static const np_gate_t g_fixes[] = {
     // Pr means macOS, td means Windows.
     // Steam Play makes every game count as available, so the Apple filter goes by oslist.
     // Games missing from appinfo.vdf, and other platforms, keep Steam's check.
-    // NotProton forces is_invalid_os_type to false, so 32-bit Mac games are found through the per-client copy.
+    // Decant forces is_invalid_os_type to false, so 32-bit Mac games are found through the per-client copy.
     { "case " NP_C1 "." NP_C2 ":return!!(0," NP_C3 ".td)()||" NP_C4
       ".is_available_on_current_platform&&!" NP_C4 ".is_invalid_os_type;",
       NP_WINDOWS_ONLY_CASE(NP_C3, NP_C4) "case " NP_C1 "." NP_C2 ":return " NP_MAC_CHECK(NP_C3, NP_C4)
@@ -2911,40 +2911,40 @@ static const np_gate_t g_fixes[] = {
     NP_C1 "&&!" NP_C4 "&&" NP_C11 ".Xz0&&(0," NP_C2 ".jsxs)(" NP_C3 ".he,{direction:\"top\",nDelayShowMS:240," \
     "toolTipContent:" NP_LIBRARY_WINDOWS_HINT ",className:(0," NP_C5 ".A)(" NP_C6 "().CheckboxWithImage," \
     NP_C7 "&&" NP_C6 "().Disabled,npWindows&&" NP_C6 "().Active,`npWindowsFilter`),onClick:()=>" NP_C7 \
-    "||npStore.SelectCollectionsAppFilterOption(\"notprotonWindows\",null,!npWindows)," \
+    "||npStore.SelectCollectionsAppFilterOption(\"decantWindows\",null,!npWindows)," \
     "children:[(0," NP_C2 ".jsx)(\"style\",{children:\".npWindowsFilter .SVGIcon_WindowsLogo{width:13px;height:13px}" \
     ".npWindowsFilter .SVGIcon_WindowsLogo rect{fill:inherit}\"}),(0," NP_C2 ".jsx)(" NP_C11 ".Xz0,{})]})"
 
 static const np_gate_t g_library_filters[] = {
     // Library list and search
     { "if(!" NP_C1 "(" NP_C2 "[" NP_C3 ".W6]," NP_C4 "(" NP_C5 "))||!" NP_C1 "(" NP_C2 "[" NP_C3 ".sc],",
-      "if(!(this.m_filterSpec.notprotonWindows?((npGroup,npCheck)=>{"
+      "if(!(this.m_filterSpec.decantWindows?((npGroup,npCheck)=>{"
       "const npApple=npGroup.rgOptions.includes(" NP_C3 ".Pu);return " NP_C1 "({...npGroup,"
-      "rgOptions:[...npGroup.rgOptions.filter(npOption=>npOption!==" NP_C3 ".Pu),\"notprotonWindows\"]},"
-      "npOption=>npOption===\"notprotonWindows\"?npCheck(npOption)||npApple&&npCheck(" NP_C3 ".Pu):npCheck(npOption))"
+      "rgOptions:[...npGroup.rgOptions.filter(npOption=>npOption!==" NP_C3 ".Pu),\"decantWindows\"]},"
+      "npOption=>npOption===\"decantWindows\"?npCheck(npOption)||npApple&&npCheck(" NP_C3 ".Pu):npCheck(npOption))"
       "})(" NP_C2 "[" NP_C3 ".W6]," NP_C4 "(" NP_C5 ")):" NP_C1 "(" NP_C2 "[" NP_C3 ".W6]," NP_C4 "(" NP_C5 ")))||!"
       NP_C1 "(" NP_C2 "[" NP_C3 ".sc],", 2, 0 },
     // Saved library filter
     { ",strSearchText:" NP_C1 "&&" NP_C1 ".strSearchText||\"\",filterGroups:",
       ",strSearchText:" NP_C1 "&&" NP_C1 ".strSearchText||\"\","
-      "notprotonWindows:!!" NP_C1 "?.notprotonWindows,filterGroups:", 1, 0 },
+      "decantWindows:!!" NP_C1 "?.decantWindows,filterGroups:", 1, 0 },
     { "SelectOption(" NP_C1 "," NP_C2 "," NP_C3 "){let " NP_C4 "=this.m_filterSpec.filterGroups[" NP_C1 "].rgOptions;",
-      "SelectOption(" NP_C1 "," NP_C2 "," NP_C3 "){if(" NP_C1 "===\"notprotonWindows\"){"
-      "this.m_filterSpec.notprotonWindows=!!" NP_C3 ";return}let " NP_C4 "=this.m_filterSpec.filterGroups[" NP_C1 "].rgOptions;", 1, 0 },
+      "SelectOption(" NP_C1 "," NP_C2 "," NP_C3 "){if(" NP_C1 "===\"decantWindows\"){"
+      "this.m_filterSpec.decantWindows=!!" NP_C3 ";return}let " NP_C4 "=this.m_filterSpec.filterGroups[" NP_C1 "].rgOptions;", 1, 0 },
     { "Reset(){this.m_filterSpec.strSearchText=\"\",",
-      "Reset(){this.m_filterSpec.notprotonWindows=!1,this.m_filterSpec.strSearchText=\"\",", 1, 0 },
+      "Reset(){this.m_filterSpec.decantWindows=!1,this.m_filterSpec.strSearchText=\"\",", 1, 0 },
     { "get bIsEmpty(){return this.searchText.length==0&&",
-      "get bIsEmpty(){return!this.m_filterSpec.notprotonWindows&&this.searchText.length==0&&", 1, 0 },
+      "get bIsEmpty(){return!this.m_filterSpec.decantWindows&&this.searchText.length==0&&", 1, 0 },
     { "let " NP_C1 "=this.GetSelectedOptions(" NP_C2 ".W6);" NP_C1 ".length>0&&" NP_C3 ".push(" NP_C1 ".map("
       NP_C4 "=>{if(" NP_C4 "==" NP_C2 ".Pu){",
-      "let " NP_C1 "=this.GetSelectedOptions(" NP_C2 ".W6);this.m_filterSpec.notprotonWindows&&(" NP_C1 "=[..."
-      NP_C1 ",\"notprotonWindows\"]);" NP_C1 ".length>0&&" NP_C3 ".push(" NP_C1 ".map(" NP_C4 "=>{if(" NP_C4
-      "===\"notprotonWindows\")return " NP_LIBRARY_WINDOWS_SUMMARY ";if(" NP_C4 "==" NP_C2 ".Pu){", 1, 0 },
+      "let " NP_C1 "=this.GetSelectedOptions(" NP_C2 ".W6);this.m_filterSpec.decantWindows&&(" NP_C1 "=[..."
+      NP_C1 ",\"decantWindows\"]);" NP_C1 ".length>0&&" NP_C3 ".push(" NP_C1 ".map(" NP_C4 "=>{if(" NP_C4
+      "===\"decantWindows\")return " NP_LIBRARY_WINDOWS_SUMMARY ";if(" NP_C4 "==" NP_C2 ".Pu){", 1, 0 },
     // Library toolbar
     { "," NP_C1 "=" NP_C2 ".n6.currentAppFilter.BIsSelected(" NP_C3 ".W6," NP_C3 ".Pu);return(0,"
       NP_C4 ".jsxs)(\"div\",{className:" NP_C5 "().Bar,",
       "," NP_C1 "=" NP_C2 ".n6.currentAppFilter.BIsSelected(" NP_C3 ".W6," NP_C3 ".Pu),npStore=" NP_C2 ".n6,"
-      "npWindows=!!" NP_C2 ".n6.currentAppFilter.m_filterSpec.notprotonWindows;return(0,"
+      "npWindows=!!" NP_C2 ".n6.currentAppFilter.m_filterSpec.decantWindows;return(0,"
       NP_C4 ".jsxs)(\"div\",{className:" NP_C5 "().Bar,", 1, 0 },
     { "children:[" NP_PLATFORM_BUTTON(NP_PLATFORM_TIP), "children:[" NP_WINDOWS_BUTTON "," NP_PLATFORM_BUTTON(NP_PLATFORM_TIP), 1, 0 },
     // 1792192922 passes the tooltip through Steam's localize call.
@@ -2956,7 +2956,7 @@ static const np_gate_t g_library_filters[] = {
 #define NP_WINDOWS_BUTTON_UI \
     NP_C1 "&&!" NP_C4 "&&globalThis.MSCXUI?.WindowsLogo&&(0," NP_C2 ".jsxs)(" NP_C3 ",{direction:`top`,nDelayShowMS:240," \
     "toolTipContent:" NP_LIBRARY_WINDOWS_HINT ",className:" NP_C5 "(`" NP_S1 "`," NP_C7 "&&`" NP_S2 "`," \
-    "npWindows&&`" NP_S3 "`,`npWindowsFilter`),onClick:()=>" NP_C7 "||npStore.SelectCollectionsAppFilterOption(\"notprotonWindows\",null,!npWindows)," \
+    "npWindows&&`" NP_S3 "`,`npWindowsFilter`),onClick:()=>" NP_C7 "||npStore.SelectCollectionsAppFilterOption(\"decantWindows\",null,!npWindows)," \
     "children:[(0," NP_C2 ".jsx)(\"style\",{children:\".npWindowsFilter .SVGIcon_WindowsLogo{width:13px;height:13px}" \
     ".npWindowsFilter .SVGIcon_WindowsLogo rect{fill:inherit}\"}),(0," NP_C2 ".jsx)(globalThis.MSCXUI.WindowsLogo,{})]})"
 #define NP_PLATFORM_BUTTON_UI \
@@ -2967,30 +2967,30 @@ static const np_gate_t g_library_filters[] = {
 
 static const np_gate_t g_library_filters_ui[] = {
     { "if(!" NP_C1 "(" NP_C2 "[1]," NP_C4 "(" NP_C5 "))||!" NP_C1 "(" NP_C2 "[2],",
-      "if(!(this.m_filterSpec.notprotonWindows?((npGroup,npCheck)=>{"
+      "if(!(this.m_filterSpec.decantWindows?((npGroup,npCheck)=>{"
       "const npApple=npGroup.rgOptions.includes(5);return " NP_C1 "({...npGroup,"
-      "rgOptions:[...npGroup.rgOptions.filter(npOption=>npOption!==5),\"notprotonWindows\"]},"
-      "npOption=>npOption===\"notprotonWindows\"?npCheck(npOption)||npApple&&npCheck(5):npCheck(npOption))"
+      "rgOptions:[...npGroup.rgOptions.filter(npOption=>npOption!==5),\"decantWindows\"]},"
+      "npOption=>npOption===\"decantWindows\"?npCheck(npOption)||npApple&&npCheck(5):npCheck(npOption))"
       "})(" NP_C2 "[1]," NP_C4 "(" NP_C5 ")):" NP_C1 "(" NP_C2 "[1]," NP_C4 "(" NP_C5 ")))||!"
       NP_C1 "(" NP_C2 "[2],", 2, 0 },
     { ",strSearchText:" NP_C1 "&&" NP_C1 ".strSearchText||``,filterGroups:",
       ",strSearchText:" NP_C1 "&&" NP_C1 ".strSearchText||``,"
-      "notprotonWindows:!!" NP_C1 "?.notprotonWindows,filterGroups:", 1, 0 },
+      "decantWindows:!!" NP_C1 "?.decantWindows,filterGroups:", 1, 0 },
     { "SelectOption(" NP_C1 "," NP_C2 "," NP_C3 "){let " NP_C4 "=this.m_filterSpec.filterGroups[" NP_C1 "].rgOptions;",
-      "SelectOption(" NP_C1 "," NP_C2 "," NP_C3 "){if(" NP_C1 "===\"notprotonWindows\"){"
-      "this.m_filterSpec.notprotonWindows=!!" NP_C3 ";return}let " NP_C4 "=this.m_filterSpec.filterGroups[" NP_C1 "].rgOptions;", 1, 0 },
+      "SelectOption(" NP_C1 "," NP_C2 "," NP_C3 "){if(" NP_C1 "===\"decantWindows\"){"
+      "this.m_filterSpec.decantWindows=!!" NP_C3 ";return}let " NP_C4 "=this.m_filterSpec.filterGroups[" NP_C1 "].rgOptions;", 1, 0 },
     { "Reset(){this.m_filterSpec.strSearchText=``,",
-      "Reset(){this.m_filterSpec.notprotonWindows=!1,this.m_filterSpec.strSearchText=``,", 1, 0 },
+      "Reset(){this.m_filterSpec.decantWindows=!1,this.m_filterSpec.strSearchText=``,", 1, 0 },
     { "get bIsEmpty(){return this.searchText.length==0&&",
-      "get bIsEmpty(){return!this.m_filterSpec.notprotonWindows&&this.searchText.length==0&&", 1, 0 },
+      "get bIsEmpty(){return!this.m_filterSpec.decantWindows&&this.searchText.length==0&&", 1, 0 },
     { "let " NP_C1 "=this.GetSelectedOptions(1);" NP_C1 ".length>0&&" NP_C3 ".push(" NP_C1 ".map("
       NP_C4 "=>{if(" NP_C4 "==5){",
-      "let " NP_C1 "=this.GetSelectedOptions(1);this.m_filterSpec.notprotonWindows&&(" NP_C1 "=[..."
-      NP_C1 ",\"notprotonWindows\"]);" NP_C1 ".length>0&&" NP_C3 ".push(" NP_C1 ".map(" NP_C4 "=>{if(" NP_C4
-      "===\"notprotonWindows\")return " NP_LIBRARY_WINDOWS_SUMMARY ";if(" NP_C4 "==5){", 1, 0 },
+      "let " NP_C1 "=this.GetSelectedOptions(1);this.m_filterSpec.decantWindows&&(" NP_C1 "=[..."
+      NP_C1 ",\"decantWindows\"]);" NP_C1 ".length>0&&" NP_C3 ".push(" NP_C1 ".map(" NP_C4 "=>{if(" NP_C4
+      "===\"decantWindows\")return " NP_LIBRARY_WINDOWS_SUMMARY ";if(" NP_C4 "==5){", 1, 0 },
     { "," NP_C1 "=" NP_C2 ".currentAppFilter.BIsSelected(1,5);return(0," NP_C4 ".jsxs)(`div`,{className:" NP_C5 ",",
       "," NP_C1 "=" NP_C2 ".currentAppFilter.BIsSelected(1,5),npStore=" NP_C2 ","
-      "npWindows=!!" NP_C2 ".currentAppFilter.m_filterSpec.notprotonWindows;return(0,"
+      "npWindows=!!" NP_C2 ".currentAppFilter.m_filterSpec.decantWindows;return(0,"
       NP_C4 ".jsxs)(`div`,{className:" NP_C5 ",", 1, 0 },
     { "children:[" NP_PLATFORM_BUTTON_UI, "children:[" NP_WINDOWS_BUTTON_UI "," NP_PLATFORM_BUTTON_UI, 1, 0 },
 };

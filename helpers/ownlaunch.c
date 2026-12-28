@@ -43,18 +43,18 @@ int main(int argc, char **argv) {
 
     // CrossArch overflows its stack with 16K pages. Wine starts child processes with 4K.
     fn_set_4k set_4k = NULL;
-    const char *want_4k = getenv("NOTPROTON_4K_PAGES");
+    const char *want_4k = getenv("DECANT_4K_PAGES");
     if (want_4k && strcmp(want_4k, "1") == 0) {
         set_4k = (fn_set_4k)dlsym(RTLD_DEFAULT, "posix_spawnattr_set_4k_page_size_np");
         if (!set_4k)
             fprintf(stderr, "ownlaunch: this macOS cannot start %s with 4K pages\n", cmd[0]);
     }
-    unsetenv("NOTPROTON_4K_PAGES");
+    unsetenv("DECANT_4K_PAGES");
 
     // Set for helpers and the Game Mode launcher and not games
-    const char *keep = getenv("NOTPROTON_NO_DISCLAIM");
+    const char *keep = getenv("DECANT_NO_DISCLAIM");
     int disclaim = !(keep && strcmp(keep, "1") == 0);
-    unsetenv("NOTPROTON_NO_DISCLAIM");
+    unsetenv("DECANT_NO_DISCLAIM");
 
     fn_setdisclaim setdisclaim =
         disclaim ? (fn_setdisclaim)dlsym(RTLD_DEFAULT, "responsibility_spawnattrs_setdisclaim") : NULL;

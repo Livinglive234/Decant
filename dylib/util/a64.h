@@ -1,6 +1,6 @@
 // arm64 instruction decoders
-#ifndef NOTPROTON_UTIL_A64_H
-#define NOTPROTON_UTIL_A64_H
+#ifndef DECANT_UTIL_A64_H
+#define DECANT_UTIL_A64_H
 
 #include <stdint.h>
 
@@ -136,4 +136,4 @@ static inline int a64_b(uintptr_t pc, uint32_t w, uintptr_t *target) {
     return 1;
 }
 
-#endif // NOTPROTON_UTIL_A64_H
+#endif // DECANT_UTIL_A64_H

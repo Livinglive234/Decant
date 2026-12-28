@@ -1,6 +1,6 @@
 // CompatManager WebUI service.
-#ifndef NOTPROTON_FEATS_COMPATSVC_H
-#define NOTPROTON_FEATS_COMPATSVC_H
+#ifndef DECANT_FEATS_COMPATSVC_H
+#define DECANT_FEATS_COMPATSVC_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -21,11 +21,11 @@ enum {
 int np_compatsvc_routes(void);
 
 // Sentinel name for "no tool".
-#define NP_COMPAT_TOOL_NONE "notproton.none"
+#define NP_COMPAT_TOOL_NONE "decant.none"
 
 #define NP_COMPATSVC_PARTLY_APPLIED 129
 
 // Tells the page the mapping changed.
 void np_compatsvc_state_changed(void);
 
-#endif // NOTPROTON_FEATS_COMPATSVC_H
+#endif // DECANT_FEATS_COMPATSVC_H

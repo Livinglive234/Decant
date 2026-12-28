@@ -1,6 +1,6 @@
 // Compatibility tool support
-#ifndef NOTPROTON_FEATS_COMPAT_H
-#define NOTPROTON_FEATS_COMPAT_H
+#ifndef DECANT_FEATS_COMPAT_H
+#define DECANT_FEATS_COMPAT_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -169,7 +169,7 @@ const char *np_compat_tool_dir(void);
 // True when the launch command runs any compatibility tool.
 int np_compat_runs_tool(const char *cmd);
 
-// True when the app is set to run with a NotProton compatibility tool.
+// True when the app is set to run with a Decant compatibility tool.
 int np_compat_app_runs_tool(uint32_t appid);
 
 // True when the app's tool is a folder directly in compatibilitytools.d.
@@ -181,4 +181,4 @@ const char *np_compat_app_tool_dir(uint32_t appid);
 // Command line template for the tool's toolmanifest.vdf commandline value.
 const char *np_compat_tool_commandline(void);
 
-#endif // NOTPROTON_FEATS_COMPAT_H
+#endif // DECANT_FEATS_COMPAT_H

@@ -191,35 +191,35 @@ static void save_cases(void) {
 
 static void plugin_cases(void) {
     drop_file(NP_PLUGIN_DEFAULTS_FILE);
-    check(np_defaults_save_plugin("NOTPROTON_A", NP_PLUGIN_DEFAULT_WINDOWS), "a plugin row saves as on for Windows games");
-    check(np_defaults_save_plugin("NOTPROTON_B", NP_PLUGIN_DEFAULT_WINDOWS | NP_PLUGIN_DEFAULT_MACOS),
+    check(np_defaults_save_plugin("DECANT_A", NP_PLUGIN_DEFAULT_WINDOWS), "a plugin row saves as on for Windows games");
+    check(np_defaults_save_plugin("DECANT_B", NP_PLUGIN_DEFAULT_WINDOWS | NP_PLUGIN_DEFAULT_MACOS),
           "another row saves as on for both");
     const char *t = file_text(NP_PLUGIN_DEFAULTS_FILE);
-    check(t && strcmp(t, "windows NOTPROTON_A\nwindows NOTPROTON_B\nmacos NOTPROTON_B\n") == 0,
+    check(t && strcmp(t, "windows DECANT_A\nwindows DECANT_B\nmacos DECANT_B\n") == 0,
           "each platform a row is on for is its own line");
-    check(np_defaults_save_plugin("NOTPROTON_A", NP_PLUGIN_DEFAULT_MACOS), "a row's platforms can change");
+    check(np_defaults_save_plugin("DECANT_A", NP_PLUGIN_DEFAULT_MACOS), "a row's platforms can change");
     t = file_text(NP_PLUGIN_DEFAULTS_FILE);
-    check(t && strcmp(t, "windows NOTPROTON_B\nmacos NOTPROTON_B\nmacos NOTPROTON_A\n") == 0,
+    check(t && strcmp(t, "windows DECANT_B\nmacos DECANT_B\nmacos DECANT_A\n") == 0,
           "the row's old lines go and the other row's stay");
-    unsigned b = np_defaults_plugin_bits(t, strlen(t), "NOTPROTON_B", 11);
+    unsigned b = np_defaults_plugin_bits(t, strlen(t), "DECANT_B", 8);
     check(b == (NP_PLUGIN_DEFAULT_WINDOWS | NP_PLUGIN_DEFAULT_MACOS), "the bits read back for both platforms");
-    check(np_defaults_plugin_bits(t, strlen(t), "NOTPROTON_", 10) == 0, "an ID's prefix doesn't match it");
-    check(np_defaults_plugin_bits(t, strlen(t), "NOTPROTON_BB", 12) == 0, "a longer ID doesn't match it");
+    check(np_defaults_plugin_bits(t, strlen(t), "DECANT_", 7) == 0, "an ID's prefix doesn't match it");
+    check(np_defaults_plugin_bits(t, strlen(t), "DECANT_BB", 9) == 0, "a longer ID doesn't match it");
 
-    put_file(NP_PLUGIN_DEFAULTS_FILE, "windows NOTPROTON_B\nlinux NOTPROTON_C\nwindows notproton_d\nmacos NOTPROTON_B");
+    put_file(NP_PLUGIN_DEFAULTS_FILE, "windows DECANT_B\nlinux DECANT_C\nwindows decant_d\nmacos DECANT_B");
     t = file_text(NP_PLUGIN_DEFAULTS_FILE);
-    check(np_defaults_plugin_bits(t, strlen(t), "NOTPROTON_C", 11) == 0, "a platform other than Windows or macOS is ignored");
-    check(np_defaults_plugin_bits(t, strlen(t), "NOTPROTON_B", 11) == 3, "a last line with no newline is read");
-    check(np_defaults_save_plugin("NOTPROTON_A", 0), "a row can be off for both");
+    check(np_defaults_plugin_bits(t, strlen(t), "DECANT_C", 8) == 0, "a platform other than Windows or macOS is ignored");
+    check(np_defaults_plugin_bits(t, strlen(t), "DECANT_B", 8) == 3, "a last line with no newline is read");
+    check(np_defaults_save_plugin("DECANT_A", 0), "a row can be off for both");
     t = file_text(NP_PLUGIN_DEFAULTS_FILE);
-    check(t && strcmp(t, "windows NOTPROTON_B\nmacos NOTPROTON_B\n") == 0, "a save drops lines it can't read");
+    check(t && strcmp(t, "windows DECANT_B\nmacos DECANT_B\n") == 0, "a save drops lines it can't read");
 
-    check(!np_defaults_save_plugin("NOTPROTON_A", 4), "a platform past macOS is refused");
-    check(!np_defaults_save_plugin("FOO_A", 1), "an ID without NOTPROTON_ is refused");
-    check(!np_defaults_save_plugin("NOTPROTON_A B", 1), "an ID with a space is refused");
-    check(np_defaults_save_plugin("NOTPROTON_B", 0), "the last row off by default saves");
+    check(!np_defaults_save_plugin("DECANT_A", 4), "a platform past macOS is refused");
+    check(!np_defaults_save_plugin("FOO_A", 1), "an ID without DECANT_ is refused");
+    check(!np_defaults_save_plugin("DECANT_A B", 1), "an ID with a space is refused");
+    check(np_defaults_save_plugin("DECANT_B", 0), "the last row off by default saves");
     check(!exists(NP_PLUGIN_DEFAULTS_FILE), "an empty set removes the file");
-    check(np_defaults_save_plugin("NOTPROTON_B", 0), "turning off a row with no file saves");
+    check(np_defaults_save_plugin("DECANT_B", 0), "turning off a row with no file saves");
 }
 
 static void read_cases(void) {
@@ -276,13 +276,13 @@ static void read_cases(void) {
 
 static void apply_cases(void) {
     put_file("defaults-rosetta", "WINEMSYNC=0\n");
-    put_file("defaults-override-26.1-rosetta", "MTL_HUD_ENABLED=1\nNOTPROTON_RETINA=1\n");
+    put_file("defaults-override-26.1-rosetta", "MTL_HUD_ENABLED=1\nDECANT_RETINA=1\n");
     put_file("defaults-override-25.0-rosetta", "");
     put_file("defaults-override-old-rosetta", "WINEMSYNC=1\n");
     put_file("defaults-override-26.1-fex", "WINEMSYNC=1\n");
     check(np_defaults_apply_build("26.1", NP_DEFAULTS_ROSETTA), "a build's set applies");
     const char *t = file_text("defaults-rosetta");
-    check(t && strcmp(t, "MTL_HUD_ENABLED=1\nNOTPROTON_RETINA=1\n") == 0,
+    check(t && strcmp(t, "MTL_HUD_ENABLED=1\nDECANT_RETINA=1\n") == 0,
           "the runner's file takes the build's set");
     check(!exists("defaults-override-26.1-rosetta") && !exists("defaults-override-25.0-rosetta") &&
           !exists("defaults-override-old-rosetta"),
@@ -292,7 +292,7 @@ static void apply_cases(void) {
     put_file("defaults-override-24.0-rosetta", "WINEMSYNC=1\n");
     check(np_defaults_apply_build("26.1", NP_DEFAULTS_ROSETTA), "a build without its own set applies");
     t = file_text("defaults-rosetta");
-    check(t && strcmp(t, "MTL_HUD_ENABLED=1\nNOTPROTON_RETINA=1\n") == 0,
+    check(t && strcmp(t, "MTL_HUD_ENABLED=1\nDECANT_RETINA=1\n") == 0,
           "applying a build without its own set keeps the runner's");
     check(!exists("defaults-override-24.0-rosetta"), "and still drops the others");
 
@@ -328,7 +328,7 @@ static void apply_cases(void) {
     drop_file("defaults-override-25.0-rosetta");
     drop_file("defaults-rosetta");
 
-    put_file("defaults-override-26.1-rosetta", "NOTPROTON_RETINA=1\n");
+    put_file("defaults-override-26.1-rosetta", "DECANT_RETINA=1\n");
     put_file("defaults-override-24.0-rosetta", "WINEMSYNC=1\n");
     put_file("defaults-override-23.0-rosetta", "WINEMSYNC=0\n");
     char stuck[PATH_MAX], folder[PATH_MAX];
@@ -340,7 +340,7 @@ static void apply_cases(void) {
           "an own set that cannot be removed makes the apply partial");
     chflags(stuck, 0);
     t = file_text("defaults-rosetta");
-    check(t && strcmp(t, "NOTPROTON_RETINA=1\n") == 0 && !exists("defaults-override-23.0-rosetta") &&
+    check(t && strcmp(t, "DECANT_RETINA=1\n") == 0 && !exists("defaults-override-23.0-rosetta") &&
           exists("defaults-override-24.0-rosetta"), "a partial apply saved the set and dropped what it could");
     drop_file("defaults-override-24.0-rosetta");
     check(np_defaults_apply_build("26.1", NP_DEFAULTS_ROSETTA) == 1 && exists("defaults-override-31.0-rosetta"),

@@ -31,7 +31,7 @@ static void put_file(const char *rel, const char *text) {
 
 static char launcher_exe[PATH_MAX], game_exe[PATH_MAX];
 
-static const char *tool_dir = "/t/notproton-fex-1";
+static const char *tool_dir = "/t/decant-proton-fex-1";
 const char *np_compat_app_tool_dir(uint32_t appid) { (void)appid; return tool_dir; }
 static const char *tool_flavor_of = "fex";
 size_t np_compat_tool_flavors(const char **names, const char **flavors, size_t max) {
@@ -48,16 +48,16 @@ const char *np_usershortcuts_exe(const void *user, uint32_t appid) {
 }
 
 static void make_conf(void) {
-    put_file("Library/Application Support/notproton/plugins/t.conf",
-             "[NOTPROTON_T]\n"
+    put_file("Library/Application Support/decant/plugins/t.conf",
+             "[DECANT_T]\n"
              "label = T\n"
              "launch = Launcher = launcher.exe =\n"
              "launch = Game = games/g.exe = --game=g \"two words\"\n"
              "launch = Missing = games/none.exe = --game=none\n"
-             "[NOTPROTON_ANY_GAME]\n"
+             "[DECANT_ANY_GAME]\n"
              "label = Any game\n"
              "present = */g.exe\n"
-             "[NOTPROTON_THIS_GAME]\n"
+             "[DECANT_THIS_GAME]\n"
              "label = This game\n"
              "present = nothing.exe\n"
              "present = g.exe\n");
@@ -75,7 +75,7 @@ static void make_home(void) {
     make_conf();
 }
 
-static const char *lead = "A=1 NOTPROTON_T=1";
+static const char *lead = "A=1 DECANT_T=1";
 
 static char *cmd_for(const char *exe, const char *tail) {
     static char cmd[PATH_MAX * 2];
@@ -102,8 +102,8 @@ int main(void) {
 
     printf("== a shortcut offers the choices whose files are next to its exe ==\n");
     char *json = np_pluginlaunch_json(LAUNCHER);
-    check(json && strcmp(json, "[{\"k\":\"NOTPROTON_T\",\"on\":\"1\",\"l\":\"Launcher\",\"a\":\"\"},"
-                               "{\"k\":\"NOTPROTON_T\",\"on\":\"1\",\"l\":\"Game\",\"a\":\"--game=g \\\"two words\\\"\"}]") == 0,
+    check(json && strcmp(json, "[{\"k\":\"DECANT_T\",\"on\":\"1\",\"l\":\"Launcher\",\"a\":\"\"},"
+                               "{\"k\":\"DECANT_T\",\"on\":\"1\",\"l\":\"Game\",\"a\":\"--game=g \\\"two words\\\"\"}]") == 0,
           "the launcher lists itself and the installed game, not the missing one");
     free(json);
     json = np_pluginlaunch_json(GAME);
@@ -114,28 +114,28 @@ int main(void) {
     free(json);
 
     printf("== a choice carries its label in each language it was translated to ==\n");
-    put_file("Library/Application Support/notproton/plugins/translations/t/zh-Hans.lang",
-             "[NOTPROTON_T]\nlaunch = 启动器 = launcher.exe =\nlaunch = 游戏 = games/g.exe = --other\n");
-    put_file("Library/Application Support/notproton/plugins/translations/t/ja.lang",
-             "[NOTPROTON_T]\nlaunch = ゲーム = games/g.exe = --game=g \"two words\"\n");
+    put_file("Library/Application Support/decant/plugins/translations/t/zh-Hans.lang",
+             "[DECANT_T]\nlaunch = 启动器 = launcher.exe =\nlaunch = 游戏 = games/g.exe = --other\n");
+    put_file("Library/Application Support/decant/plugins/translations/t/ja.lang",
+             "[DECANT_T]\nlaunch = ゲーム = games/g.exe = --game=g \"two words\"\n");
     json = np_pluginlaunch_json(LAUNCHER);
-    check(json && strcmp(json, "[{\"k\":\"NOTPROTON_T\",\"on\":\"1\",\"l\":\"Launcher\",\"a\":\"\",\"tr\":{\"zh-hans\":\"启动器\"}},"
-                               "{\"k\":\"NOTPROTON_T\",\"on\":\"1\",\"l\":\"Game\",\"a\":\"--game=g \\\"two words\\\"\","
+    check(json && strcmp(json, "[{\"k\":\"DECANT_T\",\"on\":\"1\",\"l\":\"Launcher\",\"a\":\"\",\"tr\":{\"zh-hans\":\"启动器\"}},"
+                               "{\"k\":\"DECANT_T\",\"on\":\"1\",\"l\":\"Game\",\"a\":\"--game=g \\\"two words\\\"\","
                                "\"tr\":{\"ja\":\"ゲーム\"}}]") == 0,
           "matched by file and arguments, so a line for other arguments is no match");
     free(json);
     {
         char cmd[PATH_MAX + 64];
-        snprintf(cmd, sizeof cmd, "rm -rf '%s/Library/Application Support/notproton/plugins/translations'", home);
+        snprintf(cmd, sizeof cmd, "rm -rf '%s/Library/Application Support/decant/plugins/translations'", home);
         if (system(cmd) != 0) { perror("rm"); exit(2); }
     }
 
     printf("== rows show where one of their files is ==\n");
     json = np_pluginlaunch_present_json(LAUNCHER);
-    check(json && strcmp(json, "[\"NOTPROTON_ANY_GAME\"]") == 0, "a wildcard matches a game a folder down");
+    check(json && strcmp(json, "[\"DECANT_ANY_GAME\"]") == 0, "a wildcard matches a game a folder down");
     free(json);
     json = np_pluginlaunch_present_json(GAME);
-    check(json && strcmp(json, "[\"NOTPROTON_THIS_GAME\"]") == 0, "any one of a row's files is enough");
+    check(json && strcmp(json, "[\"DECANT_THIS_GAME\"]") == 0, "any one of a row's files is enough");
     free(json);
     json = np_pluginlaunch_present_json(220240);
     check(json && strcmp(json, "[]") == 0, "a Steam game has none");
@@ -143,13 +143,13 @@ int main(void) {
     put_file("hub [x]/games/g.exe", "");
     snprintf(launcher_exe, sizeof launcher_exe, "\"%s/hub [x]/launcher.exe\"", home);
     json = np_pluginlaunch_present_json(LAUNCHER);
-    check(json && strcmp(json, "[\"NOTPROTON_ANY_GAME\"]") == 0, "the shortcut's own folder is not a pattern");
+    check(json && strcmp(json, "[\"DECANT_ANY_GAME\"]") == 0, "the shortcut's own folder is not a pattern");
     free(json);
     snprintf(launcher_exe, sizeof launcher_exe, "\"%s/hub/launcher.exe\"", home);
 
     printf("== a row's files gate its launch choices too ==\n");
-    put_file("Library/Application Support/notproton/plugins/t.conf",
-             "[NOTPROTON_T]\nlabel = T\npresent = elsewhere.exe\nlaunch = Launcher = launcher.exe =\n");
+    put_file("Library/Application Support/decant/plugins/t.conf",
+             "[DECANT_T]\nlabel = T\npresent = elsewhere.exe\nlaunch = Launcher = launcher.exe =\n");
     json = np_pluginlaunch_json(LAUNCHER);
     check(json && strcmp(json, "[]") == 0, "none of them there, nothing offered");
     free(json);
@@ -160,20 +160,20 @@ int main(void) {
     json = np_pluginlaunch_json(LAUNCHER);
     check(json && strcmp(json, "[]") == 0, "a shortcut on another tool");
     free(json);
-    tool_dir = "/t/notproton-fex-1";
-    put_file("Library/Application Support/notproton/plugins/t.conf",
-             "[NOTPROTON_T]\nlabel = T\ntools = notproton-26*\nlaunch = Launcher = launcher.exe =\n");
+    tool_dir = "/t/decant-proton-fex-1";
+    put_file("Library/Application Support/decant/plugins/t.conf",
+             "[DECANT_T]\nlabel = T\ntools = decant-proton-26*\nlaunch = Launcher = launcher.exe =\n");
     json = np_pluginlaunch_json(LAUNCHER);
     check(json && strcmp(json, "[]") == 0, "a tool its patterns don't match");
     free(json);
-    put_file("Library/Application Support/notproton/plugins/t.conf",
-             "[NOTPROTON_T]\nlabel = T\ntools = notproton-fex*\nrequires = hub/gone.exe\n"
+    put_file("Library/Application Support/decant/plugins/t.conf",
+             "[DECANT_T]\nlabel = T\ntools = decant-proton-fex*\nrequires = hub/gone.exe\n"
              "launch = Launcher = launcher.exe =\n");
     json = np_pluginlaunch_json(LAUNCHER);
     check(json && strcmp(json, "[]") == 0, "a required file that's missing");
     free(json);
-    put_file("Library/Application Support/notproton/plugins/t.conf",
-             "[NOTPROTON_T]\nlabel = T\ntools = notproton-fex*\nrequires = hub/gone.exe\n"
+    put_file("Library/Application Support/decant/plugins/t.conf",
+             "[DECANT_T]\nlabel = T\ntools = decant-proton-fex*\nrequires = hub/gone.exe\n"
              "requires = ~/hub/launcher.exe\nlaunch = Launcher = launcher.exe =\n");
     json = np_pluginlaunch_json(LAUNCHER);
     check(json && strstr(json, "\"l\":\"Launcher\""), "with the tool and one required file there, it offers");
@@ -182,27 +182,27 @@ int main(void) {
 
     printf("== the run script's tool rule ==\n");
     static const struct { const char *conf, *what; int offered; } rule[] = {
-        { "compatible_with = notproton-26*\n", "compatible_with that doesn't match", 0 },
-        { "compatible_with = np-native\n", "compatible_with for another tool", 0 },
-        { "compatible_with = notproton-fex*\n", "compatible_with that matches", 1 },
+        { "compatible_with = decant-proton-26*\n", "compatible_with that doesn't match", 0 },
+        { "compatible_with = dc-native\n", "compatible_with for another tool", 0 },
+        { "compatible_with = decant-proton-fex*\n", "compatible_with that matches", 1 },
         { "tools = fex\n", "the tool's flavor", 1 },
         { "tools = rosetta\n", "another flavor", 0 },
         { "", "naming no tool, on a FEX tool", 1 },
-        { "depends = NOTPROTON_BASE\n", "inherited through depends", 0 },
+        { "depends = DECANT_BASE\n", "inherited through depends", 0 },
     };
     for (size_t i = 0; i < sizeof rule / sizeof rule[0]; i++) {
         char conf[512];
         snprintf(conf, sizeof conf,
-                 "[NOTPROTON_BASE]\nlabel = Base\ncompatible_with = notproton-26*\n"
-                 "[NOTPROTON_T]\nlabel = T\n%slaunch = Launcher = launcher.exe =\n", rule[i].conf);
-        put_file("Library/Application Support/notproton/plugins/t.conf", conf);
+                 "[DECANT_BASE]\nlabel = Base\ncompatible_with = decant-proton-26*\n"
+                 "[DECANT_T]\nlabel = T\n%slaunch = Launcher = launcher.exe =\n", rule[i].conf);
+        put_file("Library/Application Support/decant/plugins/t.conf", conf);
         json = np_pluginlaunch_json(LAUNCHER);
         check(json && (strstr(json, "\"l\":\"Launcher\"") != NULL) == rule[i].offered, rule[i].what);
         free(json);
     }
     tool_flavor_of = "native";
-    put_file("Library/Application Support/notproton/plugins/t.conf",
-             "[NOTPROTON_T]\nlabel = T\nlaunch = Launcher = launcher.exe =\n");
+    put_file("Library/Application Support/decant/plugins/t.conf",
+             "[DECANT_T]\nlabel = T\nlaunch = Launcher = launcher.exe =\n");
     json = np_pluginlaunch_json(LAUNCHER);
     check(json && strcmp(json, "[]") == 0, "naming no tool, on a tool that isn't rosetta or fex");
     free(json);
@@ -221,7 +221,7 @@ int main(void) {
     check(np_pluginlaunch_pick(LAUNCHER, "--game=g \"two words\""), "the game's choice is taken");
     check(took(cmd_for("hub/games/g.exe", ""), NULL), "another shortcut's launch is left alone");
     char want[PATH_MAX * 2];
-    snprintf(want, sizeof want, "A=1 NOTPROTON_T=1 '/t/.'/run waitforexitandrun \"%s/hub/launcher.exe\""
+    snprintf(want, sizeof want, "A=1 DECANT_T=1 '/t/.'/run waitforexitandrun \"%s/hub/launcher.exe\""
              " --game=g \"two words\" | tee /tmp/log", home);
     check(took(cmd_for("hub/launcher.exe", " | tee /tmp/log"), want),
           "they land as written right after the exe, ahead of the rest of the line");
@@ -233,32 +233,32 @@ int main(void) {
     check(took(cmd_for("hub/launcher.exe", ""), NULL), "a row that's off adds nothing");
     check(took(cmd_for("hub/launcher.exe", ""), NULL), "and the pick is used up");
     np_pluginlaunch_pick(LAUNCHER, "--game=g \"two words\"");
-    lead = "NOTPROTON_T=0";
+    lead = "DECANT_T=0";
     check(took(cmd_for("hub/launcher.exe", ""), NULL), "nor does another value");
     np_pluginlaunch_pick(LAUNCHER, "--game=g \"two words\"");
     lead = "A=1";
-    check(took(cmd_for("hub/launcher.exe", " NOTPROTON_T=1"), NULL), "nor the row after the game");
+    check(took(cmd_for("hub/launcher.exe", " DECANT_T=1"), NULL), "nor the row after the game");
     np_pluginlaunch_pick(LAUNCHER, "--game=g \"two words\"");
-    lead = "NOTPROTON_T='1'";
-    snprintf(want, sizeof want, "NOTPROTON_T='1' '/t/.'/run waitforexitandrun \"%s/hub/launcher.exe\""
+    lead = "DECANT_T='1'";
+    snprintf(want, sizeof want, "DECANT_T='1' '/t/.'/run waitforexitandrun \"%s/hub/launcher.exe\""
              " --game=g \"two words\"", home);
     check(took(cmd_for("hub/launcher.exe", ""), want), "a quoted value is on too");
 
     printf("== the shell gets a choice's backslashes doubled, as Steam's own ==\n");
-    put_file("Library/Application Support/notproton/plugins/t.conf",
-             "[NOTPROTON_T]\nlabel = T\nlaunch = Cfg = games/g.exe = -cfg C:\\x\\y.cfg\n");
-    lead = "NOTPROTON_T=1";
+    put_file("Library/Application Support/decant/plugins/t.conf",
+             "[DECANT_T]\nlabel = T\nlaunch = Cfg = games/g.exe = -cfg C:\\x\\y.cfg\n");
+    lead = "DECANT_T=1";
     check(np_pluginlaunch_pick(LAUNCHER, "-cfg C:\\x\\y.cfg"), "a choice with backslashes is picked");
-    snprintf(want, sizeof want, "NOTPROTON_T=1 '/t/.'/run waitforexitandrun \"%s/hub/launcher.exe\""
+    snprintf(want, sizeof want, "DECANT_T=1 '/t/.'/run waitforexitandrun \"%s/hub/launcher.exe\""
              " -cfg C:\\\\x\\\\y.cfg", home);
     check(took(cmd_for("hub/launcher.exe", ""), want), "and its backslashes are doubled");
     make_conf();
-    lead = "A=1 NOTPROTON_T=1";
+    lead = "A=1 DECANT_T=1";
 
     printf("== the pick goes after the whole exe ==\n");
     snprintf(launcher_exe, sizeof launcher_exe, "%s/hub/launcher.exe", home);
     np_pluginlaunch_pick(LAUNCHER, "--game=g \"two words\"");
-    snprintf(want, sizeof want, "A=1 NOTPROTON_T=1 '/t/.'/run waitforexitandrun \"%s/hub/launcher.exe\""
+    snprintf(want, sizeof want, "A=1 DECANT_T=1 '/t/.'/run waitforexitandrun \"%s/hub/launcher.exe\""
              " --game=g \"two words\"", home);
     check(took(cmd_for("hub/launcher.exe", ""), want), "an exe saved without quotes lands after the quote");
     np_pluginlaunch_pick(LAUNCHER, "--game=g \"two words\"");
@@ -281,47 +281,47 @@ int main(void) {
     check(took(cmd_for("hub/launcher.exe", ""), NULL), "and one that's too old");
 
     printf("== a button's script ==\n");
-    put_file("Library/Application Support/notproton/plugins/t.conf",
-             "[NOTPROTON_B]\nlabel = B\ntype = button\nbutton = Folder\nopen = hub\nbutton = Go\nrun = tools/go.sh\n"
-             "[NOTPROTON_B_APPS]\nlabel = B\ntype = button\nrun = tools/go.sh\napps = 220240\n"
-             "[NOTPROTON_B_ROSETTA]\nlabel = B\ntype = button\nrun = tools/go.sh\ncompatible_with = rosetta\n"
-             "[NOTPROTON_B_PRESENT]\nlabel = B\ntype = button\nrun = tools/go.sh\npresent = nothing.exe\n"
-             "[NOTPROTON_NOT_A_BUTTON]\nlabel = T\nrun = tools/go.sh\n");
+    put_file("Library/Application Support/decant/plugins/t.conf",
+             "[DECANT_B]\nlabel = B\ntype = button\nbutton = Folder\nopen = hub\nbutton = Go\nrun = tools/go.sh\n"
+             "[DECANT_B_APPS]\nlabel = B\ntype = button\nrun = tools/go.sh\napps = 220240\n"
+             "[DECANT_B_ROSETTA]\nlabel = B\ntype = button\nrun = tools/go.sh\ncompatible_with = rosetta\n"
+             "[DECANT_B_PRESENT]\nlabel = B\ntype = button\nrun = tools/go.sh\npresent = nothing.exe\n"
+             "[DECANT_NOT_A_BUTTON]\nlabel = T\nrun = tools/go.sh\n");
     put_file("tools/go.sh", "#!/bin/sh\n");
     char script[PATH_MAX], go[PATH_MAX], cmd[PATH_MAX + 16];
     char target[PATH_MAX], bare[PATH_MAX];
     snprintf(go, sizeof go, "%s/tools/go.sh", home);
-    check(!np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B\n1", script, sizeof script, target, sizeof target),
+    check(!np_pluginlaunch_script(LAUNCHER, "DECANT_B\n1", script, sizeof script, target, sizeof target),
           "a script that can't run yet is refused");
     snprintf(cmd, sizeof cmd, "chmod +x '%s'", go);
     if (system(cmd) != 0) exit(2);
-    check(np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B\n1", script, sizeof script, target, sizeof target)
+    check(np_pluginlaunch_script(LAUNCHER, "DECANT_B\n1", script, sizeof script, target, sizeof target)
           && strcmp(script, go) == 0 && (snprintf(bare, sizeof bare, "%s/hub/launcher.exe", home), strcmp(target, bare) == 0),
           "the second button runs its script, with the shortcut's program and no quotes");
-    check(np_pluginlaunch_script(220240, "NOTPROTON_B\n1", script, sizeof script, target, sizeof target) && !*target,
+    check(np_pluginlaunch_script(220240, "DECANT_B\n1", script, sizeof script, target, sizeof target) && !*target,
           "a Steam game has no program to pass");
-    check(!np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B\n0", script, sizeof script, target, sizeof target),
+    check(!np_pluginlaunch_script(LAUNCHER, "DECANT_B\n0", script, sizeof script, target, sizeof target),
           "the first button opens a folder, so there's nothing to run");
-    check(!np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B\n2", script, sizeof script, target, sizeof target),
+    check(!np_pluginlaunch_script(LAUNCHER, "DECANT_B\n2", script, sizeof script, target, sizeof target),
           "there's no third button");
-    check(!np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B\n4", script, sizeof script, target, sizeof target)
-          && !np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B\n1x", script, sizeof script, target, sizeof target)
-          && !np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B", script, sizeof script, target, sizeof target)
+    check(!np_pluginlaunch_script(LAUNCHER, "DECANT_B\n4", script, sizeof script, target, sizeof target)
+          && !np_pluginlaunch_script(LAUNCHER, "DECANT_B\n1x", script, sizeof script, target, sizeof target)
+          && !np_pluginlaunch_script(LAUNCHER, "DECANT_B", script, sizeof script, target, sizeof target)
           && !np_pluginlaunch_script(LAUNCHER, "\n1", script, sizeof script, target, sizeof target),
           "a request that doesn't name a row and a button is refused");
-    check(!np_pluginlaunch_script(LAUNCHER, "NOTPROTON_NOT_A_BUTTON\n0", script, sizeof script, target, sizeof target),
+    check(!np_pluginlaunch_script(LAUNCHER, "DECANT_NOT_A_BUTTON\n0", script, sizeof script, target, sizeof target),
           "only a button row runs anything");
-    check(!np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B_APPS\n0", script, sizeof script, target, sizeof target)
-          && np_pluginlaunch_script(220240, "NOTPROTON_B_APPS\n0", script, sizeof script, target, sizeof target),
+    check(!np_pluginlaunch_script(LAUNCHER, "DECANT_B_APPS\n0", script, sizeof script, target, sizeof target)
+          && np_pluginlaunch_script(220240, "DECANT_B_APPS\n0", script, sizeof script, target, sizeof target),
           "a row for some apps runs only for them");
-    check(!np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B_ROSETTA\n0", script, sizeof script, target, sizeof target),
+    check(!np_pluginlaunch_script(LAUNCHER, "DECANT_B_ROSETTA\n0", script, sizeof script, target, sizeof target),
           "nor for a tool it isn't for");
-    check(!np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B_PRESENT\n0", script, sizeof script, target, sizeof target),
+    check(!np_pluginlaunch_script(LAUNCHER, "DECANT_B_PRESENT\n0", script, sizeof script, target, sizeof target),
           "nor for a shortcut without its file");
-    put_file("Library/Application Support/notproton/show-all-plugins", "");
-    check(np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B_APPS\n0", script, sizeof script, target, sizeof target)
-          && np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B_PRESENT\n0", script, sizeof script, target, sizeof target)
-          && !np_pluginlaunch_script(LAUNCHER, "NOTPROTON_B_ROSETTA\n0", script, sizeof script, target, sizeof target),
+    put_file("Library/Application Support/decant/show-all-plugins", "");
+    check(np_pluginlaunch_script(LAUNCHER, "DECANT_B_APPS\n0", script, sizeof script, target, sizeof target)
+          && np_pluginlaunch_script(LAUNCHER, "DECANT_B_PRESENT\n0", script, sizeof script, target, sizeof target)
+          && !np_pluginlaunch_script(LAUNCHER, "DECANT_B_ROSETTA\n0", script, sizeof script, target, sizeof target),
           "with every plugin shown, apps and present don't count, but the tool still does");
 
     char rm[PATH_MAX + 16];

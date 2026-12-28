@@ -1,6 +1,6 @@
 // Windows PE resource reader
-#ifndef NOTPROTON_UTIL_PE_H
-#define NOTPROTON_UTIL_PE_H
+#ifndef DECANT_UTIL_PE_H
+#define DECANT_UTIL_PE_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -49,4 +49,4 @@ int np_pe_dir_find(const np_pe_view_t *pe, size_t dir, uint32_t id, const char *
 
 int np_pe_rcdata(const np_pe_view_t *pe, const char *name, size_t *at, uint32_t *size);
 
-#endif // NOTPROTON_UTIL_PE_H
+#endif // DECANT_UTIL_PE_H

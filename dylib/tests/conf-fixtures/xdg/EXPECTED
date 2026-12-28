@@ -3,15 +3,15 @@
 # clash across both as they do across files.
 
 == 10-shared.conf
-NOTPROTON_SHARED	label	From the config folder
+DECANT_SHARED	label	From the config folder
 == 15-mine.conf
-NOTPROTON_MINE	label	Mine
+DECANT_MINE	label	Mine
 == 20-base.conf
-NOTPROTON_BASE	label	Base
+DECANT_BASE	label	Base
 == 25-dup.conf
-NOTPROTON_DUP	label	First
+DECANT_DUP	label	First
 == 30-dup.conf
-!	NOTPROTON_DUP	duplicate-id
+!	DECANT_DUP	duplicate-id
 == 10-base.conf
 base-only	src	code/base
 base-only	dst	lib/wine

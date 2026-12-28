@@ -11,15 +11,15 @@ if (!emit) { console.error('usage: fex.js <emit>'); process.exit(2); }
 const AVX = 'Advertise AVX2 to Rosetta';
 const X87 = 'Reduced x87 Precision (Reducing precision improves game performance, is enabled by default in CrossOver Preview)';
 
-// The hook passes only FEX tools; notproton-rosetta stands for a Rosetta tool next to it.
-const FEX_TOOLS = ['notproton-fex'];
+// The hook passes only FEX tools; decant-rosetta stands for a Rosetta tool next to it.
+const FEX_TOOLS = ['decant-proton-fex'];
 
 let failed = 0;
 for (const form of Object.keys(FORMS)) {
   for (const fex of [false, true]) {
     const { render: P, written } = panel(emit, form, undefined, { fexTools: FEX_TOOLS });
     const t = runner(`${form}, ${fex ? 'FEX' : 'Rosetta'}`);
-    const tool = fex ? 'notproton-fex' : 'notproton-rosetta';
+    const tool = fex ? 'decant-proton-fex' : 'decant-rosetta';
     const nodes = opts =>
       walk(P({ details: details(opts + ' %command%', { strCompatToolName: tool }) }));
     const toggles = ns => ns.filter(x => x.type === 'Toggle').map(x => x.props.label);
@@ -96,7 +96,7 @@ for (const form of Object.keys(FORMS)) {
 
   // A game with no tool name runs under the fallback tool.
   for (const first of [false, true]) {
-    const fallback = first ? 'notproton-fex' : 'notproton-rosetta';
+    const fallback = first ? 'decant-proton-fex' : 'decant-rosetta';
     const { render: P } = panel(emit, form, undefined, { fallback, fexTools: FEX_TOOLS });
     const t = runner(`${form}, unmapped, fallback ${fallback}`);
     const r = walk(P({ details: details('', { strCompatToolName: '' }) }));
@@ -106,9 +106,9 @@ for (const form of Object.keys(FORMS)) {
     failed += t.failed;
   }
 
-  const { render: L } = panel(emit, form, undefined, { fexTools: ['notproton-fex-41069'] });
+  const { render: L } = panel(emit, form, undefined, { fexTools: ['decant-proton-fex-41069'] });
   const tp = runner(`${form}, FEX tool name prefix`);
-  const pr = walk(L({ details: details('', { strCompatToolName: 'notproton-fex' }) }));
+  const pr = walk(L({ details: details('', { strCompatToolName: 'decant-proton-fex' }) }));
   tp.ok(pr.find(x => x.type === 'Dropdown').props.rgOptions.some(o => o.data === 'd3dmetal'),
         'a tool whose name prefixes a FEX tool keeps the Rosetta options');
   failed += tp.failed;
@@ -124,18 +124,18 @@ for (const form of Object.keys(FORMS)) {
   };
   const all = 'WINEDEBUG=-all CX_GRAPHICS_BACKEND=d3dmetal D3DM_ENABLE_METALFX=1 MTL_HUD_ENABLED=1 ' +
               "ROSETTA_ADVERTISE_AVX=0 FEX_X87REDUCEDPRECISION=0 DXMT_CONFIG='a;b' %command% -novid";
-  const r = choose(all, 'notproton-fex');
+  const r = choose(all, 'decant-proton-fex');
   t.ok(r === "WINEDEBUG=-all MTL_HUD_ENABLED=1 FEX_X87REDUCEDPRECISION=0 DXMT_CONFIG='a;b' %command% -novid",
        `picking FEX drops only the D3DMetal and Rosetta entries (${r})`);
-  t.ok(choose(all, 'notproton-rosetta') === null, 'picking a Rosetta tool writes nothing');
-  t.ok(choose('D3DM_lower=1 %command%', 'notproton-fex') === null,
+  t.ok(choose(all, 'decant-rosetta') === null, 'picking a Rosetta tool writes nothing');
+  t.ok(choose('D3DM_lower=1 %command%', 'decant-proton-fex') === null,
        'names the launch script does not forward are left alone');
   for (const o of ['>D3DM_LOG=1 %command%', "X=$'a\\'b D3DM_Y=1 c' %command%",
                    'wrapper <(x) D3DM_Y=1 %command%', 'D3DM_Y=1 \\\n%command%'])
-    t.ok(choose(o, 'notproton-fex') === null, `text the parser does not model is left alone (${o})`);
-  t.ok(choose('CX_GRAPHICS_BACKEND=dxmt %command%', 'notproton-fex') === null,
+    t.ok(choose(o, 'decant-proton-fex') === null, `text the parser does not model is left alone (${o})`);
+  t.ok(choose('CX_GRAPHICS_BACKEND=dxmt %command%', 'decant-proton-fex') === null,
        'another backend is not a reason to write');
-  t.ok(choose('-novid CX_GRAPHICS_BACKEND=d3dmetal', 'notproton-fex') === null,
+  t.ok(choose('-novid CX_GRAPHICS_BACKEND=d3dmetal', 'decant-proton-fex') === null,
        'text after the game, not set before %command%, is left alone');
   failed += t.failed;
 }
@@ -157,8 +157,8 @@ for (const form of Object.keys(FORMS)) {
     t.ok(choose(`${k}=1 %command%`) === '', `${k} is removed`);
   t.ok(choose('WINEMSYNC=1 ROSETTA_ADVERTISE_AVX=1 D3DM_ENABLE_METALFX=1 MTL_HUD_ENABLED=1 %command%') === '',
        'Half-Life 2\'s options are cleared');
-  t.ok(choose('NOTPROTON_FEX_OVERLAY=1 NOTPROTON_ENV_FOO=1 NOTPROTON_HUD=1 %command%') === '',
-       'NotProton\'s own variables and plugin rows are removed');
+  t.ok(choose('DECANT_FEX_OVERLAY=1 DECANT_ENV_FOO=1 DECANT_HUD=1 %command%') === '',
+       'Decant\'s own variables and plugin rows are removed');
   t.ok(choose('WINEMSYNC=1 %command% -novid +map x') === '%command% -novid +map x',
        'the game\'s arguments stay');
   t.ok(choose('WINEMSYNC=1 MY_VAR=1 %command%') === 'MY_VAR=1 %command%', 'other variables stay');
@@ -174,13 +174,13 @@ for (const form of Object.keys(FORMS)) {
 
 for (const form of Object.keys(FORMS)) {
   const f = [
-    { k: 'NOTPROTON_HUD', l: 'Hud', on: '1', cw: ['*'], rq: '/lib/libhud.dylib', ar: 3,
+    { k: 'DECANT_HUD', l: 'Hud', on: '1', cw: ['*'], rq: '/lib/libhud.dylib', ar: 3,
       ev: ['HUD=1', 'HUD_PATH=/a'] },
-    { k: 'NOTPROTON_ENV_HUD_POS', l: 'Pos', on: '1', cw: ['*'], ty: 'choice' },
-    { k: 'NOTPROTON_CXONLY', l: 'Cx', on: '1', rq: '/lib/cx.dylib', ar: 3, ev: ['CX=1'] },
-    { k: 'NOTPROTON_BAD', l: 'Bad', on: '1', cw: ['*'], rq: '/lib/bad.dylib', ar: 0 },
-    { k: 'NOTPROTON_STAGED', l: 'Staged', on: '1', cw: ['*'], ev: ['ST=1'], rn: 1 },
-    { k: 'NOTPROTON_VR', l: 'Vr', on: '1', cw: ['*'], ev: ['VR_CONFIG_PATH=C:\\vr'] },
+    { k: 'DECANT_ENV_HUD_POS', l: 'Pos', on: '1', cw: ['*'], ty: 'choice' },
+    { k: 'DECANT_CXONLY', l: 'Cx', on: '1', rq: '/lib/cx.dylib', ar: 3, ev: ['CX=1'] },
+    { k: 'DECANT_BAD', l: 'Bad', on: '1', cw: ['*'], rq: '/lib/bad.dylib', ar: 0 },
+    { k: 'DECANT_STAGED', l: 'Staged', on: '1', cw: ['*'], ev: ['ST=1'], rn: 1 },
+    { k: 'DECANT_VR', l: 'Vr', on: '1', cw: ['*'], ev: ['VR_CONFIG_PATH=C:\\vr'] },
   ];
   const globals = { document: { documentElement: { lang: 'en' } },
                     MSCXLive: { s: 0, r: {}, f, v: [], m: ['fexmac'] } };
@@ -191,39 +191,39 @@ for (const form of Object.keys(FORMS)) {
     pick(details(opts), tool);
     return written.length ? written[written.length - 1].opts : null;
   };
-  t.ok(choose('NOTPROTON_HUD=1 NOTPROTON_ENV_HUD_POS=tl %command%')
+  t.ok(choose('DECANT_HUD=1 DECANT_ENV_HUD_POS=tl %command%')
        === '/usr/bin/env NOTPROTON_PLUGIN_LIBS=/lib/libhud.dylib HUD=1 HUD_PATH=/a HUD_POS=tl %command%',
        'a plugin saved for CrossOver is carried over in the shared form');
-  t.ok(choose('NOTPROTON_CXONLY=1 %command%') === '', 'one that is not for the tool is dropped');
+  t.ok(choose('DECANT_CXONLY=1 %command%') === '', 'one that is not for the tool is dropped');
   f[0].pd = 2;
   f[0].de = 2;
-  t.ok(choose('NOTPROTON_HUD=0 WINEMSYNC=1 %command%') === 'NOTPROTON_HUD=0 %command%',
+  t.ok(choose('DECANT_HUD=0 WINEMSYNC=1 %command%') === 'DECANT_HUD=0 %command%',
        'a row on by default that the game turned off stays off');
-  t.ok(choose('NOTPROTON_ENV_HUD_POS=0 %command%') === '/usr/bin/env HUD_POS=0 %command%',
+  t.ok(choose('DECANT_ENV_HUD_POS=0 %command%') === '/usr/bin/env HUD_POS=0 %command%',
        'which a row holding a value doesn\'t count as');
   delete f[0].pd;
   delete f[0].de;
-  t.ok(choose('NOTPROTON_BAD=1 %command%') === '', 'and so is one whose dylib is not a Mach-O');
-  t.ok(choose('NOTPROTON_STAGED=1 %command%') === '', 'and one only our runner can deliver');
-  t.ok(choose('/usr/bin/env HUD_PATH=/b NOTPROTON_HUD=1 %command%')
+  t.ok(choose('DECANT_BAD=1 %command%') === '', 'and so is one whose dylib is not a Mach-O');
+  t.ok(choose('DECANT_STAGED=1 %command%') === '', 'and one only our runner can deliver');
+  t.ok(choose('/usr/bin/env HUD_PATH=/b DECANT_HUD=1 %command%')
        === '/usr/bin/env NOTPROTON_PLUGIN_LIBS=/lib/libhud.dylib HUD=1 HUD_PATH=/b:/a %command%',
        'a *_PATH variable gets the plugin\'s entry added to it');
-  t.ok(choose("/usr/bin/env VR_CONFIG_PATH='C:\\vr' NOTPROTON_VR=1 %command%")
+  t.ok(choose("/usr/bin/env VR_CONFIG_PATH='C:\\vr' DECANT_VR=1 %command%")
        === "/usr/bin/env VR_CONFIG_PATH='C:\\vr' %command%",
        'a drive path already there is not added a second time');
-  t.ok(choose('NOTPROTON_HUD=0 %command%') === '', 'a plugin switched off is not carried');
-  t.ok(choose('HUD_POS=br NOTPROTON_ENV_HUD_POS=tl %command%') === 'HUD_POS=br %command%',
+  t.ok(choose('DECANT_HUD=0 %command%') === '', 'a plugin switched off is not carried');
+  t.ok(choose('HUD_POS=br DECANT_ENV_HUD_POS=tl %command%') === 'HUD_POS=br %command%',
        'a value already saved under its own name wins');
   failed += t.failed;
 }
 
 for (const form of Object.keys(FORMS)) {
   const P = JSON.stringify([
-    { k: 'NOTPROTON_VR', l: 'Vr', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_VR', l: 'Vr', on: '1', off: '', dep: '', d: '', cw: ['*'],
       ev: ['VR_CONFIG_PATH=C:\\ProgramData\\xrizer'] },
-    { k: 'NOTPROTON_VR2', l: 'Vr2', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_VR2', l: 'Vr2', on: '1', off: '', dep: '', d: '', cw: ['*'],
       ev: ['VR_CONFIG_PATH=C:\\a;D:\\b'] },
-    { k: 'NOTPROTON_LAYER', l: 'Layer', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_LAYER', l: 'Layer', on: '1', off: '', dep: '', d: '', cw: ['*'],
       ev: ['VK_LAYER_PATH=/new'] },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render, written } = panel(emit, form, liveList(P, ['fexmac']), { feats: P });
@@ -266,11 +266,11 @@ for (const form of Object.keys(FORMS)) {
   const globals = { document: { documentElement: { lang: 'en' } },
                     appDetailsStore: { GetAppDetails: id => id === 287700 ? details(opts) : undefined } };
   const { toolQuery, written } = panel(emit, 'statement', globals,
-                                       { fallback: 'notproton-fex', fexTools: FEX_TOOLS });
+                                       { fallback: 'decant-proton-fex', fexTools: FEX_TOOLS });
   const t = runner('statement, the new tool picker');
-  const data = { default_tool_identifier: 'notproton-fex',
-                 aliases: [{ alias: 'np-latest', current_tool_name: 'notproton-fex' },
-                           { alias: 'np-rosetta', current_tool_name: 'notproton-rosetta' }] };
+  const data = { default_tool_identifier: 'decant-proton-fex',
+                 aliases: [{ alias: 'np-latest', current_tool_name: 'decant-proton-fex' },
+                           { alias: 'np-rosetta', current_tool_name: 'decant-rosetta' }] };
   const choose = (value, id = 287700, d = data) => {
     const saved = [];
     written.length = 0;
@@ -278,25 +278,25 @@ for (const form of Object.keys(FORMS)) {
     set(value);
     return { query, saved, opts: written.length ? written[written.length - 1].opts : null };
   };
-  let r = choose('notproton-fex');
-  t.ok(r.saved[0] === 'notproton-fex' && r.query.data === data, 'the query and the pick still reach Steam');
+  let r = choose('decant-proton-fex');
+  t.ok(r.saved[0] === 'decant-proton-fex' && r.query.data === data, 'the query and the pick still reach Steam');
   t.ok(r.opts === 'MTL_HUD_ENABLED=1 %command%', `picking FEX drops the D3DMetal entry (${r.opts})`);
   t.ok(choose('').opts === 'MTL_HUD_ENABLED=1 %command%', 'the default entry counts as the default tool');
   t.ok(choose('', 287700, { ...data, default_tool_identifier: '' }).opts === 'MTL_HUD_ENABLED=1 %command%',
        'with no default saved, the default entry counts as the fallback tool');
-  t.ok(choose('', 287700, { ...data, default_tool_identifier: 'notproton-rosetta' }).opts === null,
+  t.ok(choose('', 287700, { ...data, default_tool_identifier: 'decant-rosetta' }).opts === null,
        'a Rosetta default wins over a FEX fallback');
   t.ok(choose('np-latest').opts === 'MTL_HUD_ENABLED=1 %command%', 'an alias counts as its current tool');
   t.ok(choose('np-rosetta').opts === null, 'an alias for a Rosetta tool writes nothing');
-  t.ok(choose('notproton-rosetta').opts === null, 'picking a Rosetta tool writes nothing');
-  r = choose('notproton-fex', null);
-  t.ok(r.saved[0] === 'notproton-fex' && r.opts === null, 'the settings page picker has no game to edit');
-  t.ok(choose('notproton-fex', 4000).opts === null, 'a game with no loaded details is left alone');
-  t.ok(choose('notproton-fex', 287700, null).opts === null, 'a picker with no tool list writes nothing');
+  t.ok(choose('decant-rosetta').opts === null, 'picking a Rosetta tool writes nothing');
+  r = choose('decant-proton-fex', null);
+  t.ok(r.saved[0] === 'decant-proton-fex' && r.opts === null, 'the settings page picker has no game to edit');
+  t.ok(choose('decant-proton-fex', 4000).opts === null, 'a game with no loaded details is left alone');
+  t.ok(choose('decant-proton-fex', 287700, null).opts === null, 'a picker with no tool list writes nothing');
   failed += t.failed;
 }
 for (const form of Object.keys(FORMS)) {
-  const tool = 'notproton-fex-41428';
+  const tool = 'decant-proton-fex-41428';
   const globals = { document: { documentElement: { lang: 'en' } },
                     MSCXBuilds: [{ id: tool, build: '27.0.0.41428-fex', runner: 'fex', label: 'X',
                                    override: null, dm: 1 }] };
@@ -320,7 +320,7 @@ for (const form of Object.keys(FORMS)) {
 }
 
 for (const form of Object.keys(FORMS)) {
-  const tool = 'notproton-fex-41428', old = 'notproton-fex-41303';
+  const tool = 'decant-proton-fex-41428', old = 'decant-proton-fex-41303';
   const globals = { document: { documentElement: { lang: 'en' } },
                     MSCXBuilds: [{ id: tool, build: '27.0.0.41428-fex', runner: 'fex', label: 'X', override: null, dm: 1, xa: 1 },
                                  { id: old, build: '27.0.0.41303-fex', runner: 'fex', label: 'Y', override: null }] };

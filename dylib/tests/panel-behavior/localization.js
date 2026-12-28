@@ -56,12 +56,12 @@ for (const form of Object.keys(FORMS)) {
       sn.filter(n => n.type === 'Button')[2].props.onClick();
       assert.equal(S.dialogs.at(-1).strTitle, 'C');
       const feats = panel(emit, form, globals, {
-        ready: '{"NOTPROTON_X":0}', feats: '[{k:"NOTPROTON_X",l:"X",on:"1",off:"",dep:"",d:""}]' });
+        ready: '{"DECANT_X":0}', feats: '[{k:"DECANT_X",l:"X",on:"1",off:"",dep:"",d:""}]' });
       const fnodes = walk(feats.render({ details: details('') }));
       assert(fnodes.some(n => n.props.label === t('Developer', '开发者', 'Developer')));
       assert(fnodes.some(n => n.props.label === 'X' + t(' (Not Installed)', ' (未安装)', ' (Not Installed)')));
       raw.props.onChange(true);
-      assert.equal(written.at(-1).opts, 'NOTPROTON_RAW_CONTROLLERS=1 CX_GRAPHICS_BACKEND=dxmt %command%');
+      assert.equal(written.at(-1).opts, 'DECANT_RAW_CONTROLLERS=1 CX_GRAPHICS_BACKEND=dxmt %command%');
       const hud = nodes.find(n => n.props.label === t('Metal HUD', 'Metal 性能监视器', 'Metal HUD'));
       hud.props.onChange(true);
       assert.equal(written.at(-1).opts, 'MTL_HUD_ENABLED=1 CX_GRAPHICS_BACKEND=dxmt %command%');

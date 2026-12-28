@@ -61,13 +61,13 @@ static char *np_launch_shell(const char *cmd, const char *shell, int max, const 
 }
 
 static size_t np_key_len(const char *p) {
-    const char *at = p + 10, *v;
+    const char *at = p + 7, *v;
 
-    if (strncmp(p, "NOTPROTON_", 10) != 0)
+    if (strncmp(p, "DECANT_", 7) != 0)
         return 0;
     while ((*at >= 'A' && *at <= 'Z') || (*at >= '0' && *at <= '9') || *at == '_')
         at++;
-    if (at == p + 10 || *at != '=')
+    if (at == p + 7 || *at != '=')
         return 0;
     v = ++at;
     if (*v == '\'') {
@@ -133,7 +133,7 @@ static int np_hook_parse_shell(const char *cmd, void *argv, int max, const char 
     if (wrapped)
         NP_LOG("[launch] handed to %s: %s", shell ? shell : "/bin/sh -c", picked ? picked : cmd);
     else if ((wrapped = np_drop_keys(cmd, max, rest)))
-        NP_LOG("[launch] dropped NOTPROTON_ options before %s", wrapped);
+        NP_LOG("[launch] dropped DECANT_ options before %s", wrapped);
 
     int rc = orig_parse_shell(wrapped ? wrapped : cmd, argv, max, rest);
     free(wrapped);
@@ -214,8 +214,8 @@ np_patch_entry_t *np_hooks_launch_defs(void) {
 }
 
 void np_hooks_launch_install(const struct mach_header_64 *mh, intptr_t slide) {
-    if (np_hooks_env_lists_label("NOTPROTON_DISABLE", "launch")) {
-        NP_WARN("[launch] DISABLED via NOTPROTON_DISABLE, launches keep running "
+    if (np_hooks_env_lists_label("DECANT_DISABLE", "launch")) {
+        NP_WARN("[launch] DISABLED via DECANT_DISABLE, launches keep running "
                 "without a shell");
         return;
     }

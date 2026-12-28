@@ -129,7 +129,7 @@ void np_hooks_access_install(void) {
     atomic_store(&g_post.settled, post);
     if (ax && post) return;
 
-    if (!g_ask_queue) g_ask_queue = dispatch_queue_create("notproton.access", DISPATCH_QUEUE_SERIAL);
+    if (!g_ask_queue) g_ask_queue = dispatch_queue_create("decant.access", DISPATCH_QUEUE_SERIAL);
     for (int h = 0; h < H_COUNT; h++) {
         if (atomic_load(&g_hooks[h].perm->settled) || g_hooks[h].orig) continue;
         void *image = dlopen(g_hooks[h].image, RTLD_LAZY);

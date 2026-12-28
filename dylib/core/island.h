@@ -1,5 +1,5 @@
-#ifndef NOTPROTON_CORE_ISLAND_H
-#define NOTPROTON_CORE_ISLAND_H
+#ifndef DECANT_CORE_ISLAND_H
+#define DECANT_CORE_ISLAND_H
 
 #include <mach-o/loader.h>
 #include <stddef.h>
@@ -23,4 +23,4 @@ uintptr_t np_stub_slot(const uint32_t *stub, uintptr_t pc);
 // Returns how many places load `slot` without going through the stub.
 size_t np_direct_slot_loads(const struct mach_header_64 *mh, intptr_t slide, uintptr_t slot);
 
-#endif // NOTPROTON_CORE_ISLAND_H
+#endif // DECANT_CORE_ISLAND_H

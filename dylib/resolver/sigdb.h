@@ -1,6 +1,6 @@
 // Signature database loader
-#ifndef NOTPROTON_RESOLVER_SIGDB_H
-#define NOTPROTON_RESOLVER_SIGDB_H
+#ifndef DECANT_RESOLVER_SIGDB_H
+#define DECANT_RESOLVER_SIGDB_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -32,4 +32,4 @@ typedef struct {
 int  np_load_profile(const char *path, np_sigdb_t *out);
 void np_free_profile(np_sigdb_t *p);
 
-#endif // NOTPROTON_RESOLVER_SIGDB_H
+#endif // DECANT_RESOLVER_SIGDB_H

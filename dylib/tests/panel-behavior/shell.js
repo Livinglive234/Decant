@@ -12,15 +12,15 @@ if (!emit || !probe) { console.error('usage: shell.js <emit> <probe>'); process.
 const TOGGLES = {
   'Metal HUD': 'MTL_HUD_ENABLED',
   'MSync': 'WINEMSYNC',
-  'High Resolution': 'NOTPROTON_RETINA',
+  'High Resolution': 'DECANT_RETINA',
   'Advertise AVX2 to Rosetta': 'ROSETTA_ADVERTISE_AVX',
-  'Let Games Read Controllers Directly (May break Steam Input. Not recommended)': 'NOTPROTON_RAW_CONTROLLERS',
-  'Disable hidraw': 'NOTPROTON_DISABLE_HIDRAW',
+  'Let Games Read Controllers Directly (May break Steam Input. Not recommended)': 'DECANT_RAW_CONTROLLERS',
+  'Disable hidraw': 'DECANT_DISABLE_HIDRAW',
 };
 const ON_UNLESS_0 = { ROSETTA_ADVERTISE_AVX: true };
 const PANEL_KEYS = ['CX_GRAPHICS_BACKEND', 'MTL_HUD_ENABLED', 'D3DM_ENABLE_METALFX', 'DXMT_ENABLE_NVEXT',
-  'DXMT_METALFX_SPATIAL_SWAPCHAIN', 'DXMT_CONFIG', 'ROSETTA_ADVERTISE_AVX', 'WINEMSYNC', 'NOTPROTON_RETINA',
-  'NOTPROTON_RAW_CONTROLLERS', 'NOTPROTON_DISABLE_HIDRAW'];
+  'DXMT_METALFX_SPATIAL_SWAPCHAIN', 'DXMT_CONFIG', 'ROSETTA_ADVERTISE_AVX', 'WINEMSYNC', 'DECANT_RETINA',
+  'DECANT_RAW_CONTROLLERS', 'DECANT_DISABLE_HIDRAW'];
 const OTHER_KEYS = ['WINEDEBUG', 'DXVK_HUD', 'FOO', 'SteamAppId', 'STEAM_COMPAT_DATA_PATH'];
 
 const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'np-shell-')));
@@ -118,8 +118,8 @@ const ACTIONS = [
     want: (v0, v1) => v1.toggles.WINEMSYNC.props.checked === !v0.toggles.WINEMSYNC.props.checked },
   { name: 'AVX2', run: v => v.toggles.ROSETTA_ADVERTISE_AVX.props.onChange(!v.toggles.ROSETTA_ADVERTISE_AVX.props.checked),
     want: (v0, v1) => v1.toggles.ROSETTA_ADVERTISE_AVX.props.checked === !v0.toggles.ROSETTA_ADVERTISE_AVX.props.checked },
-  { name: 'raw controllers', run: v => v.toggles.NOTPROTON_RAW_CONTROLLERS.props.onChange(!v.toggles.NOTPROTON_RAW_CONTROLLERS.props.checked),
-    want: (v0, v1) => v1.toggles.NOTPROTON_RAW_CONTROLLERS.props.checked === !v0.toggles.NOTPROTON_RAW_CONTROLLERS.props.checked },
+  { name: 'raw controllers', run: v => v.toggles.DECANT_RAW_CONTROLLERS.props.onChange(!v.toggles.DECANT_RAW_CONTROLLERS.props.checked),
+    want: (v0, v1) => v1.toggles.DECANT_RAW_CONTROLLERS.props.checked === !v0.toggles.DECANT_RAW_CONTROLLERS.props.checked },
   { name: 'backend dxvk', run: v => v.backend.props.onChange({ data: 'dxvk' }),
     want: (v0, v1) => v1.backend.props.selectedOption === 'dxvk' },
   { name: 'backend automatic', run: v => v.backend.props.onChange({ data: '' }),

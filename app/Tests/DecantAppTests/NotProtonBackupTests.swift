@@ -1,0 +1,76 @@
+import Foundation
+import Testing
+@testable import DecantApp
+
+@Suite("Setting NotProton aside and putting it back")
+struct NotProtonBackupTests {
+    private let fm = FileManager.default
+
+    private func write(_ text: String, _ url: URL) throws {
+        try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: url)
+    }
+
+    private func text(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
+    private func exists(_ url: URL) -> Bool { fm.fileExists(atPath: url.path(percentEncoded: false)) }
+
+    private func places() throws -> NotProtonBackup.Places {
+        let root = fm.temporaryDirectory.appending(path: "np-backup-\(UUID().uuidString)")
+        var places = NotProtonBackup.Places()
+        places.support = root.appending(path: "decant")
+        places.legacySupport = root.appending(path: "notproton")
+        places.config = root.appending(path: "config/decant")
+        places.legacyConfig = root.appending(path: "config/notproton")
+        places.compatTools = root.appending(path: "compatibilitytools.d")
+        places.steamConfig = root.appending(path: "config.vdf")
+        places.prefixFolders = [root.appending(path: "compatdata")]
+        places.applications = [root.appending(path: "Applications")]
+        places.backup = root.appending(path: "backup")
+        try write("1.3.3", places.legacySupport.appending(path: "dylib.version"))
+        try write("db", places.legacySupport.appending(path: "database/cxfixes.xml"))
+        try write("run", places.compatTools.appending(path: "notproton-26.3/run"))
+        try write("\"name\" \"notproton-26.3\"", places.steamConfig)
+        try write("save", places.prefixFolders[0].appending(path: "1/pfx/save"))
+        try write("", places.prefixFolders[0].appending(path: "1/.notproton-seeded"))
+        try write("app", places.applications[0].appending(path: "NotProton.app/app"))
+        return places
+    }
+
+    @Test("Everything of NotProton's moves aside and comes back as it was")
+    func roundTrip() throws {
+        let places = try places()
+        let app = places.applications[0].appending(path: "NotProton.app")
+        let prefix = places.prefixFolders[0].appending(path: "1")
+        #expect(NotProtonBackup.needed(places))
+        var detached = false
+        try NotProtonBackup.setAside(places) { detached = true }
+
+        #expect(detached)
+        #expect(!exists(app))
+        #expect(!exists(places.legacySupport))
+        #expect(!exists(places.compatTools.appending(path: "notproton-26.3")))
+        #expect(text(places.support.appending(path: "database/cxfixes.xml")) == "db")
+        #expect(text(places.steamConfig) == "\"name\" \"decant-proton-26.3\"")
+        #expect(exists(prefix.appending(path: ".decant-seeded")))
+        #expect(!NotProtonBackup.needed(places))
+
+        try write("changed", prefix.appending(path: "pfx/save"))
+        #expect(try NotProtonBackup.putBack(places)?.lastPathComponent == "NotProton.app")
+        #expect(exists(app))
+        #expect(text(places.legacySupport.appending(path: "dylib.version")) == "1.3.3")
+        #expect(text(places.compatTools.appending(path: "notproton-26.3/run")) == "run")
+        #expect(text(places.steamConfig) == "\"name\" \"notproton-26.3\"")
+        #expect(text(prefix.appending(path: "pfx/save")) == "save")
+        #expect(exists(prefix.appending(path: ".notproton-seeded")))
+        #expect(!NotProtonBackup.available(places))
+    }
+
+    @Test("A Mac without NotProton gets no backup")
+    func nothingToSave() throws {
+        var places = try places()
+        places.legacySupport = places.legacySupport.appending(path: "none")
+        places.applications = []
+        try NotProtonBackup.setAside(places) {}
+        #expect(!NotProtonBackup.available(places))
+    }
+}

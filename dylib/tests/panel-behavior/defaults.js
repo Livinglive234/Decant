@@ -4,7 +4,7 @@ const { panel, walk, details, runner, liveList, FORMS } = require('./harness');
 const emit = process.argv[2];
 if (!emit) { console.error('usage: defaults.js <emit>'); process.exit(2); }
 
-const FEX_TOOLS = ['notproton-fex'];
+const FEX_TOOLS = ['decant-proton-fex'];
 const AVX = 'Advertise AVX2 to Rosetta';
 const X87 = 'Reduced x87 Precision (Reducing precision improves game performance, is enabled by default in CrossOver Preview)';
 const SAVED = {
@@ -54,10 +54,10 @@ function connect(g, h, reply = () => OK) {
 }
 
 const BUILDS = [
-  { id: 'notproton-26.1', build: '26.1', runner: 'rosetta', label: 'CrossOver 26.1', override: null },
-  { id: 'notproton-26.1-fex', build: '26.1', runner: 'fex', label: 'CrossOver 26.1 (FEX)',
+  { id: 'decant-26.1', build: '26.1', runner: 'rosetta', label: 'CrossOver 26.1', override: null },
+  { id: 'decant-26.1-fex', build: '26.1', runner: 'fex', label: 'CrossOver 26.1 (FEX)',
     override: { WINEMSYNC: '0' } },
-  { id: 'notproton-25.0', build: '25.0', runner: 'rosetta', label: 'CrossOver 25', override: null },
+  { id: 'decant-proton-25.0', build: '25.0', runner: 'rosetta', label: 'CrossOver 25', override: null },
 ];
 
 const settingsRow = (ns, re) => ns.find(x => x.type === 'Field' && re.test(x.props.label) &&
@@ -103,24 +103,24 @@ function defaultToolCases(form) {
   const kind = ns => (row(ns, X87) ? 1 : 0);
   const told = (g, tool) => g.dispatchEvent(new CustomEvent('mscxdefaulttool', { detail: tool }));
 
-  let o = openPage(form, BUILDS, { tool: 'notproton-25.0' });
-  t.ok(ver(o.r()) === 'notproton-25.0' && kind(o.r()) === 0, 'opens on the default tool');
-  o = openPage(form, BUILDS, { tool: 'notproton-26.1-fex' });
-  t.ok(ver(o.r()) === 'notproton-26.1-fex' && kind(o.r()) === 1, 'a FEX default tool opens on FEX');
+  let o = openPage(form, BUILDS, { tool: 'decant-proton-25.0' });
+  t.ok(ver(o.r()) === 'decant-proton-25.0' && kind(o.r()) === 0, 'opens on the default tool');
+  o = openPage(form, BUILDS, { tool: 'decant-26.1-fex' });
+  t.ok(ver(o.r()) === 'decant-26.1-fex' && kind(o.r()) === 1, 'a FEX default tool opens on FEX');
   o = openPage(form, BUILDS, { tool: 'proton_9' });
-  t.ok(ver(o.r()) === 'notproton-26.1', 'a default that is not CrossOver opens on the first version');
+  t.ok(ver(o.r()) === 'decant-26.1', 'a default that is not CrossOver opens on the first version');
   o = openPage(form, BUILDS);
-  t.ok(ver(o.r()) === 'notproton-26.1', 'so does no default at all');
+  t.ok(ver(o.r()) === 'decant-26.1', 'so does no default at all');
 
-  o = openPage(form, BUILDS, { tool: 'notproton-26.1' });
+  o = openPage(form, BUILDS, { tool: 'decant-26.1' });
   o.r();
-  told(o.g, 'notproton-26.1-fex');
-  t.ok(ver(o.r()) === 'notproton-26.1-fex' && kind(o.r()) === 1, 'changing the default tool above follows along');
+  told(o.g, 'decant-26.1-fex');
+  t.ok(ver(o.r()) === 'decant-26.1-fex' && kind(o.r()) === 1, 'changing the default tool above follows along');
   told(o.g, 'proton_9');
-  t.ok(ver(o.r()) === 'notproton-26.1-fex', 'and a tool that is not CrossOver leaves it where it is');
+  t.ok(ver(o.r()) === 'decant-26.1-fex', 'and a tool that is not CrossOver leaves it where it is');
   o.h.unmount();
-  told(o.g, 'notproton-25.0');
-  t.ok(ver(o.r()) === 'notproton-26.1-fex', 'a page that has gone stops listening');
+  told(o.g, 'decant-proton-25.0');
+  t.ok(ver(o.r()) === 'decant-26.1-fex', 'a page that has gone stops listening');
   return t.failed;
 }
 
@@ -131,12 +131,12 @@ async function showAllCases(form) {
   let { g, sent, r } = openPage(form, BUILDS);
   t.ok(row(r(), label) && row(r(), label).props.checked === false, 'off by default');
   const secs = r().filter(x => x.type === 'Section').map(x => x.props.label);
-  t.ok(secs.indexOf('NotProton') >= 0 && secs.indexOf('NotProton') === secs.length - 1
-       && secs.indexOf('Miscellaneous') < secs.indexOf('NotProton'),
+  t.ok(secs.indexOf('Decant') >= 0 && secs.indexOf('Decant') === secs.length - 1
+       && secs.indexOf('Miscellaneous') < secs.indexOf('Decant'),
        `in its own section after the default compatibility settings (${secs.join(', ')})`);
   row(r(), label).props.onChange(true);
   await settle(); await settle();
-  t.ok(sent.length === 1 && sent[0].route === 'NotProton.SetShowAllPlugins#1' && sent[0].appid === 1,
+  t.ok(sent.length === 1 && sent[0].route === 'Decant.SetShowAllPlugins#1' && sent[0].appid === 1,
        `on sends 1 (${JSON.stringify(sent)})`);
   t.ok(g.MSCXShowAllPlugins === true && row(r(), label).props.checked === true, 'and shows as on');
   row(r(), label).props.onChange(false);
@@ -159,52 +159,52 @@ async function pluginDefaultCases(form) {
   const rows = (ns, l) => { const s = sec(ns, l); return s ? [].concat(s.props.children).map(x => x.props.label) : []; };
   let { g, sent, r } = openPage(form, BUILDS);
   t.ok(!sec(r(), WIN) && !sec(r(), MAC), 'no plugins, no sections');
-  const live = f => ({ s: 0, h: 0, r: { NOTPROTON_OFF: 0 }, f, v: [], x: {}, y: {}, m: [], e: [], en: 0 });
+  const live = f => ({ s: 0, h: 0, r: { DECANT_OFF: 0 }, f, v: [], x: {}, y: {}, m: [], e: [], en: 0 });
   g.MSCXLive = live([
-    { k: 'NOTPROTON_W', l: 'Windows', on: '1', off: '', dep: '', d: 'For Windows', gr: 'Group', de: 1 },
-    { k: 'NOTPROTON_BOTH', l: 'Both', on: '1', off: '', dep: '', d: '', cw: ['rosetta', 'native'], rq: '/x.dylib', pd: 2, de: 3 },
-    { k: 'NOTPROTON_ALL', l: 'All', on: '1', off: '', dep: '', d: '', cw: ['*'], rq: '/x.dylib', de: 3 },
-    { k: 'NOTPROTON_MACRES', l: 'Mac reserved', on: '1', off: '', dep: '', d: '', cw: ['native'], rq: '/x.dylib',
+    { k: 'DECANT_W', l: 'Windows', on: '1', off: '', dep: '', d: 'For Windows', gr: 'Group', de: 1 },
+    { k: 'DECANT_BOTH', l: 'Both', on: '1', off: '', dep: '', d: '', cw: ['rosetta', 'native'], rq: '/x.dylib', pd: 2, de: 3 },
+    { k: 'DECANT_ALL', l: 'All', on: '1', off: '', dep: '', d: '', cw: ['*'], rq: '/x.dylib', de: 3 },
+    { k: 'DECANT_MACRES', l: 'Mac reserved', on: '1', off: '', dep: '', d: '', cw: ['native'], rq: '/x.dylib',
       ev: ['DYLD_FALLBACK_LIBRARY_PATH=/l'] },
-    { k: 'NOTPROTON_MACRN', l: 'Mac staged', on: '1', off: '', dep: '', d: '', cw: ['native'], rq: '/x.dylib', rn: 1 },
-    { k: 'NOTPROTON_CHILD', l: 'Child', on: '1', off: '', dep: 'NOTPROTON_W', d: '', de: 1 },
-    { k: 'NOTPROTON_MACKID', l: 'Mac kid', on: '1', off: '', dep: 'NOTPROTON_MACRES', d: '', ev: ['K=1'], de: 2 },
-    { k: 'NOTPROTON_PICK', l: 'Pick', on: '1', off: '', dep: '', d: '', ty: 'choice', ch: [] },
-    { k: 'NOTPROTON_ZERO', l: 'Zero', on: '0', off: '', dep: '', d: '' },
-    { k: 'NOTPROTON_OFF', l: 'Missing', on: '1', off: '', dep: '', d: '', de: 1 },
+    { k: 'DECANT_MACRN', l: 'Mac staged', on: '1', off: '', dep: '', d: '', cw: ['native'], rq: '/x.dylib', rn: 1 },
+    { k: 'DECANT_CHILD', l: 'Child', on: '1', off: '', dep: 'DECANT_W', d: '', de: 1 },
+    { k: 'DECANT_MACKID', l: 'Mac kid', on: '1', off: '', dep: 'DECANT_MACRES', d: '', ev: ['K=1'], de: 2 },
+    { k: 'DECANT_PICK', l: 'Pick', on: '1', off: '', dep: '', d: '', ty: 'choice', ch: [] },
+    { k: 'DECANT_ZERO', l: 'Zero', on: '0', off: '', dep: '', d: '' },
+    { k: 'DECANT_OFF', l: 'Missing', on: '1', off: '', dep: '', d: '', de: 1 },
   ]);
   t.ok(rows(r(), WIN).join('|') === 'Windows|Both|All|Child', `rows the dylib marks for Windows games are offered there (${rows(r(), WIN).join('|')})`);
   t.ok(rows(r(), MAC).join('|') === 'Both|All|Mac kid', `and the ones it marks for macOS games there (${rows(r(), MAC).join('|')})`);
   const secs = r().filter(x => x.type === 'Section').map(x => x.props.label);
-  t.ok(secs.indexOf('Miscellaneous') >= 0 && secs.indexOf('Miscellaneous') < secs.indexOf('NotProton')
-       && secs.indexOf('NotProton') + 1 === secs.indexOf(WIN) && secs.indexOf(WIN) < secs.indexOf(MAC),
-       `after the default compatibility settings, right under NotProton (${secs.join(', ')})`);
+  t.ok(secs.indexOf('Miscellaneous') >= 0 && secs.indexOf('Miscellaneous') < secs.indexOf('Decant')
+       && secs.indexOf('Decant') + 1 === secs.indexOf(WIN) && secs.indexOf(WIN) < secs.indexOf(MAC),
+       `after the default compatibility settings, right under Decant (${secs.join(', ')})`);
   const tog = (l, name) => [].concat(sec(r(), l).props.children).find(x => x.props.label === name);
   t.ok(tog(WIN, 'Windows').props.description === 'Group', 'a row is described by its group');
   t.ok(tog(WIN, 'Child').props.indentLevel === 1, 'a sub-option sits under its parent');
   t.ok(tog(WIN, 'Both').props.checked === false && tog(MAC, 'Both').props.checked === true, 'each section shows its own bit');
   tog(WIN, 'Both').props.onChange(true);
   await settle(); await settle();
-  t.ok(sent.length === 1 && sent[0].route === 'NotProton.SetPluginDefault#1' && sent[0].appid === 3
-       && sent[0].text === 'NOTPROTON_BOTH', `turning it on for Windows keeps macOS (${JSON.stringify(sent)})`);
+  t.ok(sent.length === 1 && sent[0].route === 'Decant.SetPluginDefault#1' && sent[0].appid === 3
+       && sent[0].text === 'DECANT_BOTH', `turning it on for Windows keeps macOS (${JSON.stringify(sent)})`);
   t.ok(tog(WIN, 'Both').props.checked === true, 'and shows as on');
   tog(MAC, 'Both').props.onChange(false);
   await settle(); await settle();
   t.ok(sent[1] && sent[1].appid === 1, 'turning macOS off keeps Windows');
 
-  g.MSCXLive = Object.assign(live([{ k: 'NOTPROTON_OFF', l: 'Missing', on: '1', off: '', dep: '', d: '', pd: 1 }]),
-                              { o: [['NOTPROTON_GONE', 3]] });
+  g.MSCXLive = Object.assign(live([{ k: 'DECANT_OFF', l: 'Missing', on: '1', off: '', dep: '', d: '', pd: 1 }]),
+                              { o: [['DECANT_GONE', 3]] });
   delete g.MSCXPluginDefaults;
-  t.ok(rows(r(), WIN).join('|') === 'NOTPROTON_GONE (Not Installed)|Missing (Not Installed)',
+  t.ok(rows(r(), WIN).join('|') === 'DECANT_GONE (Not Installed)|Missing (Not Installed)',
        `a removed plugin or one missing its files still shows while it is on (${rows(r(), WIN).join('|')})`);
-  t.ok(rows(r(), MAC).join('|') === 'NOTPROTON_GONE (Not Installed)', 'in the sections it is on for');
+  t.ok(rows(r(), MAC).join('|') === 'DECANT_GONE (Not Installed)', 'in the sections it is on for');
   sent.length = 0;
-  tog(WIN, 'NOTPROTON_GONE (Not Installed)').props.onChange(false);
+  tog(WIN, 'DECANT_GONE (Not Installed)').props.onChange(false);
   await settle(); await settle();
-  t.ok(sent[0] && sent[0].appid === 2 && sent[0].text === 'NOTPROTON_GONE', 'and can be turned off there');
+  t.ok(sent[0] && sent[0].appid === 2 && sent[0].text === 'DECANT_GONE', 'and can be turned off there');
   t.ok(rows(r(), WIN).join('|') === 'Missing (Not Installed)', 'after which it goes');
   ({ g, sent, r } = openPage(form, BUILDS, { reply: () => REFUSED }));
-  g.MSCXLive = live([{ k: 'NOTPROTON_W', l: 'Windows', on: '1', off: '', dep: '', d: '', de: 1 }]);
+  g.MSCXLive = live([{ k: 'DECANT_W', l: 'Windows', on: '1', off: '', dep: '', d: '', de: 1 }]);
   tog(WIN, 'Windows').props.onChange(true);
   await settle(); await settle();
   t.ok(sent.length === 1 && tog(WIN, 'Windows').props.checked === false, 'refused stays off');
@@ -219,22 +219,22 @@ async function refusedCases(form) {
   let { g, r } = openPage(form, BUILDS);
   t.ok(!bad(), 'nothing refused, no row');
   const live = (e, en) => ({ s: 0, h: 0, r: {}, f: [], v: [], x: {}, y: {}, m: [], e, en });
-  g.MSCXLive = live([{ s: 'NOTPROTON_A', c: 'unknown-field:wibble' }], 1);
+  g.MSCXLive = live([{ s: 'DECANT_A', c: 'unknown-field:wibble' }], 1);
   t.ok(bad() && bad().props.label === 'A plugin was not loaded'
-       && lines().join('|') === 'NOTPROTON_A: \u201cwibble\u201d is not a field that this version of NotProton recognizes',
+       && lines().join('|') === 'DECANT_A: \u201cwibble\u201d is not a field that this version of Decant recognizes',
        `one refusal (${bad() && lines().join('|')})`);
-  g.MSCXLive = live([{ s: 'NOTPROTON_B', c: 'slider-shape' }, { s: 'NOTPROTON_C', c: 'bad-default' },
-                     { s: '10-x.conf', c: 'no-header' }, { s: 'NOTPROTON_D', c: 'limit' },
-                     { s: 'NOTPROTON_E', c: 'limit' }, { s: 'NOTPROTON_F', c: 'limit:build' },
-                     { s: 'NOTPROTON_G', c: 'row-too-long:env' }, { s: 'NOTPROTON_H', c: 'bad-type:toggle' }], 12);
+  g.MSCXLive = live([{ s: 'DECANT_B', c: 'slider-shape' }, { s: 'DECANT_C', c: 'bad-default' },
+                     { s: '10-x.conf', c: 'no-header' }, { s: 'DECANT_D', c: 'limit' },
+                     { s: 'DECANT_E', c: 'limit' }, { s: 'DECANT_F', c: 'limit:build' },
+                     { s: 'DECANT_G', c: 'row-too-long:env' }, { s: 'DECANT_H', c: 'bad-type:toggle' }], 12);
   t.ok(bad() && bad().props.label === '12 plugins were not loaded' && lines().join('|') === [
-    'NOTPROTON_B: The slider\'s values are invalid', 'NOTPROTON_C: \u201cdefault\u201d has an invalid value',
+    'DECANT_B: The slider\'s values are invalid', 'DECANT_C: \u201cdefault\u201d has an invalid value',
     '10-x.conf: The file doesn\'t start with a header', 'There are too many plugin rows',
-    'NOTPROTON_F: \u201cbuild\u201d is duplicated too many times', 'NOTPROTON_G: The row is too long',
-    'NOTPROTON_H: \u201ctoggle\u201d is not a row type that NotProton supports', 'and 4 more'].join('|'),
+    'DECANT_F: \u201cbuild\u201d is duplicated too many times', 'DECANT_G: The row is too long',
+    'DECANT_H: \u201ctoggle\u201d is not a row type that Decant supports', 'and 4 more'].join('|'),
     `several, one line each (${bad() && lines().join('|')})`);
-  g.MSCXLive = live([{ s: 'NOTPROTON_I', c: "unknown-field:$'x" }], 1);
-  t.ok(bad() && lines().join('|') === 'NOTPROTON_I: \u201c$\'x\u201d is not a field that this version of NotProton recognizes',
+  g.MSCXLive = live([{ s: 'DECANT_I', c: "unknown-field:$'x" }], 1);
+  t.ok(bad() && lines().join('|') === 'DECANT_I: \u201c$\'x\u201d is not a field that this version of Decant recognizes',
        `a $ in a field name is shown as written (${bad() && lines().join('|')})`);
   return t.failed;
 }
@@ -249,7 +249,7 @@ async function fixNoticeCases(form) {
   t.ok(row(r(), mark).props.description.startsWith('By default, a plugin in a game'), 'the plugin alerts setting explains itself');
   row(r(), mark).props.onChange(true);
   await settle(); await settle();
-  t.ok(sent.length === 1 && sent[0].route === 'NotProton.SetFixNotices#1' && sent[0].appid === 2,
+  t.ok(sent.length === 1 && sent[0].route === 'Decant.SetFixNotices#1' && sent[0].appid === 2,
        `hiding the marks sends 2 (${JSON.stringify(sent)})`);
   t.ok(g.MSCXFixNotices === 2 && row(r(), mark).props.checked === true && row(r(), alert).props.checked === false,
        'and only the marks show as hidden');
@@ -293,7 +293,7 @@ function splicedCases(form) {
   r();
   t.ok(JSON.stringify(g.MSCXDefaultsData) === '{"rosetta":{"MTL_HUD_ENABLED":"1"},"fex":{"WINEMSYNC":"1"}}',
        `the page parses the defaults C wrote, without the lines it left out (${JSON.stringify(g.MSCXDefaultsData)})`);
-  t.ok(g.MSCXBuilds.map(b => b.id).join(',') === 'notproton-26.1,notproton-26.1-fex,notproton-empty',
+  t.ok(g.MSCXBuilds.map(b => b.id).join(',') === 'decant-26.1,decant-26.1-fex,decant-empty',
        `and the builds, without the one whose label could break out (${g.MSCXBuilds.map(b => b.id)})`);
   t.ok(g.MSCXBuilds[0].override === null && g.MSCXBuilds[1].override.WINEMSYNC === '0' &&
        JSON.stringify(g.MSCXBuilds[2].override) === '{}' && g.MSCXBuilds[1].runner === 'fex',
@@ -320,24 +320,24 @@ async function buildCases(form) {
   const applyRow = () => settingsRow(h.render(page), /^Apply as defaults for all Rosetta Compatibility Tools$/);
   const apply = () => fieldButton(h.render(page), /^Apply as defaults for all Rosetta Compatibility Tools$/);
   const last = () => sent[sent.length - 1];
-  t.ok(version().props.selectedOption === 'notproton-26.1' && !row(p, X87),
+  t.ok(version().props.selectedOption === 'decant-26.1' && !row(p, X87),
        'the page opens on the first installed version and its runner');
-  t.ok(version().props.rgOptions.map(o => o.data).join(',') === 'notproton-26.1,notproton-26.1-fex,notproton-25.0',
+  t.ok(version().props.rgOptions.map(o => o.data).join(',') === 'decant-26.1,decant-26.1-fex,decant-proton-25.0',
        `version lists every build and nothing else (${version().props.rgOptions.map(o => o.label)})`);
   t.ok(apply() && !apply().props.disabled && !applyRow().props.disabled, 'the apply row is on from the start');
   t.ok(applyRow().props.description === undefined, 'nothing says it was applied before it is');
 
-  version().props.onChange({ data: 'notproton-26.1-fex' });
+  version().props.onChange({ data: 'decant-26.1-fex' });
   t.ok(row(h.render(page), X87), 'picking a FEX build switches the runner to FEX');
 
-  version().props.onChange({ data: 'notproton-26.1' });
+  version().props.onChange({ data: 'decant-26.1' });
   p = h.render(page);
   t.ok(row(p, 'Metal HUD').props.checked === true, 'a build without its own set shows the runner\'s');
 
   row(p, 'MSync').props.onChange(true);
   await settle();
   const lines = () => last().text.split('\n');
-  t.ok(last().route === 'NotProton.SetToolDefaults#1' && lines()[0] === 'notproton-26.1',
+  t.ok(last().route === 'Decant.SetToolDefaults#1' && lines()[0] === 'decant-26.1',
        `it saves to that tool (${JSON.stringify(last())})`);
   t.ok(lines().slice(1).sort().join(';') ===
        'CX_GRAPHICS_BACKEND=dxmt;DXMT_CONFIG=d3d11.metalSpatialUpscaleFactor=1.5;' +
@@ -348,36 +348,36 @@ async function buildCases(form) {
   t.ok(version().props.rgOptions.every(o => !/own settings/.test(o.label)) && !fieldButton(h.render(page), /^Use /),
        'nothing marks a build as having its own set, and nothing offers to undo it');
 
-  g.MSCXDefaultsData.rosetta.NOTPROTON_RETINA = '1';
+  g.MSCXDefaultsData.rosetta.DECANT_RETINA = '1';
   t.ok(row(h.render(page), 'High Resolution').props.checked === false,
        'a build with its own set no longer follows the runner\'s');
 
-  const gp = panel(emit, form, g, { fexTools: FEX_TOOLS.concat('notproton-26.1-fex') }), games = gp.render;
+  const gp = panel(emit, form, g, { fexTools: FEX_TOOLS.concat('decant-26.1-fex') }), games = gp.render;
   const g2written = () => (gp.written.length ? gp.written[gp.written.length - 1].opts : '');
   const game = tool => walk(games({ details: details('%command%', { strCompatToolName: tool }) }));
-  t.ok(row(game('notproton-26.1'), 'MSync').props.checked === true &&
-       row(game('notproton-25.0'), 'MSync').props.checked === false,
+  t.ok(row(game('decant-26.1'), 'MSync').props.checked === true &&
+       row(game('decant-proton-25.0'), 'MSync').props.checked === false,
        'a game shows its own build\'s defaults');
-  t.ok(row(game('notproton-26.1-fex'), 'MSync').props.checked === false &&
-       row(game('notproton-fex'), 'MSync').props.checked === true,
+  t.ok(row(game('decant-26.1-fex'), 'MSync').props.checked === false &&
+       row(game('decant-proton-fex'), 'MSync').props.checked === true,
        'a FEX build\'s set beats the FEX defaults only for that build');
   {
-    const ga = panel(emit, form, g, { fexTools: FEX_TOOLS.concat('notproton-26.1-fex', 'arc-fex'),
-                                      tools: ['notproton-26.1', 'arc=26.1', 'arc-fex=26.1'] }).render;
+    const ga = panel(emit, form, g, { fexTools: FEX_TOOLS.concat('decant-26.1-fex', 'arc-fex'),
+                                      tools: ['decant-26.1', 'arc=26.1', 'arc-fex=26.1'] }).render;
     const adapter = tool => walk(ga({ details: details('%command%', { strCompatToolName: tool }) }));
     t.ok(row(adapter('arc'), 'MSync').props.checked === true &&
          row(adapter('arc-fex'), 'MSync').props.checked === false,
          'a tool that runs one of our builds shows that build\'s set for its runner');
   }
 
-  version().props.onChange({ data: 'notproton-25.0' });
+  version().props.onChange({ data: 'decant-proton-25.0' });
   t.ok(row(h.render(page), 'High Resolution').props.checked === true,
        'a build nobody changed follows a change to the runner\'s');
   row(h.render(page), 'Metal HUD').props.onChange(false);
   await settle();
   t.ok(g.MSCXBuilds[2].override, 'and 25 its own set');
 
-  version().props.onChange({ data: 'notproton-26.1' });
+  version().props.onChange({ data: 'decant-26.1' });
   reply = () => REFUSED;
   const quiet = console.error; console.error = () => {};
   apply().props.onClick();
@@ -391,8 +391,8 @@ async function buildCases(form) {
   const before = sent.length;
   apply().props.onClick();
   await settle(); await settle();
-  t.ok(sent.length === before + 1 && last().route === 'NotProton.ApplyToolDefaults#1' &&
-       last().text === 'notproton-26.1', `apply is one request for the tool shown (${JSON.stringify(last())})`);
+  t.ok(sent.length === before + 1 && last().route === 'Decant.ApplyToolDefaults#1' &&
+       last().text === 'decant-26.1', `apply is one request for the tool shown (${JSON.stringify(last())})`);
   t.ok(g.MSCXDefaultsData.rosetta.WINEMSYNC === '1', 'the runner defaults now include what the build had');
   t.ok(g.MSCXBuilds[0].override === null && g.MSCXBuilds[2].override === null && g.MSCXBuilds[1].override,
        'every Rosetta build follows them again and the FEX one keeps its own');
@@ -401,23 +401,23 @@ async function buildCases(form) {
   row(h.render(page), 'Metal HUD').props.onChange(false);
   await settle();
   t.ok(applyRow().props.description === undefined, 'changing a setting clears that note');
-  version().props.onChange({ data: 'notproton-25.0' });
+  version().props.onChange({ data: 'decant-proton-25.0' });
   apply().props.onClick();
   await settle(); await settle();
-  version().props.onChange({ data: 'notproton-26.1' });
+  version().props.onChange({ data: 'decant-26.1' });
   t.ok(applyRow().props.description === undefined, 'so does picking another version');
 
   let release;
-  reply = route => route === 'NotProton.ApplyToolDefaults#1' ? new Promise(res => { release = () => res(OK); }) : OK;
+  reply = route => route === 'Decant.ApplyToolDefaults#1' ? new Promise(res => { release = () => res(OK); }) : OK;
   apply().props.onClick();
   await settle();
-  version().props.onChange({ data: 'notproton-26.1-fex' });
+  version().props.onChange({ data: 'decant-26.1-fex' });
   release();
   await settle(); await settle();
   const fexRow = settingsRow(h.render(page), /^Apply as defaults for all ARM64 Compatibility Tools$/);
   t.ok(fexRow && fexRow.props.description === undefined,
        `switching runner while it is on its way keeps the note off the other runner (${fexRow && fexRow.props.description})`);
-  version().props.onChange({ data: 'notproton-26.1' });
+  version().props.onChange({ data: 'decant-26.1' });
   apply().props.onClick();
   await settle();
   row(h.render(page), 'MSync').props.onChange(false);
@@ -438,9 +438,9 @@ async function buildCases(form) {
        'game panels get the set that did save');
   g.MSCXBuilds[0].override = { WINEMSYNC: '1' };
   const after = tool => walk(games({ details: details('%command%', { strCompatToolName: tool }) }));
-  t.ok(row(after('notproton-26.1'), 'MSync').props.checked === false,
+  t.ok(row(after('decant-26.1'), 'MSync').props.checked === false,
        'game panels stop showing build sets that may be gone');
-  row(after('notproton-26.1'), 'Metal HUD').props.onChange(false);
+  row(after('decant-26.1'), 'Metal HUD').props.onChange(false);
   t.ok(/MTL_HUD_ENABLED=0/.test(g2written()), `and a choice saves to the game itself (${g2written()})`);
   delete g.MSCXDefaultsLost;
   return t.failed;
@@ -451,13 +451,13 @@ let failed = 0;
 for (const form of Object.keys(FORMS)) {
   const { render: P, written } = panel(emit, form, globalsWith(SAVED), { fexTools: FEX_TOOLS });
   const t = runner(form);
-  const nodes = (opts, tool = 'notproton') =>
+  const nodes = (opts, tool = 'decant') =>
     walk(P({ details: details(opts, { strCompatToolName: tool }) }));
   const dropdowns = ns => ns.filter(x => x.type === 'Dropdown');
   const last = () => (written.length ? written[written.length - 1].opts : null);
 
   {
-    const HUD = JSON.stringify([{ k: 'NOTPROTON_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '',
+    const HUD = JSON.stringify([{ k: 'DECANT_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '',
                                   cw: ['*'], ev: ['MTL_HUD_ENABLED=1'] }]).replace(/"(\w+)":/g, '$1:');
     const { render: PF } = panel(emit, form,
       Object.assign(globalsWith(SAVED), liveList(HUD, ['fexmac'])), { fexTools: FEX_TOOLS, feats: HUD });
@@ -475,15 +475,15 @@ for (const form of Object.keys(FORMS)) {
        'a game has no Reset to defaults');
 
   {
-    const off = { rosetta: { ...SAVED.rosetta, NOTPROTON_GAME_MODE: '0' }, fex: SAVED.fex };
+    const off = { rosetta: { ...SAVED.rosetta, DECANT_GAME_MODE: '0' }, fex: SAVED.fex };
     const { render: PG, written: gw } = panel(emit, form, globalsWith(off), { fexTools: FEX_TOOLS });
-    const gm = o => row(walk(PG({ details: details(o, { strCompatToolName: 'notproton' }) })), 'Disable macOS Game Mode');
+    const gm = o => row(walk(PG({ details: details(o, { strCompatToolName: 'decant' }) })), 'Disable macOS Game Mode');
     const gwLast = () => (gw.length ? gw[gw.length - 1].opts : '');
     t.ok(gm('%command%').props.checked === true, 'a default of 0 shows Game Mode disabled');
     gw.length = 0;
     gm('%command%').props.onChange(false);
-    t.ok(/(^|\s)NOTPROTON_GAME_MODE=1(\s|$)/.test(gwLast()), `a game turns Game Mode back on over the default (${gwLast()})`);
-    t.ok(gm('NOTPROTON_GAME_MODE=1 %command%').props.checked === false, "the game's 1 wins over the default");
+    t.ok(/(^|\s)DECANT_GAME_MODE=1(\s|$)/.test(gwLast()), `a game turns Game Mode back on over the default (${gwLast()})`);
+    t.ok(gm('DECANT_GAME_MODE=1 %command%').props.checked === false, "the game's 1 wins over the default");
   }
 
   r = nodes('MTL_HUD_ENABLED=0 CX_GRAPHICS_BACKEND=auto %command%');
@@ -496,7 +496,7 @@ for (const form of Object.keys(FORMS)) {
   r = nodes("DXMT_CONFIG='d3d11.metalSpatialUpscaleFactor=3.0' %command%");
   t.ok(dropdowns(r)[1].props.selectedOption === '3.0', "the game's factor wins over the default");
 
-  r = nodes('WINEDEBUG=x %command%', 'notproton-fex');
+  r = nodes('WINEDEBUG=x %command%', 'decant-proton-fex');
   t.ok(row(r, 'MSync').props.checked === true && row(r, X87).props.checked === false,
        'a FEX game shows the FEX defaults');
   t.ok(row(r, 'Metal HUD').props.checked === false && dropdowns(r)[0].props.selectedOption === '',
@@ -523,7 +523,7 @@ for (const form of Object.keys(FORMS)) {
   dropdowns(nodes('DXMT_METALFX_SPATIAL_SWAPCHAIN=0 %command%'))[1].props.onChange({ data: '1.5' });
   t.ok(last() === '', `and the default upscaler (${last()})`);
   written.length = 0;
-  row(nodes('FEX_X87REDUCEDPRECISION=1 %command%', 'notproton-fex'), X87).props.onChange(false);
+  row(nodes('FEX_X87REDUCEDPRECISION=1 %command%', 'decant-proton-fex'), X87).props.onChange(false);
   t.ok(last() === '', `and a FEX row turned back to its default (${last()})`);
   written.length = 0;
   row(nodes('ROSETTA_ADVERTISE_AVX=1 %command%'), AVX).props.onChange(false);
@@ -589,7 +589,7 @@ for (const form of Object.keys(FORMS)) {
     const runnerLines = i => sent[i].text.split('\n').sort().join(';');
     row(p, 'MSync').props.onChange(true);
     await settle();
-    t.ok(sent.length === 1 && sent[0].route === 'NotProton.SetDefaults#1' && sent[0].appid === 0,
+    t.ok(sent.length === 1 && sent[0].route === 'Decant.SetDefaults#1' && sent[0].appid === 0,
          'with no version installed a change sends the Rosetta defaults');
     t.ok(runnerLines(0) ===
          'CX_GRAPHICS_BACKEND=dxmt;DXMT_CONFIG=d3d11.metalSpatialUpscaleFactor=1.5;' +
@@ -619,8 +619,8 @@ for (const form of Object.keys(FORMS)) {
     t.ok(JSON.stringify(g.MSCXDefaultsData) === before, 'a failed save changes nothing');
     t.ok(/not saved, result 2/.test(logged), `a failed save is logged (${logged})`);
 
-    g.MSCXBuilds = [{ id: 'notproton-fex', build: '26.1', runner: 'fex', label: 'CrossOver 26.1 (FEX)', override: null }];
-    field(h.render(page), 'CrossOver version').props.onChange({ data: 'notproton-fex' });
+    g.MSCXBuilds = [{ id: 'decant-proton-fex', build: '26.1', runner: 'fex', label: 'CrossOver 26.1 (FEX)', override: null }];
+    field(h.render(page), 'CrossOver version').props.onChange({ data: 'decant-proton-fex' });
     p = h.render(page);
     t.ok(row(p, X87) && !row(p, AVX), 'FEX shows the FEX rows');
     t.ok(row(p, 'MSync').props.checked === true && row(p, X87).props.checked === false,
@@ -630,8 +630,8 @@ for (const form of Object.keys(FORMS)) {
     row(p, X87).props.onChange(true);
     await settle();
     const toolLines = i => sent[i].text.split('\n').slice(1).sort().join(';');
-    t.ok(sent[sent.length - 1].route === 'NotProton.SetToolDefaults#1' &&
-         sent[sent.length - 1].text.split('\n')[0] === 'notproton-fex' &&
+    t.ok(sent[sent.length - 1].route === 'Decant.SetToolDefaults#1' &&
+         sent[sent.length - 1].text.split('\n')[0] === 'decant-proton-fex' &&
          toolLines(sent.length - 1) === 'FEX_X87REDUCEDPRECISION=1;WINEMSYNC=1',
          `a FEX version starts from the FEX defaults (${JSON.stringify(sent[sent.length - 1])})`);
     t.ok(g.MSCXDefaultsData.rosetta.MTL_HUD_ENABLED === '1', 'saving FEX leaves Rosetta alone');
@@ -641,9 +641,9 @@ for (const form of Object.keys(FORMS)) {
     row(p, 'High Resolution').props.onChange(true);
     await settle();
     await settle();
-    t.ok(toolLines(sent.length - 1) === 'FEX_X87REDUCEDPRECISION=1;MTL_HUD_ENABLED=1;NOTPROTON_RETINA=1;WINEMSYNC=1',
+    t.ok(toolLines(sent.length - 1) === 'FEX_X87REDUCEDPRECISION=1;MTL_HUD_ENABLED=1;DECANT_RETINA=1;WINEMSYNC=1',
          `two quick changes both get saved (${JSON.stringify(sent[sent.length - 1].text)})`);
-    t.ok(g.MSCXBuilds[0].override.MTL_HUD_ENABLED === '1' && g.MSCXBuilds[0].override.NOTPROTON_RETINA === '1',
+    t.ok(g.MSCXBuilds[0].override.MTL_HUD_ENABLED === '1' && g.MSCXBuilds[0].override.DECANT_RETINA === '1',
          'and both reach the game panels');
     console.error = quiet;
     t.ok(!/renamed/.test(warned), 'nothing says a component is missing while Steam has them all');

@@ -374,7 +374,7 @@ static int live(const char *path) {
     if (!g_thread_vptr || !g_xinput_vptr || !find_offsets() || !decode_vpad(mh, slide)) {
         printf("FAIL the installed Steam doesn't decode, so rumble would stay off:\n");
         char log[1200], line[512];
-        snprintf(log, sizeof log, "%s/Library/Application Support/notproton/notproton.log", getenv("HOME"));
+        snprintf(log, sizeof log, "%s/Library/Application Support/decant/decant.log", getenv("HOME"));
         FILE *f = fopen(log, "r");
         while (f && fgets(line, sizeof line, f)) if (strstr(line, "rumble") || strstr(line, "rtti")) fputs(line, stdout);
         if (f) fclose(f);

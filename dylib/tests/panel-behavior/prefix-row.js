@@ -23,7 +23,7 @@ function world(states, startReply = '{"started":true}') {
     addEventListener: (n, f) => { listeners[n] = f; }, removeEventListener: n => { delete listeners[n]; },
     MSCXRoute: (route, id) => {
       calls.push(route);
-      if (route === 'NotProton.PrefixState#1') {
+      if (route === 'Decant.PrefixState#1') {
         const state = states.shift() || {};
         if (state instanceof Error) return Promise.reject(state);
         if (state instanceof Promise) return state;
@@ -86,7 +86,7 @@ const need = { needsRebuild: true, app: true, running: false, rebuild: '' };
     assert.deepEqual(w.buttons().map(b => b.textContent), ['Backup & Rebuild Prefix', 'Rebuild Prefix']);
     assert.equal(w.buttons()[0].className, 'MSCXBtn MSCXMain', 'Backup & Rebuild is the main button');
     w.buttons()[0].onclick(); await w.settle(); await w.settle(); await w.settle();
-    assert(w.calls.includes('NotProton.BackupAndRebuildPrefix#1'), 'backup rebuild is asked for');
+    assert(w.calls.includes('Decant.BackupAndRebuildPrefix#1'), 'backup rebuild is asked for');
     assert.equal(w.texts()[0], 'Rebuilding prefix\u2026');
     assert(w.row.children.some(c => c.className === 'MSCXBar'), 'a bar shows while it runs');
     const delay = parseInt(w.row.children.find(c => c.className === 'MSCXBar').children[0].style.animationDelay);
@@ -95,13 +95,13 @@ const need = { needsRebuild: true, app: true, running: false, rebuild: '' };
     await w.tick(); assert.equal(w.texts()[0], 'Finishing\u2026');
     assert.equal(w.timers.at(-1).ms, 500, 'it asks again every half second');
     await w.tick();
-    assert.deepEqual(w.texts(), ["Prefix rebuilt. A backup of the original is in NotProton's Prefixes view."]);
+    assert.deepEqual(w.texts(), ["Prefix rebuilt. A backup of the original is in Decant's Prefixes view."]);
     const left = w.timers.length;
     w.g.MSCXPrefixRow(w.row, 480);
     assert.equal(w.timers.length, left, 'nothing polls once it is done');
     // The dylib reports done once, so the next answer is empty, and the row keeps saying done.
     w.listeners.mscxstate({ detail: 481 }); await w.settle();
-    assert.deepEqual(w.texts(), ["Prefix rebuilt. A backup of the original is in NotProton's Prefixes view."]);
+    assert.deepEqual(w.texts(), ["Prefix rebuilt. A backup of the original is in Decant's Prefixes view."]);
   }
   {
     const w = world([need, { ...need, rebuild: 'setup' }, { needsRebuild: false, app: true, rebuild: 'done' },
@@ -119,13 +119,13 @@ const need = { needsRebuild: true, app: true, running: false, rebuild: '' };
     const w = world([need, { ...need, rebuild: 'failed' }, need]);
     w.g.MSCXPrefixRow(w.row, 480); await w.settle(); await w.settle();
     w.buttons()[1].onclick(); await w.settle(); await w.settle(); await w.settle();
-    assert(w.calls.includes('NotProton.RebuildPrefix#1'), 'a plain rebuild is asked for');
+    assert(w.calls.includes('Decant.RebuildPrefix#1'), 'a plain rebuild is asked for');
     await w.tick();
     assert.deepEqual(w.texts(), ['Prefix rebuild failed!']);
     assert.deepEqual(w.buttons().map(b => b.textContent), ['Open Log', 'Backup & Rebuild Prefix', 'Rebuild Prefix'],
       'a failure offers the log and another try');
     w.buttons()[0].onclick(); await w.settle();
-    assert(w.calls.includes('NotProton.OpenPrefixLog#1'));
+    assert(w.calls.includes('Decant.OpenPrefixLog#1'));
   }
   {
     const w = world([{ ...need, running: true }, need]);
@@ -139,7 +139,7 @@ const need = { needsRebuild: true, app: true, running: false, rebuild: '' };
   {
     const w = world([{ ...need, app: false }]);
     w.g.MSCXPrefixRow(w.row, 480); await w.settle(); await w.settle();
-    assert.deepEqual(w.texts(), ["Couldn't find the NotProton app. Move NotProton to Applications, open it and click Install again."]);
+    assert.deepEqual(w.texts(), ["Couldn't find the Decant app. Move Decant to Applications, open it and click Install again."]);
     assert.equal(w.buttons().length, 0);
   }
   {

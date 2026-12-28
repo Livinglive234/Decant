@@ -1,6 +1,6 @@
 #!/bin/sh
 # Native tool: adds the plugin dylibs to Steam's overlay insert and runs the game.
-np_log="$HOME/Library/Application Support/notproton/notproton-native.log"
+np_log="$HOME/Library/Application Support/decant/decant-native.log"
 # Keeps a redirect error out of Steam's log when the support folder is missing.
 [ -d "${np_log%/*}" ] || np_log=/dev/null
 
@@ -73,7 +73,7 @@ fi
 
 # np-conf-reader
 
-np_conf_feat_table=$(np_conf_normalise "$HOME/Library/Application Support/notproton/plugins" "" plugin "$np_config/plugins" 2>/dev/null) ||
+np_conf_feat_table=$(np_conf_normalise "$HOME/Library/Application Support/decant/plugins" "" plugin "$np_config/plugins" 2>/dev/null) ||
   np_conf_feat_table=""
 np_owned=$(
   np_conf_ids "$np_conf_feat_table" | while IFS= read -r np_id; do
@@ -103,10 +103,10 @@ while [ -n "$np_rest" ]; do
   fi
 done
 
-np_tool_name=np-native
+np_tool_name=dc-native
 np_flavor=native
 np_feat_os=macos
-np_support="$HOME/Library/Application Support/notproton"
+np_support="$HOME/Library/Application Support/decant"
 np_saved_libs=$np_plugins
 app_id=${STEAM_COMPAT_APP_ID-}
 np_feat_defaults=$(np_feat_defaults_read)
@@ -237,7 +237,7 @@ if [ -n "$np_arch" ]; then
   fi
   set -- "$(command -v arch || echo /usr/bin/arch)" -"$np_arch" "$@"
 fi
-np_ownlaunch="$HOME/Library/Application Support/notproton/ownlaunch"
+np_ownlaunch="$HOME/Library/Application Support/decant/ownlaunch"
 if [ -x "$np_ownlaunch" ] && [ "${1#/}" != "$1" ]; then
   # Hardening doesn't solve the issue if SIP is disabled.
   [ -z "$np_inserts" ] || [ -n "$np_arch" ] || set -- "DYLD_INSERT_LIBRARIES=$np_inserts" "$@"

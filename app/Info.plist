@@ -7,13 +7,13 @@
 	<key>CFBundleDisplayName</key>
 	<string>Decant</string>
 	<key>CFBundleExecutable</key>
-	<string>NotProtonApp</string>
+	<string>DecantApp</string>
 	<key>CFBundleIconFile</key>
-	<string>NotProton</string>
+	<string>Decant</string>
 	<key>CFBundleIconName</key>
-	<string>NotProton</string>
+	<string>Decant</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.notproton.NotProton</string>
+	<string>com.livenet.decant</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>

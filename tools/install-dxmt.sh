@@ -1,5 +1,5 @@
 #!/bin/sh
-# Point NotProton at a DXMT build. The build itself is not copied anywhere here: the
+# Point Decant at a DXMT build. The build itself is not copied anywhere here: the
 # descriptor this writes names a tree, and the runner is assembled from it at launch
 # whenever the tree has moved on, so a developer's loop is build-and-launch.
 #
@@ -15,7 +15,7 @@
 # file, so no wine tree, no meson, no toolchain on the receiving end.
 set -eu
 
-np_support="$HOME/Library/Application Support/notproton"
+np_support="$HOME/Library/Application Support/decant"
 runners="$np_support/runners"
 conf_dir="$np_support/variants"
 dst="lib/dxmt"
@@ -208,7 +208,7 @@ write_descriptor() {
     if [ -f "$src/build.ninja" ]; then
         say "$src is a meson build directory, not an install tree."
         say "DXMT installs the shape this needs, so point meson at the tree instead:"
-        say "    meson configure $src -Dprefix=\$HOME/.local/share/notproton/variants/dxmt-mine"
+        say "    meson configure $src -Dprefix=\$HOME/.local/share/decant/variants/dxmt-mine"
         say "    ninja -C $src install"
         say "then run this again against that prefix."
         exit 1
@@ -258,7 +258,7 @@ CONF
     [ -n "$version" ] && printf 'label   = %s\n' "$version" >> "$conf"
     say "wrote $conf"
     say "add this to a game's launch options, with the backend set to dxmt:"
-    say "    /usr/bin/env NOTPROTON_RUNNER_VARIANT=$name CX_GRAPHICS_BACKEND=dxmt %command%"
+    say "    /usr/bin/env DECANT_RUNNER_VARIANT=$name CX_GRAPHICS_BACKEND=dxmt %command%"
     say "only games carrying that option use it; everything else is untouched"
 }
 

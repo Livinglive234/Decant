@@ -1,6 +1,6 @@
 // What the Compatibility page needs to know about a game's prefix before it runs.
-#ifndef NOTPROTON_FEATS_PREFIXSTATE_H
-#define NOTPROTON_FEATS_PREFIXSTATE_H
+#ifndef DECANT_FEATS_PREFIXSTATE_H
+#define DECANT_FEATS_PREFIXSTATE_H
 
 #include <limits.h>
 #include <stddef.h>
@@ -44,4 +44,4 @@ int np_prefix_rebuilding(const np_prefix_state_t *st);
 // The page's JSON. Returns the length written, or -1 when it does not fit.
 int np_prefix_state_json(uint32_t appid, const np_prefix_state_t *st, char *out, size_t cap);
 
-#endif // NOTPROTON_FEATS_PREFIXSTATE_H
+#endif // DECANT_FEATS_PREFIXSTATE_H

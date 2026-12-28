@@ -25,10 +25,10 @@ static void put_panel(const char *body) {
 static void set_sample_data(void) {
     np_webpatch_set_defaults("MTL_HUD_ENABLED=1\nNOT A LINE\n", "WINEMSYNC=1\nX=\"});\n");
     const np_webpatch_build_t builds[] = {
-        { "notproton-26.1", "26.1", "CrossOver 26.1", 0, NULL },
-        { "notproton-26.1-fex", "26.1", "CrossOver 26.1 (FEX)", 1, "WINEMSYNC=0\n" },
-        { "notproton-evil", "26.2", "Evil\"});alert(1);({", 0, NULL },
-        { "notproton-empty", "25.0", "CrossOver 25", 0, "" },
+        { "decant-26.1", "26.1", "CrossOver 26.1", 0, NULL },
+        { "decant-26.1-fex", "26.1", "CrossOver 26.1 (FEX)", 1, "WINEMSYNC=0\n" },
+        { "decant-evil", "26.2", "Evil\"});alert(1);({", 0, NULL },
+        { "decant-empty", "25.0", "CrossOver 25", 0, "" },
     };
     np_webpatch_set_builds(builds, sizeof builds / sizeof builds[0]);
 }
@@ -43,7 +43,7 @@ int main(int argc, char **argv) {
         np_webpatch_set_fex_tools((const char *const *)argv + 3,
                                   argc > 3 ? (size_t)(argc - 3) : 0);
         if (data) set_sample_data();
-        // NP_TEST_TOOLS is the set NotProton installed: the panel is only for those.
+        // NP_TEST_TOOLS is the set Decant installed: the panel is only for those.
         const char *ours[NP_WEBPATCH_FEX_TOOLS_MAX], *ran[NP_WEBPATCH_FEX_TOOLS_MAX];
         char tools[1024];
         size_t nours = 0;

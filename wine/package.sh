@@ -9,7 +9,7 @@
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-WORK=${WORK:-/private/tmp/notproton-wine}
+WORK=${WORK:-/private/tmp/decant-wine}
 dl=$WORK/downloads
 dist=$WORK/dist
 root=$dist/Wine
@@ -148,7 +148,7 @@ cp "$dl"/wine-gecko-2.47.4-x86*.msi "$root/share/wine/gecko/"
 mkdir -p "$root/share/licenses"
 cp "$here"/licenses/* "$here/../THIRD_PARTY.md" "$here/../NOTICE" "$root/share/licenses/"
 
-# CrossOver's game fixes, which the launch script gathers into NotProton/database-active
+# CrossOver's game fixes, which the launch script gathers into Decant/database-active
 mkdir -p "$root/share/crossover/data"
 ln -s ../../../../../../database-active/cxcompatdb.so "$root/lib/wine/x86_64-unix/cxcompatdb.so"
 ln -s ../../../../../../database-active/tie.pub "$root/share/crossover/data/tie.pub"

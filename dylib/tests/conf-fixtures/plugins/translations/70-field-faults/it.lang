@@ -1,25 +1,25 @@
 # Only text can be translated. A field that isn't is skipped and the rest kept.
-[NOTPROTON_ENV]
+[DECANT_ENV]
 label = Ambiente
 env   = A=1
 
 # A choice needs its label
-[NOTPROTON_CHOICE]
+[DECANT_CHOICE]
 choice = tr
 
-[NOTPROTON_LAUNCH]
+[DECANT_LAUNCH]
 launch = Avvia = /abs.exe
 
-[NOTPROTON_TWICE]
+[DECANT_TWICE]
 label = Uno
 label = Due
 
-[NOTPROTON_TWICE]
+[DECANT_TWICE]
 label = Di nuovo
 
-[NOTPROTON_GOOD]
+[DECANT_GOOD]
 launch = Gioco = game.exe = --flag
 
 # A game with no reason gives nothing to translate
-[NOTPROTON_REASONLESS]
+[DECANT_REASONLESS]
 needed_for = 287700

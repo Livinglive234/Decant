@@ -212,7 +212,7 @@ check test -f "$WINEPREFIX/system.reg"
 check test -f "$WINEPREFIX/drive_c/windows/ntdll.dll"
 check test "$(readlink "$WINEPREFIX/dosdevices/c:")" = ../drive_c
 check test "$(cat "$WINEPREFIX/drive_c/users/steamuser/Documents/Game/save")" = original
-check test ! -e "$WINEPREFIX/.notproton-seeded"
+check test ! -e "$WINEPREFIX/.decant-seeded"
 check test "$(echo "$STEAM_COMPAT_DATA_PATH"/pfx.seeding.*)" = "$STEAM_COMPAT_DATA_PATH/pfx.seeding.*"
 check test "$(cat "$template_dir/pfx/system.reg")" = reg
 
@@ -340,10 +340,10 @@ if mkdir "$exfat_mount" && hdiutil create -quiet -size 16m -fs ExFAT -volname np
   fixture
   work=$real_work
   template_devices
-  find "$template_dir/pfx" -exec xattr -sw com.notproton.seedcheck x {} \;
+  find "$template_dir/pfx" -exec xattr -sw com.livenet.decant.seedcheck x {} \;
   mkdir -p "$WINEPREFIX/drive_c/users/steamuser/Documents/Game"
   printf original > "$WINEPREFIX/drive_c/users/steamuser/Documents/Game/save"
-  xattr -w com.notproton.seedcheck x "$WINEPREFIX/drive_c/users/steamuser"
+  xattr -w com.livenet.decant.seedcheck x "$WINEPREFIX/drive_c/users/steamuser"
   copy_template_into_prefix
   check test ! -d "$STEAM_COMPAT_DATA_PATH/pfx.seeding.$$"
   check test -f "$WINEPREFIX/system.reg"
@@ -371,9 +371,9 @@ for dir in "$WINEPREFIX" "$template_dir/pfx"; do
 done
 ln -s /library "$WINEPREFIX/dosdevices/s:"
 check test "$(prefix_is_bare && echo unsafe || echo refused)" = refused
-printf '/elsewhere\n' > "$STEAM_COMPAT_DATA_PATH/notproton-game-drive"
+printf '/elsewhere\n' > "$STEAM_COMPAT_DATA_PATH/decant-game-drive"
 check test "$(prefix_is_bare && echo unsafe || echo refused)" = refused
-printf '/library\n' > "$STEAM_COMPAT_DATA_PATH/notproton-game-drive"
+printf '/library\n' > "$STEAM_COMPAT_DATA_PATH/decant-game-drive"
 check prefix_is_bare
 copy_template_into_prefix
 check test -f "$WINEPREFIX/system.reg"
@@ -564,15 +564,15 @@ check test "$cache_status" -eq 0
 check test ! -e "$WINEPREFIX/system.reg"
 
 fixture
-: > "$case_root/.notproton-template.lock"
-chmod 400 "$case_root/.notproton-template.lock"
+: > "$case_root/.decant-template.lock"
+chmod 400 "$case_root/.decant-template.lock"
 cache_status=0
 env functions="$functions" /bin/sh -ec "
   eval \"\$functions\"
   eval \"\$fake_initializer\"
   seed_prefix_from_template
 " || cache_status=$?
-chmod 600 "$case_root/.notproton-template.lock"
+chmod 600 "$case_root/.decant-template.lock"
 check test "$cache_status" -eq 0
 check test ! -e "$WINEPREFIX/system.reg"
 
@@ -606,15 +606,15 @@ prepare_template() {
 fixture
 out=$(prepare_template) || out="failed $?"
 slot=crossover-fixture-x86_64-unix
-check test "$out" = "template $slot $(/usr/bin/shasum -a 256 < "$case_root/notproton-template/$slot/ready" | cut -d' ' -f1)"
+check test "$out" = "template $slot $(/usr/bin/shasum -a 256 < "$case_root/decant-template/$slot/ready" | cut -d' ' -f1)"
 check test ! -e "$WINEPREFIX/system.reg"
-check /usr/bin/lockf -s -t 0 "$case_root/.notproton-template.lock" true
+check /usr/bin/lockf -s -t 0 "$case_root/.decant-template.lock" true
 check test "$(prepare_template)" = "$out"
 
 fixture
 mkfifo "$case_root/held" "$case_root/done"
 # shellcheck disable=SC2016 # expanded by the inner shell
-/usr/bin/lockf -s "$case_root/.notproton-template.lock" sh -c 'echo held > "$1"; read -r _ < "$2"' sh \
+/usr/bin/lockf -s "$case_root/.decant-template.lock" sh -c 'echo held > "$1"; read -r _ < "$2"' sh \
   "$case_root/held" "$case_root/done" &
 holder=$!
 read -r _ < "$case_root/held"

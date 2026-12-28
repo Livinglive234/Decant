@@ -1,5 +1,5 @@
 #!/bin/sh
-# NOTPROTON_RUNNER_VARIANT picks a runner assembled from variant descriptors, builds it
+# DECANT_RUNNER_VARIANT picks a runner assembled from variant descriptors, builds it
 # when the trees behind it have moved on, refuses a tree that would silently fail, and
 # never stops a game starting.
 set -e
@@ -38,7 +38,7 @@ desc() {
 }
 
 resolve() {
-  NOTPROTON_RUNNER_VARIANT="$1" NOTPROTON_VARIANT_REBUILD="${2:-}" \
+  DECANT_RUNNER_VARIANT="$1" DECANT_VARIANT_REBUILD="${2:-}" \
     HOME="$work" np_support="$work" np_build="26.3" np_flavor="${3:-rosetta}" \
     log="$work/log" PATH="$PATH" \
     sh -ec '. "$1/block.sh"; printf "%s" "$CX_ROOT"' sh "$work"
@@ -91,7 +91,7 @@ ok "the tree is copied in" "$(cat "$built/lib/dxmt/x86_64-windows/d3d11.dll" | t
 ok "every arch directory is copied" "$(cat "$built/lib/dxmt/x86_64-unix/winemetal.so")" "unix half"
 ok "the base runner is left alone" "$(ls "$base/lib/dxmt/x86_64-windows")" ""
 ok "a manifest is recorded" \
-  "$(sed -n 1p "$built/.notproton-variant")" "one lib/dxmt"
+  "$(sed -n 1p "$built/.decant-variant")" "one lib/dxmt"
 
 echo "== an unchanged tree is not rebuilt"
 : > "$work/log"
@@ -112,7 +112,7 @@ ok "the new tree is copied in" "$(cat "$built/lib/dxmt/x86_64-windows/d3d11.dll"
 ok "the rebuild is a fresh clone" "$([ -f "$built/lib/wine/not-from-the-tree" ] || echo gone)" "gone"
 logged "the build is reported" "building crossover-26.3+one@"
 ok "the old build is kept for a while, since a launch may have just resolved it" "$(builds_of one)" "2"
-touch -t 202001010000 "${old%/CrossOver}/.notproton-used"
+touch -t 202001010000 "${old%/CrossOver}/.decant-used"
 resolve 'one' > /dev/null
 ok "and goes once it has sat unused" "$(builds_of one)" "1"
 logged "which is reported" "which nothing uses any more"
@@ -390,7 +390,7 @@ dst   = lib/wine
 build = 26.3
 CONF
   ok "a tree carrying $f falls back" "$(resolve 'bridge')" "$base"
-  logged "and names it" "would change lib/wine/$f, which carries NotProton's Steam bridge"
+  logged "and names it" "would change lib/wine/$f, which carries Decant's Steam bridge"
 done
 : > "$work/log"
 rm -rf "$work/trees/bridge"
@@ -536,7 +536,7 @@ ok "no scratch is left behind" "$left" "0"
 echo "== a live runner is left alone"
 : > "$work/log"
 live=$built
-touch -t 202001010000 "${live%/CrossOver}/.notproton-used"
+touch -t 202001010000 "${live%/CrossOver}/.decant-used"
 dll "$work/trees/one/x86_64-windows/d3d11.dll" threethreethree
 # np_variant_busy reads the executable path of every process, as RunnerInstaller.isRunning
 # does. Standing a fake ps in for one keeps the test off whether macOS will run a copied
@@ -660,7 +660,7 @@ src = trees/pair
 dst = lib/dxmt
 CONF
 stage() {
-  NOTPROTON_RUNNER_VARIANT="$1" HOME="$work" np_support="$work" np_build="26.3" \
+  DECANT_RUNNER_VARIANT="$1" HOME="$work" np_support="$work" np_build="26.3" \
     np_flavor=rosetta log="$work/log" PATH="$PATH" WINEPREFIX="$2" \
     sh -c '. "$1/block.sh"; np_variant_stage_prefix' sh "$work"
 }
@@ -728,13 +728,13 @@ ok "a Rosetta prefix gets the x86_64 copy" \
 
 echo "== a prefix on another drive clones from that drive's copy"
 stage_on() {
-  NOTPROTON_RUNNER_VARIANT="$1" HOME="$work" np_support="$work" np_build="26.3" \
+  DECANT_RUNNER_VARIANT="$1" HOME="$work" np_support="$work" np_build="26.3" \
     np_flavor="${3:-rosetta}" log="$work/log" PATH="$PATH" WINEPREFIX="$2" \
     STEAM_COMPAT_DATA_PATH="$work/compatdata/1" NP_TEST_OTHER="${NP_TEST_OTHER-1}" \
     sh -c 'same_volume() { [ -z "$NP_TEST_OTHER" ]; }; volume_clones() { :; }
            . "$1/block.sh"; np_variant_stage_prefix' sh "$work"
 }
-vcache="$work/compatdata/notproton-template/variants"
+vcache="$work/compatdata/decant-template/variants"
 far="$work/pfx-far"
 mkdir -p "$far/drive_c/windows/system32" "$far/drive_c/windows/syswow64"
 stage_on pair "$far"
@@ -767,7 +767,7 @@ ok "an aarch64 prefix's copy is kept apart from the x86_64 one" \
   "$(prefixed "$far/drive_c/windows/system32/bothmod.dll")|$(prefixed "$work/pfx-far64/drive_c/windows/system32/bothmod.dll")|$(find "$vcache" -name bothmod.dll | sed 's|.*/lib/dxmt/||' | sort | tr '\n' ' ')" \
   "Wine builtin DLLarm64|Wine builtin DLLx64|aarch64-windows/bothmod.dll x86_64-windows/bothmod.dll "
 rm -rf "$work/compatdata" "$far" "$work/pfx-far64"
-mkdir -p "$far/drive_c/windows/system32" "$work/compatdata/notproton-template" "$work/vlinked"
+mkdir -p "$far/drive_c/windows/system32" "$work/compatdata/decant-template" "$work/vlinked"
 ln -s "$work/vlinked" "$vcache"
 stage_on pair "$far"
 ok "a linked cache folder is not written through" \
@@ -777,7 +777,7 @@ rm -rf "$work/compatdata" "$far" "$work/vlinked"
 mkdir -p "$far/drive_c/windows/system32"
 NP_TEST_OTHER='' stage_on pair "$far"
 ok "a prefix on the runner's drive needs no copy there" \
-  "$([ -e "$work/compatdata/notproton-template" ] && echo made)|$(prefixed "$far/drive_c/windows/system32/newmod.dll")" \
+  "$([ -e "$work/compatdata/decant-template" ] && echo made)|$(prefixed "$far/drive_c/windows/system32/newmod.dll")" \
   "|Wine builtin DLLsrc64v3"
 rm -rf "$work/compatdata" "$far"
 
@@ -828,7 +828,7 @@ CONF
 resolve gc > /dev/null
 old=$(newest gc); old=${old%/CrossOver}
 dll "$work/trees/gc/x86_64-windows/gc.dll" twotwo
-touch -t 202001010000 "$old/.notproton-used"
+touch -t 202001010000 "$old/.decant-used"
 mkdir -p "$work/failps" "$work/keeprm"
 printf '#!/bin/sh\nexit 1\n' > "$work/failps/ps"
 cat > "$work/keeprm/rm" <<'FAKE'
@@ -839,7 +839,7 @@ FAKE
 chmod +x "$work/failps/ps" "$work/keeprm/rm"
 : "$(PATH="$work/failps:$PATH" resolve gc)"
 ok "a ps that fails keeps the old build" "$([ -d "$old" ] && echo kept)" "kept"
-touch -t 202001010000 "$old/.notproton-used"
+touch -t 202001010000 "$old/.decant-used"
 : "$(PATH="$work/keeprm:$PATH" resolve gc)"
 ok "a cleanup killed partway leaves no build under the old name" "$([ -e "$old" ] || echo gone)" "gone"
 trash="$work/runners/.${old##*/}.removing"
@@ -879,23 +879,23 @@ dst     = lib/wine
 build   = 99.9
 CONF
 cat > "$work/plugins/50-vr.conf" <<CONF
-[NOTPROTON_VR]
+[DECANT_VR]
 label    = VR
 variants = vr-dxmt
-[NOTPROTON_VR_MIRROR]
+[DECANT_VR_MIRROR]
 label    = Mirror
-depends  = NOTPROTON_VR
+depends  = DECANT_VR
 variants = vr-dxmt
-[NOTPROTON_OTHER]
+[DECANT_OTHER]
 label    = Other
 variants = plain-dxmt
-[NOTPROTON_GONE]
+[DECANT_GONE]
 label    = Gone
 variants = missing
-[NOTPROTON_ELSE]
+[DECANT_ELSE]
 label    = Elsewhere
 variants = elsewhere
-[NOTPROTON_BOTH]
+[DECANT_BOTH]
 label    = Both
 variants = vr-dxmt
 variants = extra
@@ -905,63 +905,63 @@ presolve() {
 }
 
 : > "$work/log"
-ok "plugin on" "$(presolve '' NOTPROTON_VR=1)" "$(newest vr-dxmt)"
-logged "logged" "NOTPROTON_VR adds variant vr-dxmt"
+ok "plugin on" "$(presolve '' DECANT_VR=1)" "$(newest vr-dxmt)"
+logged "logged" "DECANT_VR adds variant vr-dxmt"
 ok "variant tree" "$(tr -d '\000' < "$(newest vr-dxmt)/lib/dxmt/x86_64-windows/d3d11.dll")" \
   "Wine builtin DLLvr"
-ok "plugin off" "$(presolve '' NOTPROTON_VR=0)" "$base"
-ok "sub-option, parent off" "$(presolve '' NOTPROTON_VR_MIRROR=1)" "$base"
+ok "plugin off" "$(presolve '' DECANT_VR=0)" "$base"
+ok "sub-option, parent off" "$(presolve '' DECANT_VR_MIRROR=1)" "$base"
 ok "sub-option shares parent's variant" \
-  "$(presolve '' 'NOTPROTON_VR=1 NOTPROTON_VR_MIRROR=1')" "$(newest vr-dxmt)"
-ok "missing variant" "$(presolve '' NOTPROTON_GONE=1)" "$base"
+  "$(presolve '' 'DECANT_VR=1 DECANT_VR_MIRROR=1')" "$(newest vr-dxmt)"
+ok "missing variant" "$(presolve '' DECANT_GONE=1)" "$base"
 : > "$work/log"
-ok "variant for other builds" "$(presolve '' NOTPROTON_ELSE=1)" "$base"
-logged "plugin kept without it" "NOTPROTON_ELSE has no variant for this tool, runs without one"
-ok "launch variant, other group" "$(presolve extra NOTPROTON_VR=1)" \
+ok "variant for other builds" "$(presolve '' DECANT_ELSE=1)" "$base"
+logged "plugin kept without it" "DECANT_ELSE has no variant for this tool, runs without one"
+ok "launch variant, other group" "$(presolve extra DECANT_VR=1)" \
   "$(newest extra+vr-dxmt)"
-ok "two variants" "$(presolve '' NOTPROTON_BOTH=1)" "$(newest extra+vr-dxmt)"
+ok "two variants" "$(presolve '' DECANT_BOTH=1)" "$(newest extra+vr-dxmt)"
 
 asked() {
   ( for kv in $2; do export "${kv?}"; done
-    NOTPROTON_RUNNER_VARIANT="$1" HOME="$work" np_support="$work" np_build="26.3" np_flavor=rosetta \
+    DECANT_RUNNER_VARIANT="$1" HOME="$work" np_support="$work" np_build="26.3" np_flavor=rosetta \
       log="$work/log" PATH="$PATH" sh -c '. "$1/block.sh"; printf "%s" "$np_variant_asked"' sh "$work" )
 }
-ok "launch variant asked once" "$(asked vr-dxmt NOTPROTON_VR=1)" "vr-dxmt"
-ok "same runner" "$(presolve vr-dxmt NOTPROTON_VR=1)" "$(newest vr-dxmt)"
+ok "launch variant asked once" "$(asked vr-dxmt DECANT_VR=1)" "vr-dxmt"
+ok "same runner" "$(presolve vr-dxmt DECANT_VR=1)" "$(newest vr-dxmt)"
 
 : > "$work/log"
-ok "launch variant wins" "$(presolve plain-dxmt NOTPROTON_VR=1)" "$(newest plain-dxmt)"
+ok "launch variant wins" "$(presolve plain-dxmt DECANT_VR=1)" "$(newest plain-dxmt)"
 logged "plugin skipped" \
-  "NOTPROTON_VR skipped, launch options picked plain-dxmt for Graphics"
+  "DECANT_VR skipped, launch options picked plain-dxmt for Graphics"
 : > "$work/log"
 ok "unusable launch variant" \
-  "$(presolve notinstalled NOTPROTON_VR=1)" "$(newest vr-dxmt)"
+  "$(presolve notinstalled DECANT_VR=1)" "$(newest vr-dxmt)"
 : > "$work/log"
-ok "first plugin wins" "$(presolve '' 'NOTPROTON_VR=1 NOTPROTON_OTHER=1')" \
+ok "first plugin wins" "$(presolve '' 'DECANT_VR=1 DECANT_OTHER=1')" \
   "$(newest vr-dxmt)"
 logged "second plugin skipped" \
-  "NOTPROTON_OTHER skipped, NOTPROTON_VR picked vr-dxmt for Graphics"
+  "DECANT_OTHER skipped, DECANT_VR picked vr-dxmt for Graphics"
 
 cat > "$work/plugins/60-backend.conf" <<CONF
-[NOTPROTON_DXMT_ONLY]
+[DECANT_DXMT_ONLY]
 label             = DXMT only
 graphics_backends = dxmt
 variants          = plain-dxmt
 CONF
-ok "a backend row with Automatic" "$(presolve '' 'NOTPROTON_DXMT_ONLY=1 verb=waitforexitandrun')" "$base"
+ok "a backend row with Automatic" "$(presolve '' 'DECANT_DXMT_ONLY=1 verb=waitforexitandrun')" "$base"
 echo CX_GRAPHICS_BACKEND=dxmt > "$work/defaults-rosetta"
 ok "the panel's default backend picks its variant" \
-  "$(presolve '' 'NOTPROTON_DXMT_ONLY=1 verb=waitforexitandrun')" "$(newest plain-dxmt)"
+  "$(presolve '' 'DECANT_DXMT_ONLY=1 verb=waitforexitandrun')" "$(newest plain-dxmt)"
 rm -f "$work/defaults-rosetta" "$work/plugins/60-backend.conf"
 
 cat > "$work/plugins/61-trim.conf" <<CONF
-[NOTPROTON_TRIM]
+[DECANT_TRIM]
 label    = Trim
 variants = onlyremove
 CONF
 : > "$work/log"
-ok "a plugin's variant that only removes is picked" "$(presolve '' NOTPROTON_TRIM=1)" "$(newest onlyremove)"
-ok "after another variant was read" "$(presolve vr-dxmt NOTPROTON_TRIM=1)" "$(newest onlyremove+vr-dxmt)"
+ok "a plugin's variant that only removes is picked" "$(presolve '' DECANT_TRIM=1)" "$(newest onlyremove)"
+ok "after another variant was read" "$(presolve vr-dxmt DECANT_TRIM=1)" "$(newest onlyremove+vr-dxmt)"
 rm -f "$work/plugins/61-trim.conf"
 
 echo "== variants in the config folder"

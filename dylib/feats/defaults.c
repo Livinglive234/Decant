@@ -35,13 +35,13 @@ static const struct {
     { "DXMT_ENABLE_NVEXT",              ROSETTA | FEX, "", g_bools },
     { "ROSETTA_ADVERTISE_AVX",          ROSETTA,       "", g_bools },
     { "WINEMSYNC",                      ROSETTA | FEX, "", g_bools },
-    { "NOTPROTON_RETINA",               ROSETTA | FEX, "", g_bools },
-    { "NOTPROTON_RETINA_DPI",           ROSETTA | FEX, "", g_bools },
+    { "DECANT_RETINA",               ROSETTA | FEX, "", g_bools },
+    { "DECANT_RETINA_DPI",           ROSETTA | FEX, "", g_bools },
     { "DXMT_METALFX_SPATIAL_SWAPCHAIN", ROSETTA | FEX, "", g_bools },
     { "DXMT_CONFIG",                    ROSETTA | FEX, "d3d11.metalSpatialUpscaleFactor=", g_factors },
-    { "NOTPROTON_RAW_CONTROLLERS",      ROSETTA | FEX, "", g_bools },
-    { "NOTPROTON_DISABLE_HIDRAW",       ROSETTA | FEX, "", g_bools },
-    { "NOTPROTON_GAME_MODE",            ROSETTA | FEX, "", g_bools },
+    { "DECANT_RAW_CONTROLLERS",      ROSETTA | FEX, "", g_bools },
+    { "DECANT_DISABLE_HIDRAW",       ROSETTA | FEX, "", g_bools },
+    { "DECANT_GAME_MODE",            ROSETTA | FEX, "", g_bools },
     { "FEX_X87REDUCEDPRECISION",        FEX,           "", g_bools },
     { "CX_X86_EMULATOR",                FEX,           "", g_emulators },
 };
@@ -399,8 +399,8 @@ int np_defaults_read_build(const char *build, uint32_t runner, char *out, size_t
 }
 
 static int plugin_id_ok(const char *id, size_t n) {
-    if (n <= 10 || n >= 192 || strncmp(id, "NOTPROTON_", 10) != 0) return 0;
-    for (size_t i = 10; i < n; i++)
+    if (n <= 7 || n >= 192 || strncmp(id, "DECANT_", 7) != 0) return 0;
+    for (size_t i = 7; i < n; i++)
         if (!((id[i] >= 'A' && id[i] <= 'Z') || (id[i] >= '0' && id[i] <= '9') || id[i] == '_')) return 0;
     return 1;
 }

@@ -33,11 +33,11 @@ const FORMS = {
 
 // `fallback` and `fexTools` stand in for what the hook sets before the transform.
 function panel(emit, form, globals = { document: { documentElement: { lang: 'en' } } },
-               { fallback = 'notproton', fexTools = [], names = ['R0', 'B0'], data = false, drop = [],
+               { fallback = 'decant', fexTools = [], names = ['R0', 'B0'], data = false, drop = [],
                  ready, feats, vars, showAll,
                  // What an install would carry. The panel renders for these and no others.
-                 tools = ['notproton', 'notproton-26.3', 'notproton-fex', 'notproton-fex-rosetta',
-                          'notproton-rosetta'],
+                 tools = ['decant', 'decant-proton-26.3', 'decant-proton-fex', 'decant-proton-fex-rosetta',
+                          'decant-rosetta'],
                  flavors,
                } = {}) {
   // Feature rows are handed over rather than read from disk, so a check reads the same
@@ -109,7 +109,7 @@ function details(launchOptions, over) {
   return Object.assign({
     unAppID: 287700,
     vecPlatforms: ['windows'],
-    strCompatToolName: 'notproton',
+    strCompatToolName: 'decant',
     strLaunchOptions: launchOptions,
   }, over || {});
 }

@@ -7,13 +7,13 @@ const emit = process.argv[2];
 if (!emit) throw new Error('usage: plugin-translations.js <emit>');
 
 const FEATS = `[
-  {k:"NOTPROTON_HUD",l:"Hud",on:"1",off:"",dep:"",d:"Draws a HUD.",gr:"Tools",dn:["Ctrl+H hides it."],
+  {k:"DECANT_HUD",l:"Hud",on:"1",off:"",dep:"",d:"Draws a HUD.",gr:"Tools",dn:["Ctrl+H hides it."],
    tr:{"zh-hans":{l:"抬头显示",d:"绘制抬头显示。",gr:"工具",dn:["按 Ctrl+H 隐藏。"]},"pt":{l:"Painel"},"no":{l:"Skjerm"}}},
-  {k:"NOTPROTON_ENV_HUD_POS",l:"Position",on:"1",off:"",dep:"NOTPROTON_HUD",d:"",gr:"Tools",ty:"choice",
+  {k:"DECANT_ENV_HUD_POS",l:"Position",on:"1",off:"",dep:"DECANT_HUD",d:"",gr:"Tools",ty:"choice",
    ch:[{v:"tl",l:"Top left"},{v:"tr",l:"Top right"}],tr:{"zh-hans":{ch:{"tl":"左上"}}}},
-  {k:"NOTPROTON_PLAIN",l:"Plain",on:"1",off:"",dep:"",d:"",gr:"Tools"}
+  {k:"DECANT_PLAIN",l:"Plain",on:"1",off:"",dep:"",d:"",gr:"Tools"}
 ]`;
-const READY = '{"NOTPROTON_HUD":1,"NOTPROTON_ENV_HUD_POS":1,"NOTPROTON_PLAIN":1}';
+const READY = '{"DECANT_HUD":1,"DECANT_ENV_HUD_POS":1,"DECANT_PLAIN":1}';
 const doc = lang => ({ document: { documentElement: { lang } } });
 
 // Descriptions can be elements, with the on-notes inside.
@@ -33,7 +33,7 @@ for (const form of Object.keys(FORMS)) {
     [doc('en'), { hud: 'Hud', desc: 'Draws a HUD.', group: 'Tools', pos: 'Position', tl: 'Top left' }],
   ]) {
     const { render } = panel(emit, form, globals, { ready: READY, feats: FEATS });
-    const nodes = walk(render({ details: details('NOTPROTON_HUD=1 %command%') }));
+    const nodes = walk(render({ details: details('DECANT_HUD=1 %command%') }));
     const all = texts(nodes);
     const lang = globals.document.documentElement.lang;
     assert(all.includes(want.hud), `${form} ${lang}: the row reads ${want.hud}`);
@@ -57,8 +57,8 @@ for (const form of Object.keys(FORMS)) {
   for (const line of lines) {
     const m = /^== \S+\/(\S+)\.lang (\S+)$/.exec(line);
     if (!m) continue;
-    const feats = `[{k:"NOTPROTON_X",l:"Untranslated",on:"1",off:"",dep:"",d:"",tr:{${JSON.stringify(m[2])}:{l:"Picked"}}}]`;
-    const { render } = panel(emit, 'component', doc(m[1]), { ready: '{"NOTPROTON_X":1}', feats });
+    const feats = `[{k:"DECANT_X",l:"Untranslated",on:"1",off:"",dep:"",d:"",tr:{${JSON.stringify(m[2])}:{l:"Picked"}}}]`;
+    const { render } = panel(emit, 'component', doc(m[1]), { ready: '{"DECANT_X":1}', feats });
     const all = texts(walk(render({ details: details('%command%') })));
     assert(all.includes('Picked'), `${m[1]} picks ${m[2]}`);
     checked++;

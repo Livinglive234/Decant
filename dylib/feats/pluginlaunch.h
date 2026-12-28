@@ -1,6 +1,6 @@
 // Support for adding Steam launch options via a plugin
-#ifndef NOTPROTON_FEATS_PLUGINLAUNCH_H
-#define NOTPROTON_FEATS_PLUGINLAUNCH_H
+#ifndef DECANT_FEATS_PLUGINLAUNCH_H
+#define DECANT_FEATS_PLUGINLAUNCH_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -21,4 +21,4 @@ char *np_pluginlaunch_take(const char *cmd);
 int np_pluginlaunch_script(uint32_t appid, const char *what, char *script, size_t size, char *target,
                            size_t target_size);
 
-#endif // NOTPROTON_FEATS_PLUGINLAUNCH_H
+#endif // DECANT_FEATS_PLUGINLAUNCH_H

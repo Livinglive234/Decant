@@ -31,23 +31,23 @@
 #define ROUTE_NOTIFY_STATE_CHANGED "CompatManager.NotifyStateChanged#1"
 // Our own route. It borrows the GetCompatTools types, and the answer is JSON in
 // default_tool_identifier, so the page needs no message class of its own.
-#define ROUTE_PREFIX_STATE         "NotProton.PrefixState#1"
-#define ROUTE_REBUILD              "NotProton.RebuildPrefix#1"
-#define ROUTE_BACKUP_REBUILD       "NotProton.BackupAndRebuildPrefix#1"
-#define ROUTE_OPEN_LOG             "NotProton.OpenPrefixLog#1"
-#define ROUTE_SET_DEFAULTS         "NotProton.SetDefaults#1"
-#define ROUTE_SET_TOOL_DEFAULTS    "NotProton.SetToolDefaults#1"
-#define ROUTE_APPLY_TOOL_DEFAULTS  "NotProton.ApplyToolDefaults#1"
-#define ROUTE_SET_SHOW_ALL         "NotProton.SetShowAllPlugins#1"
-#define ROUTE_SET_PLUGIN_DEFAULT   "NotProton.SetPluginDefault#1"
-#define ROUTE_DISMISS_FIXES        "NotProton.DismissFixes#1"
-#define ROUTE_DISMISS_MARK         "NotProton.DismissMark#1"
-#define ROUTE_SET_FIX_NOTICES      "NotProton.SetFixNotices#1"
-#define ROUTE_GET_PLUGINS          "NotProton.GetPlugins#1"
-#define ROUTE_PLUGIN_LAUNCH        "NotProton.PluginLaunch#1"
-#define ROUTE_PLUGIN_LAUNCH_PICK   "NotProton.PluginLaunchPick#1"
-#define ROUTE_PLUGIN_PRESENT       "NotProton.PluginPresent#1"
-#define ROUTE_PLUGIN_RUN           "NotProton.PluginRun#1"
+#define ROUTE_PREFIX_STATE         "Decant.PrefixState#1"
+#define ROUTE_REBUILD              "Decant.RebuildPrefix#1"
+#define ROUTE_BACKUP_REBUILD       "Decant.BackupAndRebuildPrefix#1"
+#define ROUTE_OPEN_LOG             "Decant.OpenPrefixLog#1"
+#define ROUTE_SET_DEFAULTS         "Decant.SetDefaults#1"
+#define ROUTE_SET_TOOL_DEFAULTS    "Decant.SetToolDefaults#1"
+#define ROUTE_APPLY_TOOL_DEFAULTS  "Decant.ApplyToolDefaults#1"
+#define ROUTE_SET_SHOW_ALL         "Decant.SetShowAllPlugins#1"
+#define ROUTE_SET_PLUGIN_DEFAULT   "Decant.SetPluginDefault#1"
+#define ROUTE_DISMISS_FIXES        "Decant.DismissFixes#1"
+#define ROUTE_DISMISS_MARK         "Decant.DismissMark#1"
+#define ROUTE_SET_FIX_NOTICES      "Decant.SetFixNotices#1"
+#define ROUTE_GET_PLUGINS          "Decant.GetPlugins#1"
+#define ROUTE_PLUGIN_LAUNCH        "Decant.PluginLaunch#1"
+#define ROUTE_PLUGIN_LAUNCH_PICK   "Decant.PluginLaunchPick#1"
+#define ROUTE_PLUGIN_PRESENT       "Decant.PluginPresent#1"
+#define ROUTE_PLUGIN_RUN           "Decant.PluginRun#1"
 
 // Mangled RTTI names of the message types. A client that builds the CompatManager
 // page compiles these without registering the service, so the vtables are there to
@@ -339,7 +339,7 @@ static int read_state(uint32_t appid, np_prefix_state_t *st) {
     }
     char steam[PATH_MAX], support[PATH_MAX], server[PATH_MAX];
     snprintf(steam, sizeof steam, "%s/Library/Application Support/Steam", home);
-    snprintf(support, sizeof support, "%s/Library/Application Support/notproton", home);
+    snprintf(support, sizeof support, "%s/Library/Application Support/decant", home);
     snprintf(server, sizeof server, "/tmp/.wine-%u", (unsigned)getuid());
     np_prefix_roots_t roots = { steam, support, server };
     np_prefix_state(appid, tool_name(np_compat_tool_for_app(mgr, appid)), &roots, st);
@@ -488,7 +488,7 @@ static int start_rebuild(uintptr_t request, uintptr_t response, int keep_backup)
                         : !st.app[0] ? "app" : NULL;
     if (!refused) {
         char status[PATH_MAX], log[PATH_MAX], lock_path[PATH_MAX];
-        snprintf(lock_path, sizeof lock_path, "%s/.notproton-rebuild.lock", st.compatdata);
+        snprintf(lock_path, sizeof lock_path, "%s/.decant-rebuild.lock", st.compatdata);
         int claim = open(lock_path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0600);
         // A page polling the state holds this for a moment to see whether a rebuild runs.
         int claimed = claim >= 0 && flock(claim, LOCK_EX | LOCK_NB) == 0;
@@ -500,8 +500,8 @@ static int start_rebuild(uintptr_t request, uintptr_t response, int keep_backup)
             if (claim >= 0) close(claim);
             return answer_json(response, appid, "{\"error\":\"busy\"}");
         }
-        snprintf(status, sizeof status, "%s/notproton-rebuild", st.compatdata);
-        snprintf(log, sizeof log, "%s/notproton-run.log", st.compatdata);
+        snprintf(status, sizeof status, "%s/decant-rebuild", st.compatdata);
+        snprintf(log, sizeof log, "%s/decant-run.log", st.compatdata);
         int fd = open(status, O_WRONLY | O_CREAT | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC, 0600);
         struct stat info;
         int recorded = fd >= 0 && fstat(fd, &info) == 0 && S_ISREG(info.st_mode)
@@ -543,7 +543,7 @@ static int open_prefix_log(uintptr_t request, uintptr_t response) {
     np_prefix_state_t st;
     if (!read_state(appid, &st) || !st.compatdata[0]) return RESULT_FAIL;
     char log[PATH_MAX];
-    snprintf(log, sizeof log, "%s/notproton-run.log", st.compatdata);
+    snprintf(log, sizeof log, "%s/decant-run.log", st.compatdata);
     // open waits on LaunchServices, which is not something Steam's WebUI thread should do.
     char *argv[] = { "/bin/sh", "-c", "/usr/bin/open -t \"$0\" &", log, NULL };
     struct stat info;
@@ -571,7 +571,7 @@ static int plugin_run(uintptr_t request, uintptr_t response) {
     }
     np_prefix_state_t st;
     if (!read_state(appid, &st)) memset(&st, 0, sizeof st);
-    if (st.compatdata[0]) snprintf(log, sizeof log, "%s/notproton-run.log", st.compatdata);
+    if (st.compatdata[0]) snprintf(log, sizeof log, "%s/decant-run.log", st.compatdata);
     else snprintf(log, sizeof log, "/dev/null");
     snprintf(app, sizeof app, "%u", appid);
     // np_pluginlaunch_script checked `what` already
@@ -579,10 +579,10 @@ static int plugin_run(uintptr_t request, uintptr_t response) {
     snprintf(row, sizeof row, "%.*s", (int)(nl - what), what);
     snprintf(num, sizeof num, "%c", nl[1]);
     char env_app[32], env_data[PATH_MAX + 32], env_tool[NP_PREFIX_FIELD_MAX + 32], env_target[PATH_MAX + 32];
-    snprintf(env_app, sizeof env_app, "NOTPROTON_APPID=%u", appid);
-    snprintf(env_data, sizeof env_data, "NOTPROTON_COMPATDATA=%s", st.compatdata);
-    snprintf(env_tool, sizeof env_tool, "NOTPROTON_TOOL=%s", st.tool);
-    snprintf(env_target, sizeof env_target, "NOTPROTON_TARGET=%s", target);
+    snprintf(env_app, sizeof env_app, "DECANT_APPID=%u", appid);
+    snprintf(env_data, sizeof env_data, "DECANT_COMPATDATA=%s", st.compatdata);
+    snprintf(env_tool, sizeof env_tool, "DECANT_TOOL=%s", st.tool);
+    snprintf(env_target, sizeof env_target, "DECANT_TARGET=%s", target);
     char *extra[] = { env_app, env_data, env_tool, env_target, NULL };
     char *argv[] = { "/bin/sh", "-c", PLUGIN_RUN_SCRIPT, script, log, app, row, num, NULL };
     if (!run_detached_with(argv, extra)) return RESULT_FAIL;
@@ -654,8 +654,8 @@ static int set_show_all(uintptr_t request, uintptr_t response) {
 }
 
 static int plugin_key_ok(const char *k, size_t n) {
-    if (n <= 10 || n >= 192 || strncmp(k, "NOTPROTON_", 10) != 0) return 0;
-    for (size_t i = 10; i < n; i++)
+    if (n <= 7 || n >= 192 || strncmp(k, "DECANT_", 7) != 0) return 0;
+    for (size_t i = 7; i < n; i++)
         if (!((k[i] >= 'A' && k[i] <= 'Z') || (k[i] >= '0' && k[i] <= '9') || k[i] == '_')) return 0;
     return 1;
 }

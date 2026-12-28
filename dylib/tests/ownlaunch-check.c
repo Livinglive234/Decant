@@ -88,7 +88,7 @@ int main(int argc, char **argv) {
         const char *foo = getenv("OWNLAUNCH_FOO"), *seen = getenv("OWNLAUNCH_INSERTED");
         printf("pid=%d\nfoo=%s\ninserted=%s\nowns=%d\npage=%d\nflag=%s\n", getpid(), foo ? foo : "",
                seen ? seen : "", owns_itself(getpid()), getpagesize(),
-               getenv("NOTPROTON_4K_PAGES") ? "left" : "gone");
+               getenv("DECANT_4K_PAGES") ? "left" : "gone");
         return 0;
     }
     if (argc < 3) {
@@ -132,14 +132,14 @@ int main(int argc, char **argv) {
         printf("  skip  this macOS cannot start a process with 4K pages\n");
     } else {
         // The kernel may kill an unentitled 4K process, run it, or refuse the request.
-        char *small[] = { helper, (char *)"NOTPROTON_4K_PAGES=1", self, (char *)"--report", NULL };
+        char *small[] = { helper, (char *)"DECANT_4K_PAGES=1", self, (char *)"--report", NULL };
         run_t k = run(small, envp);
         int killed = WIFSIGNALED(k.status) && WTERMSIG(k.status) == SIGKILL && !strstr(k.out, "page=");
         int small_pages = has_line(&k, "page=4096") && has_line(&k, "flag=gone");
         int refused = strstr(k.out, "did not start with 4K pages") && has_line(&k, "page=16384") &&
                       has_line(&k, "flag=gone");
         check(killed || small_pages || refused, "asking for 4K pages reaches posix_spawn");
-        char *other[] = { helper, (char *)"NOTPROTON_4K_PAGES=0", self, (char *)"--report", NULL };
+        char *other[] = { helper, (char *)"DECANT_4K_PAGES=0", self, (char *)"--report", NULL };
         k = run(other, envp);
         check(has_line(&k, "page=16384") && has_line(&k, "flag=gone"), "any value but 1 keeps 16K");
     }

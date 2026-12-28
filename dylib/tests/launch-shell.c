@@ -189,19 +189,19 @@ int main(void) {
     shell = NULL;
     compat_tool = 1;
 
-    printf("== with no tool, leading NotProton launch options are left out ==\n");
+    printf("== with no tool, leading Decant launch options are left out ==\n");
     compat_tool = 0;
     const char *drop[][2] = {
-        { "NOTPROTON_A=1 NOTPROTON_B=1 '/g/Game.app'", "'/g/Game.app'" },
-        { "/usr/bin/env NOTPROTON_X=0 '/g/Game.app' -w", "'/g/Game.app' -w" },
-        { "/usr/bin/env NOTPROTON_X='a b' FOO=1 '/g/Game'", "/usr/bin/env FOO=1 '/g/Game'" },
-        { "  NOTPROTON_X=0 /g/Game", "/g/Game" },
-        { "/usr/bin/env NOTPROTON_A=1 -i /g/Game", "/usr/bin/env -i /g/Game" },
+        { "DECANT_A=1 DECANT_B=1 '/g/Game.app'", "'/g/Game.app'" },
+        { "/usr/bin/env DECANT_X=0 '/g/Game.app' -w", "'/g/Game.app' -w" },
+        { "/usr/bin/env DECANT_X='a b' FOO=1 '/g/Game'", "/usr/bin/env FOO=1 '/g/Game'" },
+        { "  DECANT_X=0 /g/Game", "/g/Game" },
+        { "/usr/bin/env DECANT_A=1 -i /g/Game", "/usr/bin/env -i /g/Game" },
         { "'/g/Game.app'", NULL },
-        { "FOO=1 NOTPROTON_X=0 /g/Game", NULL },
-        { "NOTPROTON_X=$HOME /g/Game", NULL },
-        { "NOTPROTON_=1 /g/Game", NULL },
-        { "notproton_x=1 /g/Game", NULL },
+        { "FOO=1 DECANT_X=0 /g/Game", NULL },
+        { "DECANT_X=$HOME /g/Game", NULL },
+        { "DECANT_=1 /g/Game", NULL },
+        { "decant_x=1 /g/Game", NULL },
     };
     for (size_t i = 0; i < sizeof(drop) / sizeof(drop[0]); i++) {
         char *got = np_drop_keys(drop[i][0], -1, NULL);
@@ -214,7 +214,7 @@ int main(void) {
         }
         free(got);
     }
-    char *capped = np_drop_keys("NOTPROTON_X=0 /g/Game", 2, NULL);
+    char *capped = np_drop_keys("DECANT_X=0 /g/Game", 2, NULL);
     if (capped) {
         printf("FAIL a capped count must not drop anything, but it became: %s\n", capped);
         failures++;
@@ -223,7 +223,7 @@ int main(void) {
     }
     free(capped);
     compat_tool = 1;
-    char *tooled = np_drop_keys("NOTPROTON_X=0 '/p/.'/run waitforexitandrun /g/game.exe", -1, NULL);
+    char *tooled = np_drop_keys("DECANT_X=0 '/p/.'/run waitforexitandrun /g/game.exe", -1, NULL);
     if (tooled) {
         printf("FAIL a launch through a tool must keep its options, but it became: %s\n", tooled);
         failures++;
@@ -315,7 +315,7 @@ int main(void) {
         }
     }
 
-    printf("== NOTPROTON_DISABLE=launch turns off the shell and the backslash hook ==\n");
+    printf("== DECANT_DISABLE=launch turns off the shell and the backslash hook ==\n");
     redirect_ok        = 1;
     np_shell_wrapped = 0;
     launch_disabled  = 1;

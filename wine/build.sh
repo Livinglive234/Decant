@@ -9,7 +9,7 @@
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-WORK=${WORK:-/private/tmp/notproton-wine}
+WORK=${WORK:-/private/tmp/decant-wine}
 case "$WORK" in *' '*) echo "WORK must not contain spaces" >&2; exit 1 ;; esac
 
 dl=$WORK/downloads
@@ -33,8 +33,8 @@ if [ ! -d "$WORK/wine" ]; then
     mkdir "$WORK/unpack"
     tar -xf "$dl/wine-11.0.tar.xz" -C "$WORK/unpack"
     patch -d "$WORK/unpack/wine-11.0" -p2 -s < "$here/patches/0001-codeweavers-wine-26.3.0.patch"
-    patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0002-notproton-steam-bridge.patch"
-    patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0003-notproton-graphics-backend.patch"
+    patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0002-decant-steam-bridge.patch"
+    patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0003-decant-graphics-backend.patch"
     mv "$WORK/unpack/wine-11.0" "$WORK/wine"
     rmdir "$WORK/unpack"
 fi

@@ -74,29 +74,29 @@ in_registry() {
 launch() {
 	new_case
 	in_registry 057e/2006 057e/2007 057e/2009
-	printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/notproton-hidden-controllers"
+	printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/decant-hidden-controllers"
 	[ "$3" != unwritable ] || chmod 500 "$case_dir/pfx/drive_c"
 	run_in "$1" "$2"
 }
 run_in() {
-	env WINEPREFIX="$case_dir/pfx" WINELOADER="$work/wine" NOTPROTON_RETINA="$1" CX_ROOT="${CX_ROOT-}" \
+	env WINEPREFIX="$case_dir/pfx" WINELOADER="$work/wine" DECANT_RETINA="$1" CX_ROOT="${CX_ROOT-}" \
 		WINESERVER="$work/wineserver" STEAM_COMPAT_DATA_PATH="$case_dir" \
 		SDL_GAMECONTROLLER_IGNORE_DEVICES="${IGNORE-}" \
 		SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT="${EXCEPT-}" \
-		NOTPROTON_RAW_CONTROLLERS="${RAW-}" NOTPROTON_DISABLE_HIDRAW="${HIDRAW-}" \
-		NOTPROTON_RETINA_DPI="${DPI-}" np_build="${BUILD-}" verb="${VERB-waitforexitandrun}" \
+		DECANT_RAW_CONTROLLERS="${RAW-}" DECANT_DISABLE_HIDRAW="${HIDRAW-}" \
+		DECANT_RETINA_DPI="${DPI-}" np_build="${BUILD-}" verb="${VERB-waitforexitandrun}" \
 		FAKE_STATUS="$2" FAKE_CALLS="$case_dir/calls" FAKE_IMPORTED="$case_dir/imported" \
 		log="$case_dir/log" body="$body" \
 		sh -ec 'eval "$body"; import_prefix_settings; echo returned' \
 		> "$case_dir/out" 2>&1 || true
 	chmod 700 "$case_dir/pfx/drive_c"
 }
-calls() { sed 's/notproton-settings\.[A-Za-z0-9]*$/notproton-settings.X/' "$case_dir/calls"; }
-leftovers() { find "$case_dir/pfx/drive_c" -name 'notproton-settings.*' | wc -l | tr -d ' '; }
+calls() { sed 's/decant-settings\.[A-Za-z0-9]*$/decant-settings.X/' "$case_dir/calls"; }
+leftovers() { find "$case_dir/pfx/drive_c" -name 'decant-settings.*' | wc -l | tr -d ' '; }
 
 echo "== one import per launch"
 launch "" 0
-is "Retina unset runs a single import and nothing else" 'reg import C:\notproton-settings.X' "$(calls)"
+is "Retina unset runs a single import and nothing else" 'reg import C:\decant-settings.X' "$(calls)"
 same_file "Retina unset deletes RetinaMode" "$work/retina-off" "$case_dir/imported"
 is "the file is gone after the import" 0 "$(leftovers)"
 is "a clean import only logs the controller count" "controllers: 3 kept off hidraw" "$(cat "$case_dir/log")"
@@ -124,7 +124,7 @@ echo "== controllers on Steam's ignore list"
 again() { : > "$case_dir/calls"; : > "$case_dir/log"; rm -f "$case_dir/imported"; run_in "$1" "$2"; }
 hidden() { printf '%s\r\n' "[HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Services\\WineBus\\Devices\\$1]" '"Hidraw"=dword:00000000' ''; }
 shown() { printf '%s\r\n' "[-HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Services\\WineBus\\Devices\\$1]" ''; }
-owned() { tr '\n' ' ' < "$case_dir/notproton-hidden-controllers" | sed 's/ $//'; }
+owned() { tr '\n' ' ' < "$case_dir/decant-hidden-controllers" | sed 's/ $//'; }
 
 new_case
 IGNORE='' EXCEPT='' RAW=''
@@ -137,7 +137,7 @@ IGNORE='0x054C/0x0CE6,0x054c/0x09cc,0x057e/0x2009,0x54c/0x5c4,junk,' EXCEPT='' R
 again "" 0
 { cat "$work/retina-off"; hidden 054c/09cc; hidden 054c/0ce6; hidden 057e/2006; hidden 057e/2007; hidden 057e/2009; } > "$work/expected"
 same_file "each listed controller gets Hidraw=0 in the same import" "$work/expected" "$case_dir/imported"
-is "new keys restart the prefix so winebus reads them" "reg import C:\\notproton-settings.X
+is "new keys restart the prefix so winebus reads them" "reg import C:\\decant-settings.X
 wineserver -k
 wineserver -w" "$(calls)"
 is "malformed entries are skipped and the rest are tracked" "054c/09cc 054c/0ce6 057e/2006 057e/2007 057e/2009" "$(owned)"
@@ -153,15 +153,15 @@ is "a removed key restarts the prefix too" "wineserver -w" "$(calls | tail -1)"
 in_registry 054c/0ce6 057e/2006 057e/2007 057e/2009
 IGNORE='0x054c/0x0ce6' EXCEPT='' RAW=''
 again "" 0
-is "an unchanged list does not restart the prefix" "reg import C:\\notproton-settings.X" "$(calls)"
+is "an unchanged list does not restart the prefix" "reg import C:\\decant-settings.X" "$(calls)"
 
 in_registry 054c/0ce6 057e/2006 057e/2007 057e/2009
 IGNORE='0x054c/0x0ce6' EXCEPT='' RAW='1'
 again "" 0
 { cat "$work/retina-off"; shown 054c/0ce6; shown 057e/2006; shown 057e/2007; shown 057e/2009; } > "$work/expected"
-same_file "NOTPROTON_RAW_CONTROLLERS=1 removes every key NotProton wrote" "$work/expected" "$case_dir/imported"
-is "NOTPROTON_RAW_CONTROLLERS=1 tracks nothing" "" "$(owned)"
-is "NOTPROTON_RAW_CONTROLLERS=1 is logged" "controllers: games read them directly (NOTPROTON_RAW_CONTROLLERS=1)" "$(cat "$case_dir/log")"
+same_file "DECANT_RAW_CONTROLLERS=1 removes every key Decant wrote" "$work/expected" "$case_dir/imported"
+is "DECANT_RAW_CONTROLLERS=1 tracks nothing" "" "$(owned)"
+is "DECANT_RAW_CONTROLLERS=1 is logged" "controllers: games read them directly (DECANT_RAW_CONTROLLERS=1)" "$(cat "$case_dir/log")"
 
 new_case
 in_registry 28de/1304 057e/2009
@@ -174,7 +174,7 @@ in_registry 28de/1304 054c/0ce6 057e/2006 057e/2007 057e/2009
 IGNORE='0x28de/0x1304,0x054c/0x0ce6' EXCEPT='' RAW='1'
 again "" 0
 { cat "$work/retina-off"; shown 054c/0ce6; shown 057e/2006; shown 057e/2007; } > "$work/expected"
-same_file "NOTPROTON_RAW_CONTROLLERS=1 keeps a key the user wrote" "$work/expected" "$case_dir/imported"
+same_file "DECANT_RAW_CONTROLLERS=1 keeps a key the user wrote" "$work/expected" "$case_dir/imported"
 
 new_case
 IGNORE='0x054c/0x09cc,0x054c/0x0ce6,0x057e/0x2009' EXCEPT='0x054C/0x0CE6,0x057e/0x2009' RAW=''
@@ -195,18 +195,18 @@ same_file "so the next launch can remove it once it leaves the list" "$work/expe
 echo "== helper launches"
 new_case
 in_registry 054c/0ce6 057e/2006 057e/2007 057e/2009
-printf '%s\n' 054c/0ce6 057e/2006 057e/2007 057e/2009 > "$case_dir/notproton-hidden-controllers"
+printf '%s\n' 054c/0ce6 057e/2006 057e/2007 057e/2009 > "$case_dir/decant-hidden-controllers"
 IGNORE='' EXCEPT='' RAW='' VERB=run
 again "" 0
 same_file "a helper with no list keeps the hidden controllers" "$work/helper" "$case_dir/imported"
-is "a helper does not restart the prefix" "reg import C:\\notproton-settings.X" "$(calls)"
+is "a helper does not restart the prefix" "reg import C:\\decant-settings.X" "$(calls)"
 is "a helper keeps them tracked" "054c/0ce6 057e/2006 057e/2007 057e/2009" "$(owned)"
 IGNORE='' EXCEPT='' RAW='1' VERB=run
 again "" 0
 { cat "$work/helper"; shown 054c/0ce6; shown 057e/2006; shown 057e/2007; shown 057e/2009; } > "$work/expected"
-same_file "NOTPROTON_RAW_CONTROLLERS=1 still clears them in a helper" "$work/expected" "$case_dir/imported"
+same_file "DECANT_RAW_CONTROLLERS=1 still clears them in a helper" "$work/expected" "$case_dir/imported"
 in_registry 054c/0ce6 057e/2006 057e/2007 057e/2009
-printf '%s\n' 054c/0ce6 057e/2006 057e/2007 057e/2009 > "$case_dir/notproton-hidden-controllers"
+printf '%s\n' 054c/0ce6 057e/2006 057e/2007 057e/2009 > "$case_dir/decant-hidden-controllers"
 IGNORE='' EXCEPT='' RAW='' VERB=waitforexitandrun
 again "" 0
 { cat "$work/retina-off"; shown 054c/0ce6; } > "$work/expected"
@@ -214,8 +214,8 @@ same_file "a game with no list still drops them" "$work/expected" "$case_dir/imp
 unset VERB
 
 in_registry
-rm -f "$case_dir/notproton-hidden-controllers"
-ln -s /dev/null "$case_dir/notproton-hidden-controllers"
+rm -f "$case_dir/decant-hidden-controllers"
+ln -s /dev/null "$case_dir/decant-hidden-controllers"
 IGNORE='0x054c/0x0ce6' EXCEPT='' RAW=''
 again "" 0
 same_file "a linked tracking file writes no controller keys" "$work/retina-off" "$case_dir/imported"
@@ -226,7 +226,7 @@ winebus() { printf '%s\r\n' '[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Servic
 IGNORE='' EXCEPT='' RAW=''
 new_case
 in_registry 057e/2006 057e/2007 057e/2009
-printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/notproton-hidden-controllers"
+printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/decant-hidden-controllers"
 HIDRAW=1
 again "" 0
 { cat "$work/retina-off"; winebus '"DisableHidraw"=dword:00000001'; } > "$work/expected"
@@ -235,7 +235,7 @@ printf '%s\n' '[System\\ControlSet001\\Services\\winebus] 1791230000' '"DisableH
 HIDRAW='' VERB=run
 again "" 0
 is "a helper leaves Disable hidraw alone" "" "$(grep -c DisableHidraw "$case_dir/imported" | grep -v '^0$' || true)"
-is "a helper keeps the marker" "yes" "$(test -f "$case_dir/notproton-disable-hidraw" && echo yes)"
+is "a helper keeps the marker" "yes" "$(test -f "$case_dir/decant-disable-hidraw" && echo yes)"
 unset VERB
 HIDRAW=''
 again "" 0
@@ -247,7 +247,7 @@ echo "== LogPixels"
 user_reg() { printf '%s\n' '[Software\\Wine\\Mac Driver] 1791230000' "$1" '' '[Control Panel\\Desktop] 1791230000' "$2" '' > "$case_dir/pfx/user.reg"; }
 new_case
 in_registry 057e/2006 057e/2007 057e/2009
-printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/notproton-hidden-controllers"
+printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/decant-hidden-controllers"
 user_reg '"RetinaMode"="y"' '"LogPixels"=dword:000000c0'
 again 1 0
 same_file "already on" "$work/retina-on" "$case_dir/imported"
@@ -272,23 +272,23 @@ unset VERB
 DPI=0
 user_reg '"RetinaMode"=-' '"LogPixels"=dword:00000060'
 again 1 0
-same_file "on with NOTPROTON_RETINA_DPI=0 keeps 96" "$work/retina-on" "$case_dir/imported"
+same_file "on with DECANT_RETINA_DPI=0 keeps 96" "$work/retina-on" "$case_dir/imported"
 is "nothing is logged" "" "$(grep video "$case_dir/log")"
 user_reg '"RetinaMode"="y"' '"LogPixels"=dword:000000c0'
 again 1 0
 settings '"RetinaMode"="y"' 00000060 > "$work/expected"
-same_file "on with NOTPROTON_RETINA_DPI=0 undoes an earlier doubling" "$work/expected" "$case_dir/imported"
+same_file "on with DECANT_RETINA_DPI=0 undoes an earlier doubling" "$work/expected" "$case_dir/imported"
 is "the undo is logged" "video: LogPixels=96" "$(grep video "$case_dir/log")"
 user_reg '"RetinaMode"="y"' '"LogPixels"=dword:00000060'
 again 1 0
-same_file "on with NOTPROTON_RETINA_DPI=0 at 96 stays 96" "$work/retina-on" "$case_dir/imported"
+same_file "on with DECANT_RETINA_DPI=0 at 96 stays 96" "$work/retina-on" "$case_dir/imported"
 user_reg '"RetinaMode"="y"' '"LogPixels"=dword:00000090'
 again 1 0
-same_file "on with NOTPROTON_RETINA_DPI=0 keeps a DPI it never doubled" "$work/retina-on" "$case_dir/imported"
+same_file "on with DECANT_RETINA_DPI=0 keeps a DPI it never doubled" "$work/retina-on" "$case_dir/imported"
 user_reg '"RetinaMode"="y"' '"LogPixels"=dword:000000c0'
 again 0 0
 settings '"RetinaMode"=-' 00000060 > "$work/expected"
-same_file "off with NOTPROTON_RETINA_DPI=0 halves 192" "$work/expected" "$case_dir/imported"
+same_file "off with DECANT_RETINA_DPI=0 halves 192" "$work/expected" "$case_dir/imported"
 unset DPI
 
 echo "== HIGHDPIAWARE layer"
@@ -297,10 +297,10 @@ layer_reg() {
 	printf '%s\n' '[Software\\Wine\\Mac Driver] 1791230000' "$1" '' '[Control Panel\\Desktop] 1791230000' "$2" '' > "$case_dir/pfx/user.reg"
 	[ -z "${3-}" ] || printf '%s\n' '[Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers] 1791230000' "$3" '' >> "$case_dir/pfx/user.reg"
 }
-tracked() { [ -f "$case_dir/notproton-highdpi-aware" ] && echo yes || echo no; }
+tracked() { [ -f "$case_dir/decant-highdpi-aware" ] && echo yes || echo no; }
 new_case
 in_registry 057e/2006 057e/2007 057e/2009
-printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/notproton-hidden-controllers"
+printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/decant-hidden-controllers"
 BUILD=27.0.0.41428-fex
 layer_reg '"RetinaMode"=-' '"LogPixels"=dword:00000060'
 again 1 0
@@ -337,7 +337,7 @@ settings '"RetinaMode"=-' 00000060 '@=-' > "$work/expected"
 same_file "turning High Resolution off removes it" "$work/expected" "$case_dir/imported"
 is "and drops the tracking file" no "$(tracked)"
 layer_reg '"RetinaMode"="y"' '"LogPixels"=dword:000000c0' "$SET"
-: > "$case_dir/notproton-highdpi-aware"
+: > "$case_dir/decant-highdpi-aware"
 DPI=0
 again 1 0
 settings '"RetinaMode"="y"' 00000060 '@=-' > "$work/expected"
@@ -351,7 +351,7 @@ BUILD=27.0.0.41428-fex
 again 1 0
 is "and is not tracked on 41428" no "$(tracked)"
 layer_reg '"RetinaMode"="y"' '"LogPixels"=dword:000000c0' '@="~ WIN7RTM"'
-: > "$case_dir/notproton-highdpi-aware"
+: > "$case_dir/decant-highdpi-aware"
 again 1 0
 same_file "another default is left alone" "$work/retina-on" "$case_dir/imported"
 is "and is no longer tracked" no "$(tracked)"
@@ -369,12 +369,12 @@ for build in 27.0.0.41428-fex 27.0.1.41500 28.0.0.42000; do
 	settings '"RetinaMode"="y"' '' "$SET" > "$work/expected"
 	same_file "a layer for build $build" "$work/expected" "$case_dir/imported"
 done
-ln -sf /dev/null "$case_dir/notproton-highdpi-aware"
+ln -sf /dev/null "$case_dir/decant-highdpi-aware"
 layer_reg '"RetinaMode"="y"' '"LogPixels"=dword:000000c0'
 again 1 0
 same_file "a linked tracking file writes no layer" "$work/retina-on" "$case_dir/imported"
 is "and is logged" "=== could not track the HIGHDPIAWARE layer, leaving it as it is ===" "$(grep HIGHDPI "$case_dir/log")"
-rm -f "$case_dir/notproton-highdpi-aware"
+rm -f "$case_dir/decant-highdpi-aware"
 unset BUILD
 
 echo "== settings already in the prefix"
@@ -383,7 +383,7 @@ mkdir -p "$work/cx/share/wine"
 applied() {
 	new_case
 	in_registry 057e/2006 057e/2007 057e/2009
-	printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/notproton-hidden-controllers"
+	printf '%s\n' 057e/2006 057e/2007 057e/2009 > "$case_dir/decant-hidden-controllers"
 	printf '%s\n' '[Software\\Microsoft\\Windows NT\\CurrentVersion\\AeDebug] 1791230000' '"Auto"="0"' '' \
 		'[Software\\Wow6432Node\\Microsoft\\Windows NT\\CurrentVersion\\AeDebug] 1791230000' '"Auto"="0"' '' \
 		'[Software\\Classes\\steam] 1791230000' '"URL Protocol"=""' '' \
@@ -402,14 +402,14 @@ is "a skip does not end the launch" returned "$(cat "$case_dir/out")"
 applied
 printf '%s\r\n' 1 > "$case_dir/pfx/.update-timestamp"
 run_in "" 0
-is "a prefix Wine still has to update gets the import" 'reg import C:\notproton-settings.X' "$(calls)"
+is "a prefix Wine still has to update gets the import" 'reg import C:\decant-settings.X' "$(calls)"
 applied
 printf '%s\n' '[Software\\Classes\\steam] 1791230000' '"URL Protocol"="x"' '' >> "$case_dir/pfx/system.reg"
 run_in "" 0
-is "a conflicting value in the registry gets the import" 'reg import C:\notproton-settings.X' "$(calls)"
+is "a conflicting value in the registry gets the import" 'reg import C:\decant-settings.X' "$(calls)"
 applied
 run_in 1 0
-is "a changed setting gets the import" 'reg import C:\notproton-settings.X' "$(calls | head -1)"
+is "a changed setting gets the import" 'reg import C:\decant-settings.X' "$(calls | head -1)"
 applied
 { printf '%s\n' 'WINE REGISTRY Version 2' ';; All keys relative to \\Machine' '' '#arch=win64' ''; cat "$case_dir/pfx/system.reg"; } > "$work/real.reg"
 printf '%s\n' '[Software\\Wine\\Fonts] 1791230000' '#time=1dc4d0a7f0b1c2e' "\"Blob\"=hex:01,02,03,\\" '  04,05' '' >> "$work/real.reg"
@@ -421,7 +421,7 @@ printf '%s\n' '[Software\\Wine\\Mac Driver] 1791230000' '"RetinaMode"="y"' '' '[
 run_in 1 0
 is "Retina already on with doubled LogPixels starts no Wine" "" "$(calls)"
 run_in 0 0
-is "turning Retina off gets the import" 'reg import C:\notproton-settings.X' "$(calls | head -1)"
+is "turning Retina off gets the import" 'reg import C:\decant-settings.X' "$(calls | head -1)"
 
 check() {
 	printf '%s\r\n' 'Windows Registry Editor Version 5.00' '' "$@" > "$case_dir/request.reg"

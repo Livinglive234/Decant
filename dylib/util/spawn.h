@@ -1,6 +1,6 @@
 // Steam child process helper
-#ifndef NOTPROTON_UTIL_SPAWN_H
-#define NOTPROTON_UTIL_SPAWN_H
+#ifndef DECANT_UTIL_SPAWN_H
+#define DECANT_UTIL_SPAWN_H
 
 #include <signal.h>
 #include <spawn.h>
@@ -26,4 +26,4 @@ static inline int np_spawn_attr_clean(posix_spawnattr_t *attr, int flags) {
     return 0;
 }
 
-#endif // NOTPROTON_UTIL_SPAWN_H
+#endif // DECANT_UTIL_SPAWN_H

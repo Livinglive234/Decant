@@ -25,11 +25,11 @@ function wrapper(src) {
 const ID = 2189718462;
 const GAME = ((BigInt(ID) << 32n) | 0x02000000n).toString();
 const ENTRIES = [
-  { k: 'NOTPROTON_HUB', on: '1', l: 'Launcher', a: '' },
-  { k: 'NOTPROTON_HUB', on: '1', l: 'A game', a: '--game=a' },
+  { k: 'DECANT_HUB', on: '1', l: 'Launcher', a: '' },
+  { k: 'DECANT_HUB', on: '1', l: 'A game', a: '--game=a' },
 ];
 
-function client(js, { opts = 'NOTPROTON_HUB=1 %command%', json = JSON.stringify(ENTRIES), picker = true,
+function client(js, { opts = 'DECANT_HUB=1 %command%', json = JSON.stringify(ENTRIES), picker = true,
                       route = true, details = 'now', keep = 'yes' } = {}) {
   const c = { runs: [], shown: [], asked: [], picks: [] };
   const d = { strLaunchOptions: opts };
@@ -107,13 +107,13 @@ async function run(file) {
   ok(name, c.shown.length === 1 && c.runs.length === 0, 'Play opens Steam\'s picker and waits');
   ok(name, c.shown[0]?.t.appid === ID && same(c.shown[0]?.list, list), 'the picker gets the shortcut and its list');
   c.shown[0]?.t.continue(1);
-  ok(name, c.runs.length === 0, 'nothing starts before NotProton has the pick');
+  ok(name, c.runs.length === 0, 'nothing starts before Decant has the pick');
   await settle(5);
-  ok(name, same(c.picks, [['NotProton.PluginLaunchPick#1', ID, '--game=a']]) &&
-           same(c.runs, [[GAME, '', -1, 7]]), 'the pick goes to NotProton, then the shortcut starts');
+  ok(name, same(c.picks, [['Decant.PluginLaunchPick#1', ID, '--game=a']]) &&
+           same(c.runs, [[GAME, '', -1, 7]]), 'the pick goes to Decant, then the shortcut starts');
   c.shown[0]?.t.continue(0);
   await settle(5);
-  ok(name, same(c.picks[1], ['NotProton.PluginLaunchPick#1', ID, '']) && same(c.runs[1], [GAME, '', -1, 7]),
+  ok(name, same(c.picks[1], ['Decant.PluginLaunchPick#1', ID, '']) && same(c.runs[1], [GAME, '', -1, 7]),
      'a choice without arguments clears any earlier pick and starts');
 
   console.error = () => {};
@@ -123,7 +123,7 @@ async function run(file) {
     await settle(5);
     c.shown[0]?.t.continue(1);
     await settle(5);
-    ok(name, same(c.runs, [[GAME, '', -1, 7]]), `a pick NotProton ${keep === 'no' ? 'never got' : 'refused'} still starts the shortcut`);
+    ok(name, same(c.runs, [[GAME, '', -1, 7]]), `a pick Decant ${keep === 'no' ? 'never got' : 'refused'} still starts the shortcut`);
   }
   console.error = quiet;
 
@@ -147,15 +147,15 @@ async function run(file) {
            (await SteamClient.Apps.GetLaunchOptionsForApp(ID))[0].strDescription === 'client',
      'a row switched off changes nothing');
 
-  c = client(js, { opts: '%command% NOTPROTON_HUB=1' });
+  c = client(js, { opts: '%command% DECANT_HUB=1' });
   SteamClient.Apps.RunGame(GAME, '', -1, 7);
   await settle(5);
   ok(name, c.shown.length === 0, 'KEY=1 after %command% is an argument, not the row');
 
-  c = client(js, { opts: "NOTPROTON_HUB='1' %command%", json: JSON.stringify([ENTRIES[1]]) });
+  c = client(js, { opts: "DECANT_HUB='1' %command%", json: JSON.stringify([ENTRIES[1]]) });
   SteamClient.Apps.RunGame(GAME, '', -1, 7);
   await settle(5);
-  ok(name, c.shown.length === 0 && same(c.picks, [['NotProton.PluginLaunchPick#1', ID, '--game=a']])
+  ok(name, c.shown.length === 0 && same(c.picks, [['Decant.PluginLaunchPick#1', ID, '--game=a']])
            && same(c.runs, [[GAME, '', -1, 7]]), 'a single choice is used without a picker');
   ok(name, (await SteamClient.Apps.GetLaunchOptionsForApp(ID))[0].strDescription === 'client',
      'and Properties keeps the client\'s list');
@@ -179,7 +179,7 @@ async function run(file) {
   c = client(js, { route: false });
   SteamClient.Apps.RunGame(GAME, '', -1, 7);
   await settle(5);
-  ok(name, c.shown.length === 0 && c.runs.length === 1, 'no NotProton route means a plain launch');
+  ok(name, c.shown.length === 0 && c.runs.length === 1, 'no Decant route means a plain launch');
 
   console.error = () => {};
   c = client(js, { json: 'not json' });
@@ -189,8 +189,8 @@ async function run(file) {
   ok(name, c.shown.length === 0 && c.runs.length === 1, 'a bad answer means a plain launch');
 
   const translated = JSON.stringify([
-    { k: 'NOTPROTON_HUB', on: '1', l: 'Launcher', a: '', tr: { 'zh-hans': '启动器', pt: 'Iniciador' } },
-    { k: 'NOTPROTON_HUB', on: '1', l: 'A game', a: '--game=a',
+    { k: 'DECANT_HUB', on: '1', l: 'Launcher', a: '', tr: { 'zh-hans': '启动器', pt: 'Iniciador' } },
+    { k: 'DECANT_HUB', on: '1', l: 'A game', a: '--game=a',
       tr: { ja: 'ゲーム', no: 'Et spill', es: 'Un juego', 'pt-br': 'Um jogo' } },
   ]);
   for (const [lang, want] of [

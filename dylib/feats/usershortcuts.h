@@ -1,6 +1,6 @@
 // Non-Steam shortcuts
-#ifndef NOTPROTON_FEATS_USERSHORTCUTS_H
-#define NOTPROTON_FEATS_USERSHORTCUTS_H
+#ifndef DECANT_FEATS_USERSHORTCUTS_H
+#define DECANT_FEATS_USERSHORTCUTS_H
 
 #include <mach-o/loader.h>
 #include <stdbool.h>
@@ -19,4 +19,4 @@ const char *np_usershortcuts_exe(const void *user, uint32_t appid);
 // Linux Steam runs these with the default compatibility tool.
 bool np_usershortcuts_runs_exe(const void *user, uint32_t appid);
 
-#endif // NOTPROTON_FEATS_USERSHORTCUTS_H
+#endif // DECANT_FEATS_USERSHORTCUTS_H

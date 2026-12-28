@@ -165,8 +165,8 @@ int np_conf_for_tool(const np_conf_rec_t *list, int count, int r, const char *to
 static int conf_id_ok(np_conf_kind kind, const char *id) {
     if (strlen(id) >= NP_CONF_ID_MAX) return 0;
     if (kind != NP_CONF_VARIANT) {
-        if (strncmp(id, "NOTPROTON_", 10) != 0 || !id[10]) return 0;
-        for (const char *p = id + 10; *p; p++)
+        if (strncmp(id, "DECANT_", 7) != 0 || !id[7]) return 0;
+        for (const char *p = id + 7; *p; p++)
             if (!((*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_')) return 0;
         return 1;
     }

@@ -106,7 +106,7 @@ static void prefers(char *const envp[], const char *runtime, cpu_type_t first, c
     }
 }
 
-#define NP_DYLIB "/Applications/Steam.app/Contents/MacOS/notproton.dylib"
+#define NP_DYLIB "/Applications/Steam.app/Contents/MacOS/decant.dylib"
 #define OVERLAY  "/S/steamloader.dylib:/S/gameoverlayrenderer.dylib"
 
 int main(void) {
@@ -220,10 +220,10 @@ int main(void) {
                            (char *)"HOME=/Users/x", NULL };
     const char *both[] = { "PATH=/bin", "DYLD_INSERT_LIBRARIES=" HOOK ":" NP_DYLIB,
                            "HOME=/Users/x", NULL };
-    merges(millennium, both, "notproton.dylib goes after Millennium's hook");
+    merges(millennium, both, "decant.dylib goes after Millennium's hook");
 
     char *has_ours[] = { (char *)"DYLD_INSERT_LIBRARIES=" HOOK ":" NP_DYLIB, NULL };
-    merges(has_ours, NULL, "notproton.dylib isn't added twice");
+    merges(has_ours, NULL, "decant.dylib isn't added twice");
 
     char *blank[] = { (char *)"DYLD_INSERT_LIBRARIES=", NULL };
     const char *filled[] = { "DYLD_INSERT_LIBRARIES=" NP_DYLIB, NULL };
@@ -231,7 +231,7 @@ int main(void) {
 
     char *bak[] = { (char *)"DYLD_INSERT_LIBRARIES=" NP_DYLIB ".bak", NULL };
     const char *bak_ours[] = { "DYLD_INSERT_LIBRARIES=" NP_DYLIB ".bak:" NP_DYLIB, NULL };
-    merges(bak, bak_ours, "notproton.dylib.bak doesn't count");
+    merges(bak, bak_ours, "decant.dylib.bak doesn't count");
 
     np_insert_entry = (char *)"DYLD_INSERT_LIBRARIES=/a.dylib:" NP_DYLIB;
     char *half[] = { (char *)"DYLD_INSERT_LIBRARIES=" HOOK ":" NP_DYLIB, NULL };
@@ -239,7 +239,7 @@ int main(void) {
     merges(half, rest, "only /a.dylib is added");
 
     np_insert_entry = NULL;
-    merges(millennium, NULL, "no notproton.dylib, nothing added");
+    merges(millennium, NULL, "no decant.dylib, nothing added");
     np_block_entry  = NULL;
     survives(with, NULL, "nothing is ours without an insert of our own");
 

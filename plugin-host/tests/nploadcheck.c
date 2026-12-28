@@ -62,18 +62,18 @@ int main(int argc, char **argv) {
         }
         if (cases[i].shim && strcmp(cases[i].shim, "a") == 0) {
             snprintf(libs, sizeof(libs), "%s/load-a.dylib", d);
-            setenv("NOTPROTON_OVERLAY_SHIM", libs, 1);
+            setenv("DECANT_OVERLAY_SHIM", libs, 1);
         } else if (cases[i].shim) {
-            setenv("NOTPROTON_OVERLAY_SHIM", cases[i].shim, 1);
+            setenv("DECANT_OVERLAY_SHIM", cases[i].shim, 1);
         } else {
-            unsetenv("NOTPROTON_OVERLAY_SHIM");
+            unsetenv("DECANT_OVERLAY_SHIM");
         }
         int rc = run(a, log, out, sizeof(out));
         int ok = count_of(out, "\n") == cases[i].lines;
         expect(cases[i].what, ok ? rc : 98, out, 0, cases[i].want, 0);
     }
     setenv("NOTPROTON_PLUGIN_LIBS", "/absent.dylib", 1);
-    unsetenv("NOTPROTON_OVERLAY_SHIM");
+    unsetenv("DECANT_OVERLAY_SHIM");
     expect("the report names the loader", run(a, log, out, sizeof(out)), out, 0, "npload: ", 1);
 
     return finish("npload", "the list loads in order and only a listed shim installs");

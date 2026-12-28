@@ -142,8 +142,8 @@ static char saved_build[128];
 static int  applied;
 
 static np_compat_tool_info_t stub_infos[] = {
-    { "notproton-26.1", "26.1", "CrossOver 26.1", false },
-    { "notproton-26.1-fex", "26.1", "CrossOver 26.1 (FEX)", true },
+    { "decant-proton-26.1", "26.1", "CrossOver 26.1", false },
+    { "decant-proton-26.1-fex", "26.1", "CrossOver 26.1 (FEX)", true },
 };
 
 bool np_compat_tool_by_name(const char *name, size_t n, np_compat_tool_info_t *out) {
@@ -245,7 +245,7 @@ static const char *live_tool, *live_build, *live_arch;
 size_t np_compat_tool_builds(const char **names, const char **builds, const char **archs,
                              size_t max) {
     if (max < 1) return 0;
-    names[0] = "notproton-26.1";
+    names[0] = "decant-proton-26.1";
     builds[0] = "26.1";
     archs[0] = "x86_64";
     return 1;
@@ -798,21 +798,21 @@ static void set_defaults_cases(void) {
 
 static void plugin_default_cases(void) {
     reset();
-    int rc = set_plugin_default(build_specify_request(SPECIFY_HAS_APPID, 3, "NOTPROTON_MFX"),
+    int rc = set_plugin_default(build_specify_request(SPECIFY_HAS_APPID, 3, "DECANT_MFX"),
                                 (uintptr_t)response_buf);
-    check(rc == RESULT_OK && saved_plugin_on == 3 && strcmp(saved_plugin, "NOTPROTON_MFX") == 0,
+    check(rc == RESULT_OK && saved_plugin_on == 3 && strcmp(saved_plugin, "DECANT_MFX") == 0,
           "a plugin row is saved as on by default for the platforms the appid names");
     saved_plugin_on = 99;
-    rc = set_plugin_default(build_specify_request(SPECIFY_HAS_APPID, 4, "NOTPROTON_MFX"),
+    rc = set_plugin_default(build_specify_request(SPECIFY_HAS_APPID, 4, "DECANT_MFX"),
                             (uintptr_t)response_buf);
     check(rc == RESULT_FAIL && saved_plugin_on == 99, "a platform bit past macOS is refused");
-    rc = set_plugin_default(build_specify_request(SPECIFY_HAS_APPID, 1, "NOTPROTON_mfx"),
+    rc = set_plugin_default(build_specify_request(SPECIFY_HAS_APPID, 1, "DECANT_mfx"),
                             (uintptr_t)response_buf);
     check(rc == RESULT_FAIL && saved_plugin_on == 99, "a row ID with lowercase letters is refused");
-    rc = set_plugin_default(build_specify_request(0, 0, "NOTPROTON_MFX"), (uintptr_t)response_buf);
+    rc = set_plugin_default(build_specify_request(0, 0, "DECANT_MFX"), (uintptr_t)response_buf);
     check(rc == RESULT_OK && saved_plugin_on == 0, "a request with no appid has-bit turns the row off by default");
     save_ok = 0;
-    rc = set_plugin_default(build_specify_request(SPECIFY_HAS_APPID, 1, "NOTPROTON_MFX"),
+    rc = set_plugin_default(build_specify_request(SPECIFY_HAS_APPID, 1, "DECANT_MFX"),
                             (uintptr_t)response_buf);
     check(rc == RESULT_FAIL, "a refused plugin default fails the request");
     save_ok = 1;
@@ -821,21 +821,21 @@ static void plugin_default_cases(void) {
 static void tool_defaults_cases(void) {
     reset();
     saved_runner = 99;
-    int rc = set_tool_defaults(build_specify_request(0, 0, "notproton-26.1-fex\nWINEMSYNC=1"),
+    int rc = set_tool_defaults(build_specify_request(0, 0, "decant-proton-26.1-fex\nWINEMSYNC=1"),
                                (uintptr_t)response_buf);
     check(rc == RESULT_OK && saved_runner == 1 && strcmp(saved_build, "26.1") == 0,
           "a tool's lines save to its build and runner");
     check(saved_text && strcmp(saved_text, "WINEMSYNC=1") == 0, "the lines after the tool are saved");
 
-    rc = set_tool_defaults(build_specify_request(0, 0, "notproton-26.1"), (uintptr_t)response_buf);
+    rc = set_tool_defaults(build_specify_request(0, 0, "decant-proton-26.1"), (uintptr_t)response_buf);
     check(rc == RESULT_OK && saved_runner == 0 && saved_text && saved_text[0] == '\0',
           "a tool with no lines saves an empty set");
 
     saved_build[0] = '\0';
-    rc = set_tool_defaults(build_specify_request(0, 0, "notproton-27.0\nWINEMSYNC=1"),
+    rc = set_tool_defaults(build_specify_request(0, 0, "decant-proton-27.0\nWINEMSYNC=1"),
                            (uintptr_t)response_buf);
     check(rc == RESULT_FAIL && !saved_build[0], "a tool that is not installed saves nothing");
-    rc = set_tool_defaults(build_specify_request(0, 0, "notproton-26\nWINEMSYNC=1"),
+    rc = set_tool_defaults(build_specify_request(0, 0, "decant-proton-26\nWINEMSYNC=1"),
                            (uintptr_t)response_buf);
     check(rc == RESULT_FAIL && !saved_build[0], "a tool name has to match whole");
 
@@ -846,24 +846,24 @@ static void tool_defaults_cases(void) {
     check(rc == RESULT_FAIL && !saved_build[0], "an overlong tool is refused before saving");
 
     save_ok = 0;
-    rc = set_tool_defaults(build_specify_request(0, 0, "notproton-26.1\nWINEMSYNC=1"),
+    rc = set_tool_defaults(build_specify_request(0, 0, "decant-proton-26.1\nWINEMSYNC=1"),
                            (uintptr_t)response_buf);
     check(rc == RESULT_FAIL, "a refused build save fails the request");
     save_ok = 1;
 
     applied = 0;
-    rc = apply_tool_defaults(build_specify_request(0, 0, "notproton-26.1"), (uintptr_t)response_buf);
+    rc = apply_tool_defaults(build_specify_request(0, 0, "decant-proton-26.1"), (uintptr_t)response_buf);
     check(rc == RESULT_OK && applied && saved_runner == 0 && strcmp(saved_build, "26.1") == 0,
           "applying hands the tool's build and runner over");
     applied = 0;
-    rc = apply_tool_defaults(build_specify_request(0, 0, "notproton-27.0"), (uintptr_t)response_buf);
+    rc = apply_tool_defaults(build_specify_request(0, 0, "decant-proton-27.0"), (uintptr_t)response_buf);
     check(rc == RESULT_FAIL && !applied, "applying a tool that is not installed does nothing");
     save_ok = 0;
-    rc = apply_tool_defaults(build_specify_request(0, 0, "notproton-26.1"), (uintptr_t)response_buf);
+    rc = apply_tool_defaults(build_specify_request(0, 0, "decant-proton-26.1"), (uintptr_t)response_buf);
     check(rc == RESULT_FAIL, "a refused apply fails the request");
     save_ok = 1;
     apply_result = -1;
-    rc = apply_tool_defaults(build_specify_request(0, 0, "notproton-26.1"), (uintptr_t)response_buf);
+    rc = apply_tool_defaults(build_specify_request(0, 0, "decant-proton-26.1"), (uintptr_t)response_buf);
     check(rc == NP_COMPATSVC_PARTLY_APPLIED, "a partial apply says so, apart from one that changed nothing");
     apply_result = 1;
 }
@@ -969,10 +969,10 @@ static void ready_to_rebuild(void) {
     snprintf(stub_state.compatdata, sizeof stub_state.compatdata, "%s", scratch);
     snprintf(stub_state.tool_build, sizeof stub_state.tool_build, "27.0.0.41073-fex");
     snprintf(stub_state.tool_flavor, sizeof stub_state.tool_flavor, "fex");
-    snprintf(stub_state.app, sizeof stub_state.app, "/Applications/NotProton.app/Contents/MacOS/NotProtonApp");
-    stub_tool_for_app_name = "notproton-fex-41073";
+    snprintf(stub_state.app, sizeof stub_state.app, "/Applications/Decant.app/Contents/MacOS/DecantApp");
+    stub_tool_for_app_name = "decant-proton-fex-41073";
     char status[PATH_MAX];
-    snprintf(status, sizeof status, "%s/notproton-rebuild", scratch);
+    snprintf(status, sizeof status, "%s/decant-rebuild", scratch);
     unlink(status);
 }
 
@@ -996,26 +996,26 @@ static void rebuild_route_cases(void) {
         int rc = rebuild_prefix(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
         check(rc == RESULT_OK && strcmp(answer(), refusals[i].want) == 0, refusals[i].why);
         check(spawned_count == 0, "a refused rebuild starts nothing");
-        check(!exists("notproton-rebuild"), "a refused rebuild writes no progress");
+        check(!exists("decant-rebuild"), "a refused rebuild writes no progress");
     }
 
     ready_to_rebuild();
     int rc = backup_and_rebuild_prefix(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
     check(rc == RESULT_OK && strcmp(answer(), "{\"started\":true}") == 0, "a rebuild starts");
     char log[PATH_MAX];
-    snprintf(log, sizeof log, "%s/notproton-run.log", scratch);
+    snprintf(log, sizeof log, "%s/decant-run.log", scratch);
     const char *want[] = { "/bin/sh", "-c", REBUILD_SCRIPT, stub_state.app, log, scratch,
-                           "notproton-fex-41073", "27.0.0.41073-fex", "fex", "keep-backup" };
+                           "decant-proton-fex-41073", "27.0.0.41073-fex", "fex", "keep-backup" };
     int same = spawned_count == 10;
     for (int i = 0; same && i < 10; i++) same = strcmp(spawned[i], want[i]) == 0;
     check(same, "the app gets the prefix, the tool Steam would run, and the backup choice");
-    check(exists("notproton-rebuild"), "a started rebuild reads as under way before the app reports");
+    check(exists("decant-rebuild"), "a started rebuild reads as under way before the app reports");
 
     ready_to_rebuild();
     char status_path[PATH_MAX], victim[PATH_MAX], lock_path[PATH_MAX];
-    snprintf(status_path, sizeof status_path, "%s/notproton-rebuild", scratch);
+    snprintf(status_path, sizeof status_path, "%s/decant-rebuild", scratch);
     snprintf(victim, sizeof victim, "%s/keep", scratch);
-    snprintf(lock_path, sizeof lock_path, "%s/.notproton-rebuild.lock", scratch);
+    snprintf(lock_path, sizeof lock_path, "%s/.decant-rebuild.lock", scratch);
     put("keep", "untouched");
     symlink(victim, status_path);
     rebuild_prefix(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
@@ -1025,7 +1025,7 @@ static void rebuild_route_cases(void) {
     ready_to_rebuild();
     int claim = open(lock_path, O_RDWR);
     if (claim < 0 || flock(claim, LOCK_EX | LOCK_NB) != 0) abort();
-    put("notproton-rebuild", "copy\n4242\n");
+    put("decant-rebuild", "copy\n4242\n");
     rebuild_prefix(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
     check(spawned_count == 0 && strcmp(answer(), "{\"error\":\"busy\"}") == 0,
           "the actual rebuild lock refuses a launch even when the state snapshot is stale");
@@ -1040,7 +1040,7 @@ static void rebuild_route_cases(void) {
     spawn_result = 1;
     rebuild_prefix(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
     check(strcmp(answer(), "{\"error\":\"spawn\"}") == 0, "a rebuild that cannot start says so");
-    check(!exists("notproton-rebuild"), "a rebuild that cannot start leaves no progress behind");
+    check(!exists("decant-rebuild"), "a rebuild that cannot start leaves no progress behind");
 
     ready_to_rebuild();
     rc = rebuild_prefix(build_request(0, 0), (uintptr_t)response_buf);
@@ -1050,7 +1050,7 @@ static void rebuild_route_cases(void) {
     open_prefix_log(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
     check(strcmp(answer(), "{\"error\":\"log\"}") == 0 && spawned_count == 0,
           "a missing log is not opened");
-    put("notproton-run.log", "x\n");
+    put("decant-run.log", "x\n");
     open_prefix_log(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
     check(strcmp(answer(), "{\"opened\":true}") == 0 && spawned_count == 4
           && strcmp(spawned[0], "/bin/sh") == 0 && strcmp(spawned[3], log) == 0
@@ -1063,13 +1063,13 @@ static void rebuild_route_cases(void) {
     check(spawned_count == 0, "a symlinked log is not opened");
 
     ready_to_rebuild();
-    put("notproton-rebuild", "done\n1\n");
+    put("decant-rebuild", "done\n1\n");
     prefix_state(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
-    check(exists("notproton-rebuild"), "a finished rebuild remains available to other pages");
-    put("notproton-rebuild", "copy\n1\n");
+    check(exists("decant-rebuild"), "a finished rebuild remains available to other pages");
+    put("decant-rebuild", "copy\n1\n");
     stub_rebuilding = 1;
     prefix_state(build_request(REQ_HAS_APPID, 480), (uintptr_t)response_buf);
-    check(exists("notproton-rebuild"), "a rebuild under way keeps its progress");
+    check(exists("decant-rebuild"), "a rebuild under way keeps its progress");
 
     char cmd[PATH_MAX + 16];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", scratch);
@@ -1179,7 +1179,7 @@ static void fix_notice_cases(void) {
     check(set((uintptr_t)req, 0) == RESULT_OK && access(alerts, F_OK) != 0 && access(marks, F_OK) != 0,
           "notices: both on");
 
-    static char key[] = "NOTPROTON_ONE";
+    static char key[] = "DECANT_ONE";
     static uint8_t str[24];
     *(const char **)str = key;
     str[23] = (uint8_t)0xFF;
@@ -1190,7 +1190,7 @@ static void fix_notice_cases(void) {
     FILE *f = fopen(dismissed, "r");
     size_t len = f ? fread(got, 1, sizeof got - 1, f) : 0;
     if (f) fclose(f);
-    check(len == 21 && strcmp(got, "631510\tNOTPROTON_ONE\n") == 0, "mark: its own file, one line");
+    check(len == 18 && strcmp(got, "631510\tDECANT_ONE\n") == 0, "mark: its own file, one line");
     unlink(dismissed);
     rmdir(dir);
     snprintf(g_support, sizeof g_support, "/nonexistent");
@@ -1213,7 +1213,7 @@ static void dismiss_cases(void) {
     check(h != NULL, "dismiss: registered");
     if (!h) return;
 
-    static char keys[] = "NOTPROTON_ONE\nNOTPROTON_TWO";
+    static char keys[] = "DECANT_ONE\nDECANT_TWO";
     static uint8_t str[24];
     *(const char **)str = keys;
     str[23] = (uint8_t)0xFF;
@@ -1226,27 +1226,27 @@ static void dismiss_cases(void) {
     FILE *f = fopen(file, "r");
     size_t len = f ? fread(got, 1, sizeof got - 1, f) : 0;
     if (f) fclose(f);
-    check(len == 42 && strcmp(got, "631510\tNOTPROTON_ONE\n631510\tNOTPROTON_TWO\n") == 0,
+    check(len == 36 && strcmp(got, "631510\tDECANT_ONE\n631510\tDECANT_TWO\n") == 0,
           "dismiss: one line per fix, under its game");
 
     check(h((uintptr_t)req, 0) == RESULT_OK, "dismiss: saving the same fixes again is fine");
-    static char again[] = "NOTPROTON_TWO\nNOTPROTON_THREE\nNOTPROTON_THREE";
+    static char again[] = "DECANT_TWO\nDECANT_THREE\nDECANT_THREE";
     *(const char **)str = again;
     check(h((uintptr_t)req, 0) == RESULT_OK, "dismiss: saves a mix of old and new");
     char all[256] = "";
     f = fopen(file, "r");
     len = f ? fread(all, 1, sizeof all - 1, f) : 0;
     if (f) fclose(f);
-    check(strcmp(all, "631510\tNOTPROTON_ONE\n631510\tNOTPROTON_TWO\n631510\tNOTPROTON_THREE\n") == 0,
+    check(strcmp(all, "631510\tDECANT_ONE\n631510\tDECANT_TWO\n631510\tDECANT_THREE\n") == 0,
           "dismiss: a fix already saved isn't saved again");
     truncate(file, 0);
     f = fopen(file, "w");
-    if (f) { fputs("631510\tNOTPROTON_ONE\n631510\tNOTPROTON_TWO\n", f); fclose(f); }
+    if (f) { fputs("631510\tDECANT_ONE\n631510\tDECANT_TWO\n", f); fclose(f); }
     *(const char **)str = keys;
     char big[512];
     snprintf(big, sizeof big, "%s/%s", dir, NP_DISMISSED_MARKS_FILE);
     f = fopen(big, "w");
-    for (int i = 0; f && i < NP_DISMISSED_MAX / 20; i++) fputs("1\tNOTPROTON_FILLER_X\n", f);
+    for (int i = 0; f && i < NP_DISMISSED_MAX / 17; i++) fputs("1\tDECANT_FILLER_X\n", f);
     if (f) fclose(f);
     int (*m)(uintptr_t, uintptr_t) = NULL;
     for (int i = 0; i < route_count; i++)
@@ -1258,7 +1258,7 @@ static void dismiss_cases(void) {
     check(before.st_size == after.st_size, "dismiss: and isn't grown past what the panel reads");
     unlink(big);
 
-    static char bad[] = "NOTPROTON_ONE\n../evil";
+    static char bad[] = "DECANT_ONE\n../evil";
     *(const char **)str = bad;
     check(h((uintptr_t)req, 0) == RESULT_FAIL, "dismiss: refuses a key that is not a plugin's");
     *(const char **)str = keys;
@@ -1267,7 +1267,7 @@ static void dismiss_cases(void) {
     f = fopen(file, "r");
     len = f ? fread(got, 1, sizeof got - 1, f) : 0;
     if (f) fclose(f);
-    check(len == 42, "dismiss: a refused request writes nothing");
+    check(len == 36, "dismiss: a refused request writes nothing");
     unlink(file);
     rmdir(dir);
     snprintf(g_support, sizeof g_support, "/nonexistent");
@@ -1289,10 +1289,10 @@ static void get_plugins_cases(void) {
     if (!h) return;
 
     uint8_t response_buf[64] = {0};
-    stub_live_json = "{\"s\":0,\"r\":{\"NOTPROTON_A\":1},\"f\":[{\"k\":\"NOTPROTON_A\"}],\"v\":[]}";
+    stub_live_json = "{\"s\":0,\"r\":{\"DECANT_A\":1},\"f\":[{\"k\":\"DECANT_A\"}],\"v\":[]}";
     check(h(build_request(REQ_HAS_APPID, 0), (uintptr_t)response_buf) == RESULT_OK
           && strcmp(answer(), stub_live_json) == 0, "plugins: the list is the answer");
-    check(live_tool_count == 1 && live_tool && strcmp(live_tool, "notproton-26.1") == 0
+    check(live_tool_count == 1 && live_tool && strcmp(live_tool, "decant-proton-26.1") == 0
           && strcmp(live_build, "26.1") == 0 && strcmp(live_arch, "x86_64") == 0,
           "plugins: variants survive a refresh");
     check(live_mac_count == 1 && live_mac && strcmp(live_mac, "fexmac") == 0,

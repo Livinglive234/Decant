@@ -99,9 +99,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /private/tmp/notproton-wine
-          gh release download runtime --pattern runtime.tar.xz --dir /private/tmp/notproton-wine
-          (cd /private/tmp/notproton-wine && shasum -a 256 -c "$GITHUB_WORKSPACE/wine/runtime.sha256")
+          mkdir -p /private/tmp/decant-wine
+          gh release download runtime --pattern runtime.tar.xz --dir /private/tmp/decant-wine
+          (cd /private/tmp/decant-wine && shasum -a 256 -c "$GITHUB_WORKSPACE/wine/runtime.sha256")
 
       - name: Stage the app payload
         run: make app-payload

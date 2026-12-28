@@ -6,8 +6,8 @@ const emit = process.argv[2];
 if (!emit) throw new Error('usage: live.js <emit>');
 
 const row = (k, l) => ({ k, l, on: '1', off: '', dep: '', d: '' });
-const BAKED = JSON.stringify([row('NOTPROTON_OLD', 'Old plugin')]).replace(/"(\w+)":/g, '$1:');
-const NEW = { s: 0, r: { NOTPROTON_NEW: 1 }, f: [row('NOTPROTON_NEW', 'New plugin')], v: [] };
+const BAKED = JSON.stringify([row('DECANT_OLD', 'Old plugin')]).replace(/"(\w+)":/g, '$1:');
+const NEW = { s: 0, r: { DECANT_NEW: 1 }, f: [row('DECANT_NEW', 'New plugin')], v: [] };
 const labels = ns => ns.filter(x => x.props && x.props.label).map(x => x.props.label);
 const settle = () => new Promise(r => setImmediate(r));
 
@@ -57,9 +57,9 @@ function page(form, reply) {
     }
     {
       const p = page(form, () => Promise.resolve(JSON.stringify(NEW)));
-      p.g.MSCXPluginDefaults = { NOTPROTON_NEW: 1 };
+      p.g.MSCXPluginDefaults = { DECANT_NEW: 1 };
       assert(p.show().includes('Old plugin'), `${form}: the first render shows the list Steam started with`);
-      assert.deepEqual(p.calls, [['NotProton.GetPlugins#1', 0]], `${form}: opening asks for the list once`);
+      assert.deepEqual(p.calls, [['Decant.GetPlugins#1', 0]], `${form}: opening asks for the list once`);
       await settle();
       const now = p.show();
       assert(now.includes('New plugin') && !now.includes('Old plugin'), `${form}: the answer re-renders the panel`);
@@ -89,38 +89,38 @@ function page(form, reply) {
       removeEventListener: events.removeEventListener.bind(events),
       dispatchEvent: events.dispatchEvent.bind(events),
     };
-    const { render, toolQuery } = panel(emit, form, g, { fexTools: ['notproton-fex'] });
+    const { render, toolQuery } = panel(emit, form, g, { fexTools: ['decant-proton-fex'] });
     let stale = '', exe = '"/System/Applications/Calculator.app"';
     const show = () => h.render(() => render({ details: details('', { unAppID: id, strCompatToolName: stale,
       strShortcutExe: exe }) }));
-    const pick = async (active, selected = active, dflt = 'notproton') => {
+    const pick = async (active, selected = active, dflt = 'decant') => {
       redraws = 0;
       toolQuery([{ data: { selected_tool_identifier: selected, default_tool_identifier: dflt, aliases: [],
-        tools: ['notproton', 'notproton-fex', 'notproton.none', 'fexmac']
+        tools: ['decant', 'decant-proton-fex', 'decant.none', 'fexmac']
           .map(name => ({ name, is_active: name === active })) } }, () => {}], id);
       await settle();
     };
     const fex = ns => labels(ns).includes('CPU Emulation');
     const shown = ns => labels(ns).includes('MSync');
     assert(!shown(show()), `${form}: no tool, no panel`);
-    await pick('notproton-fex');
+    await pick('decant-proton-fex');
     assert.equal(redraws, 1, `${form}: the picker's first answer redraws the panel`);
     assert(fex(show()), `${form}: the panel shows the picked tool even if Steam's details are old`);
-    await pick('notproton-fex');
+    await pick('decant-proton-fex');
     assert.equal(redraws, 0, `${form}: the same answer does not redraw it`);
-    stale = 'notproton-fex';
-    await pick('notproton');
+    stale = 'decant-proton-fex';
+    await pick('decant');
     assert.equal(redraws, 1, `${form}: another tool redraws it`);
     assert(shown(show()) && !fex(show()), `${form}: and shows that tool's settings`);
     await pick('fexmac');
     assert(!shown(show()), `${form}: a tool from someone else shows no settings`);
-    await pick('notproton.none');
+    await pick('decant.none');
     assert(!shown(show()), `${form}: turning the tool off hides the panel`);
     const app = exe;
     exe = '"/Games/a.exe"';
     assert(shown(show()), `${form}: but not for a Windows program`);
     exe = app;
-    await pick('notproton-fex', '');
+    await pick('decant-proton-fex', '');
     assert(fex(show()), `${form}: the default entry shows the tool it runs under`);
     await pick('', '', '');
     assert(!shown(show()), `${form}: a default of nothing hides the panel`);

@@ -22,35 +22,35 @@ for (const form of Object.keys(FORMS)) {
     t.ok(shortcut(exe) !== null, `a shortcut to ${exe} renders the panel before a tool name reaches the page`);
   for (const exe of ['"/System/Applications/Calculator.app"', '/usr/bin/true', undefined])
     t.ok(shortcut(exe) === null, `a shortcut to ${exe} with no tool renders no panel`);
-  t.ok(shortcut('/Games/a.bat', 'notproton') !== null, 'a shortcut with a NotProton tool renders the panel');
+  t.ok(shortcut('/Games/a.bat', 'decant') !== null, 'a shortcut with a Decant tool renders the panel');
 
   // Another tool can sit in the same folder -- FEXMac runs macOS on macOS -- and these
   // settings are CrossOver's, so it gets nothing from us rather than the wrong page.
   t.ok(P({ details: details('', { strCompatToolName: 'fexmac' }) }) === null,
-       'a tool NotProton did not install renders no panel');
+       'a tool Decant did not install renders no panel');
   t.ok(P({ details: details('', { vecPlatforms: ['osx'], strCompatToolName: 'fexmac' }) }) === null,
        'including on the mac builds that tool is for');
-  t.ok(P({ details: details('', { strCompatToolName: 'notproton-26.3' }) }) !== null,
+  t.ok(P({ details: details('', { strCompatToolName: 'decant-proton-26.3' }) }) !== null,
        'while one of ours still renders');
   t.ok(panel(emit, form, undefined, { tools: [] }).render({ details: details('', { strCompatToolName: '' }) }) !== null,
        'an unpinned game renders with no tool list');
   {
     const { render: PA } = panel(emit, form, undefined,
-                                 { tools: ['notproton-26.3', 'arc-compat=26.3.0.39832'] });
+                                 { tools: ['decant-proton-26.3', 'arc-compat=26.3.0.39832'] });
     const shown = tool => {
       const n = PA({ details: details('', { strCompatToolName: tool }) });
       return n === null ? [] : sections(walk(n));
     };
-    t.ok(shown('arc-compat').includes('Graphics') && shown('notproton-26.3').includes('Graphics'),
+    t.ok(shown('arc-compat').includes('Graphics') && shown('decant-proton-26.3').includes('Graphics'),
          'a tool that runs our run script on a CrossOver build gets the CrossOver sections');
     t.ok(!shown('fexmac').includes('Graphics'), 'while a tool that runs no CrossOver build does not');
   }
   {
     const HIDE = JSON.stringify([
-      { k: 'NOTPROTON_FEXMAC', l: 'FEXMac', on: '1', off: '', dep: '', d: '', cw: ['fexmac*'], hc: 1 },
+      { k: 'DECANT_FEXMAC', l: 'FEXMac', on: '1', off: '', dep: '', d: '', cw: ['fexmac*'], hc: 1 },
     ]).replace(/"(\w+)":/g, '$1:');
     const { render: PH, written: hwritten } = panel(emit, form, undefined,
-      { feats: HIDE, tools: ['notproton-26.3', 'fexmac-cx=26.3.0.39832'] });
+      { feats: HIDE, tools: ['decant-proton-26.3', 'fexmac-cx=26.3.0.39832'] });
     const under = tool => {
       const n = PH({ details: details('', { strCompatToolName: tool }) });
       return n === null ? [] : walk(n);
@@ -58,17 +58,17 @@ for (const form of Object.keys(FORMS)) {
     const cx = tool => sections(under(tool)).filter(l => l === 'Graphics' || l === 'Controllers');
     t.ok(cx('fexmac-cx').length === 0 && under('fexmac-cx').some(x => x.props && x.props.label === 'FEXMac'),
          'a plugin can hide the CrossOver sections from the tools it names, keeping its own rows');
-    t.ok(cx('notproton-26.3').length === 2, 'and no other tool loses them');
+    t.ok(cx('decant-proton-26.3').length === 2, 'and no other tool loses them');
     hwritten.length = 0;
     under('fexmac-cx').find(x => x.props && x.props.label === 'FEXMac').props.onChange(true);
-    t.ok(hwritten.length === 1 && hwritten[0].opts === 'NOTPROTON_FEXMAC=1 %command%',
+    t.ok(hwritten.length === 1 && hwritten[0].opts === 'DECANT_FEXMAC=1 %command%',
          'its rows still write the key our run script reads');
   }
 
   {
     const APPS = JSON.stringify([
-      { k: 'NOTPROTON_FH', l: 'Forza only', on: '1', off: '', dep: '', d: '', ap: ['2483190'] },
-      { k: 'NOTPROTON_ANY', l: 'Any game', on: '1', off: '', dep: '', d: '' },
+      { k: 'DECANT_FH', l: 'Forza only', on: '1', off: '', dep: '', d: '', ap: ['2483190'] },
+      { k: 'DECANT_ANY', l: 'Any game', on: '1', off: '', dep: '', d: '' },
     ]).replace(/"(\w+)":/g, '$1:');
     const labels = (render, app) => walk(render({ details: details('', { unAppID: app }) }))
       .filter(x => x.props && x.props.label).map(x => x.props.label);
@@ -85,15 +85,15 @@ for (const form of Object.keys(FORMS)) {
 
   {
     const PRESENT = JSON.stringify([
-      { k: 'NOTPROTON_HERE', l: 'Here only', on: '1', off: '', dep: '', d: '', pr: 1 },
-      { k: 'NOTPROTON_ANY', l: 'Any game', on: '1', off: '', dep: '', d: '' },
+      { k: 'DECANT_HERE', l: 'Here only', on: '1', off: '', dep: '', d: '', pr: 1 },
+      { k: 'DECANT_ANY', l: 'Any game', on: '1', off: '', dep: '', d: '' },
     ]).replace(/"(\w+)":/g, '$1:');
     const labels = (render, app) => walk(render({ details: details('', { unAppID: app }) }))
       .filter(x => x.props && x.props.label).map(x => x.props.label);
     const asked = [];
     const g = { document: { documentElement: { lang: 'en' } }, dispatchEvent() {},
                 MSCXRoute: (r, a) => { asked.push([r, a]); return new Promise(() => {}); },
-                MSCXPresent: { 3000000001: { k: ['NOTPROTON_HERE'], t: Date.now() },
+                MSCXPresent: { 3000000001: { k: ['DECANT_HERE'], t: Date.now() },
                                3000000002: { k: [], t: Date.now() } } };
     const { render: PR } = panel(emit, form, g, { feats: PRESENT });
     t.ok(labels(PR, 3000000001).includes('Here only'), 'present: shown where its file is');
@@ -101,8 +101,8 @@ for (const form of Object.keys(FORMS)) {
          'present: hidden where it isn\'t');
     t.ok(!asked.length, 'present: a fresh answer isn\'t asked again');
     t.ok(!labels(PR, 3000000003).includes('Here only')
-         && asked.some(([r, a]) => r === 'NotProton.PluginPresent#1' && a === 3000000003),
-         'present: hidden until NotProton says, and asked for');
+         && asked.some(([r, a]) => r === 'Decant.PluginPresent#1' && a === 3000000003),
+         'present: hidden until Decant says, and asked for');
     const { render: PRS } = panel(emit, form, { ...g, MSCXShowAllPlugins: undefined }, { feats: PRESENT, showAll: 1 });
     t.ok(labels(PRS, 3000000002).includes('Here only'), 'present: show all');
   }
@@ -111,14 +111,14 @@ for (const form of Object.keys(FORMS)) {
   // panel writes what that script would have exported: the dylib on the insert list and
   // the plugin's own env, in the form that carries a variable without our launch hook.
   const PORTABLE = JSON.stringify([
-    { k: 'NOTPROTON_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '', cw: ['*'],
       rq: '/lib/libhud.dylib', ev: ['HUD=1'] },
-    { k: 'NOTPROTON_WINEY', l: 'Winey', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_WINEY', l: 'Winey', on: '1', off: '', dep: '', d: '', cw: ['*'],
       rq: '/lib/libwine.dylib', rn: 1 },
-    { k: 'NOTPROTON_NOTHING', l: 'Nothing', on: '1', off: '', dep: '', d: '', cw: ['*'] },
-    { k: 'NOTPROTON_NAMED', l: 'Named', on: '1', off: '', dep: '', d: '', cw: ['winwine'],
+    { k: 'DECANT_NOTHING', l: 'Nothing', on: '1', off: '', dep: '', d: '', cw: ['*'] },
+    { k: 'DECANT_NAMED', l: 'Named', on: '1', off: '', dep: '', d: '', cw: ['winwine'],
       ev: ['NAMED=1'] },
-    { k: 'NOTPROTON_NAMED_SUB', l: 'Named sub', on: '1', off: '', dep: 'NOTPROTON_NAMED', d: '',
+    { k: 'DECANT_NAMED_SUB', l: 'Named sub', on: '1', off: '', dep: 'DECANT_NAMED', d: '',
       ev: ['NAMED_SUB=1'] },
   ]).replace(/"(\w+)":/g, '$1:');
   {
@@ -167,78 +167,78 @@ for (const form of Object.keys(FORMS)) {
     t.ok(owritten[0].opts ===
          '/usr/bin/env NOTPROTON_PLUGIN_LIBS=/lib/libhud.dylib HUD=1 DYLD_INSERT_LIBRARIES=/their.dylib %command%',
          'a DYLD_INSERT_LIBRARIES typed by hand is left alone');
-    t.ok(row('notproton-26.3', '').props.checked === false,
+    t.ok(row('decant-proton-26.3', '').props.checked === false,
          'and under one of ours the row is the toggle it always was');
     owritten.length = 0;
-    row('notproton-26.3', '').props.onChange(true);
+    row('decant-proton-26.3', '').props.onChange(true);
     t.ok(owritten[0].opts === 'NOTPROTON_PLUGIN_LIBS=/lib/libhud.dylib HUD=1 %command%',
          'under one of ours it writes the same form');
-    t.ok(row('notproton-26.3', 'NOTPROTON_HUD=1 %command%').props.checked,
+    t.ok(row('decant-proton-26.3', 'DECANT_HUD=1 %command%').props.checked,
          'an old save of its switch still reads as on');
     owritten.length = 0;
-    row('notproton-26.3', 'NOTPROTON_HUD=1 %command%').props.onChange(false);
+    row('decant-proton-26.3', 'DECANT_HUD=1 %command%').props.onChange(false);
     t.ok(owritten[0].opts === '', 'and switching it off clears the old switch');
     owritten.length = 0;
-    row('notproton-26.3', 'NOTPROTON_HUD=1 %command%').props.onChange(true);
+    row('decant-proton-26.3', 'DECANT_HUD=1 %command%').props.onChange(true);
     t.ok(owritten[0].opts === 'NOTPROTON_PLUGIN_LIBS=/lib/libhud.dylib HUD=1 %command%',
          'and switching it on replaces it with the shared form');
   }
 
   {
     const DFLT = JSON.stringify([
-      { k: 'NOTPROTON_DW', l: 'Dw', on: '1', off: '', dep: '', d: '', rn: 1, pd: 1, de: 1 },
-      { k: 'NOTPROTON_DP', l: 'Dp', on: '1', off: '', dep: '', d: '', cw: ['rosetta', 'fex', 'native', 'fexmac'],
+      { k: 'DECANT_DW', l: 'Dw', on: '1', off: '', dep: '', d: '', rn: 1, pd: 1, de: 1 },
+      { k: 'DECANT_DP', l: 'Dp', on: '1', off: '', dep: '', d: '', cw: ['rosetta', 'fex', 'native', 'fexmac'],
         rq: '/lib/d.dylib', ar: 3, ev: ['D=1'], pd: 3, de: 3 },
-      { k: 'NOTPROTON_DRES', l: 'Dres', on: '1', off: '', dep: '', d: '', cw: ['native'],
+      { k: 'DECANT_DRES', l: 'Dres', on: '1', off: '', dep: '', d: '', cw: ['native'],
         rq: '/lib/d.dylib', ar: 3, ev: ['DYLD_FALLBACK_LIBRARY_PATH=/l'], pd: 2 },
-      { k: 'NOTPROTON_DOFF', l: 'Doff', on: '1', off: 'no', dep: '', d: '', rn: 1, pd: 1, de: 1 },
-      { k: 'NOTPROTON_DAPP', l: 'Dapp', on: '1', off: '', dep: '', d: '', rn: 1, ap: ['1'], pd: 1, de: 1 },
-      { k: 'NOTPROTON_DSUB', l: 'Dsub', on: '1', off: '', dep: 'NOTPROTON_DW', d: '', rn: 1, pd: 1, de: 1 },
+      { k: 'DECANT_DOFF', l: 'Doff', on: '1', off: 'no', dep: '', d: '', rn: 1, pd: 1, de: 1 },
+      { k: 'DECANT_DAPP', l: 'Dapp', on: '1', off: '', dep: '', d: '', rn: 1, ap: ['1'], pd: 1, de: 1 },
+      { k: 'DECANT_DSUB', l: 'Dsub', on: '1', off: '', dep: 'DECANT_DW', d: '', rn: 1, pd: 1, de: 1 },
     ]).replace(/"(\w+)":/g, '$1:');
-    const tools = ['notproton', 'notproton-26.3'];
-    const g = liveList(DFLT, ['np-native', 'fexmac']);
+    const tools = ['decant', 'decant-proton-26.3'];
+    const g = liveList(DFLT, ['dc-native', 'fexmac']);
     const { render: PD, written: dw } = panel(emit, form, g, { feats: DFLT, tools, showAll: true,
-      flavors: ['notproton=rosetta', 'notproton-26.3=rosetta', 'np-native=native', 'fexmac=macos'] });
-    const row = (l, opts, tool = 'notproton-26.3') =>
+      flavors: ['decant=rosetta', 'decant-proton-26.3=rosetta', 'dc-native=native', 'fexmac=macos'] });
+    const row = (l, opts, tool = 'decant-proton-26.3') =>
       walk(PD({ details: details(opts, { strCompatToolName: tool }) })).find(x => x.props && x.props.label === l);
     const wrote = f => { dw.length = 0; f(); return dw.length ? dw[0].opts : null; };
 
     t.ok(row('Dw', '').props.checked, 'a row on by default for Windows games reads as on with no launch option');
-    t.ok(wrote(() => row('Dw', '').props.onChange(false)) === 'NOTPROTON_DW=0 %command%',
+    t.ok(wrote(() => row('Dw', '').props.onChange(false)) === 'DECANT_DW=0 %command%',
          'switching it off writes 0 for its key');
-    t.ok(!row('Dw', 'NOTPROTON_DW=0 %command%').props.checked, 'which reads as off');
-    t.ok(wrote(() => row('Dw', 'NOTPROTON_DW=0 %command%').props.onChange(true)) === '',
+    t.ok(!row('Dw', 'DECANT_DW=0 %command%').props.checked, 'which reads as off');
+    t.ok(wrote(() => row('Dw', 'DECANT_DW=0 %command%').props.onChange(true)) === '',
          'and switching it on again leaves no launch option');
-    t.ok(wrote(() => row('Doff', '').props.onChange(false)) === 'NOTPROTON_DOFF=no %command%',
+    t.ok(wrote(() => row('Doff', '').props.onChange(false)) === 'DECANT_DOFF=no %command%',
          'a row with an off value writes that instead');
     t.ok(!row('Dapp', '').props.checked, 'a row for other games is not on by default for this one');
     t.ok(row('Dsub', '').props.checked, 'a sub-option on by default is on while its parent is');
-    t.ok(!row('Dsub', 'NOTPROTON_DW=0 %command%'), 'and goes with the parent when the game turns that off');
-    t.ok(wrote(() => row('Dsub', '').props.onChange(false)) === 'NOTPROTON_DSUB=0 %command%',
+    t.ok(!row('Dsub', 'DECANT_DW=0 %command%'), 'and goes with the parent when the game turns that off');
+    t.ok(wrote(() => row('Dsub', '').props.onChange(false)) === 'DECANT_DSUB=0 %command%',
          'it can be turned off on its own');
     t.ok(row('Dp', '').props.checked, 'a row the launch options can carry reads as on too');
-    t.ok(wrote(() => row('Dp', '').props.onChange(false)) === 'NOTPROTON_DP=0 %command%',
+    t.ok(wrote(() => row('Dp', '').props.onChange(false)) === 'DECANT_DP=0 %command%',
          'and switching it off writes only the key');
-    t.ok(wrote(() => row('Dp', 'NOTPROTON_DP=0 %command%').props.onChange(true)) === '',
+    t.ok(wrote(() => row('Dp', 'DECANT_DP=0 %command%').props.onChange(true)) === '',
          'switching it back on clears that');
-    t.ok(row('Dp', '', 'np-native').props.checked, 'a game on Native (with plugins) follows the macOS bit');
-    t.ok(wrote(() => row('Dp', '', 'np-native').props.onChange(false)) === '/usr/bin/env NOTPROTON_DP=0 %command%',
+    t.ok(row('Dp', '', 'dc-native').props.checked, 'a game on Native (with plugins) follows the macOS bit');
+    t.ok(wrote(() => row('Dp', '', 'dc-native').props.onChange(false)) === '/usr/bin/env DECANT_DP=0 %command%',
          'and is turned off the same way');
-    t.ok(row('Dp', 'NOTPROTON_DP=1 %command%', 'np-native').props.checked,
+    t.ok(row('Dp', 'DECANT_DP=1 %command%', 'dc-native').props.checked,
          'as does one whose key holds its on value, which the native tool also runs with');
-    t.ok(!row('Dres', '', 'np-native').props.checked,
+    t.ok(!row('Dres', '', 'dc-native').props.checked,
          'a row the dylib doesn\'t mark for macOS games is not on by default there');
     t.ok(!row('Dp', '', 'fexmac').props.checked, 'a macOS tool of someone else\'s has no defaults');
-    g.MSCXPluginDefaults = { NOTPROTON_DW: 0 };
+    g.MSCXPluginDefaults = { DECANT_DW: 0 };
     t.ok(!row('Dw', '').props.checked, 'a default Settings has just turned off is off');
     delete g.MSCXPluginDefaults;
   }
 
   {
     const ARCH = JSON.stringify([
-      { k: 'NOTPROTON_ARM', l: 'Arm', on: '1', off: '', dep: '', d: '', cw: ['*'], rq: '/lib/arm.dylib', ar: 2 },
-      { k: 'NOTPROTON_INTEL', l: 'Intel', on: '1', off: '', dep: '', d: '', cw: ['*'], rq: '/lib/x.dylib', ar: 1 },
-      { k: 'NOTPROTON_TEXT', l: 'Text', on: '1', off: '', dep: '', d: '', cw: ['*'], rq: '/lib/t.dylib', ar: 0 },
+      { k: 'DECANT_ARM', l: 'Arm', on: '1', off: '', dep: '', d: '', cw: ['*'], rq: '/lib/arm.dylib', ar: 2 },
+      { k: 'DECANT_INTEL', l: 'Intel', on: '1', off: '', dep: '', d: '', cw: ['*'], rq: '/lib/x.dylib', ar: 1 },
+      { k: 'DECANT_TEXT', l: 'Text', on: '1', off: '', dep: '', d: '', cw: ['*'], rq: '/lib/t.dylib', ar: 0 },
     ]).replace(/"(\w+)":/g, '$1:');
     const { render: PA } = panel(emit, form, liveList(ARCH, ['fexmac']), { feats: ARCH });
     const st = (tool, l) => {
@@ -246,11 +246,11 @@ for (const form of Object.keys(FORMS)) {
         .find(x => x.props && typeof x.props.label === 'string' && x.props.label.startsWith(l));
       return r ? (r.props.disabled ? 'off' : 'on') : 'gone';
     };
-    t.ok(st('notproton-26.3', 'Intel') === 'on' && st('notproton-26.3', 'Arm') === 'off',
+    t.ok(st('decant-proton-26.3', 'Intel') === 'on' && st('decant-proton-26.3', 'Arm') === 'off',
          'under Rosetta only an x86_64 dylib can be switched on');
     t.ok(st('fexmac', 'Arm') === 'on' && st('fexmac', 'Intel') === 'on',
          'another tool takes either');
-    t.ok(st('fexmac', 'Text') === 'off' && st('notproton-26.3', 'Text') === 'off',
+    t.ok(st('fexmac', 'Text') === 'off' && st('decant-proton-26.3', 'Text') === 'off',
          'a file that is no Mach-O is not installed anywhere');
   }
 
@@ -258,11 +258,11 @@ for (const form of Object.keys(FORMS)) {
   // the launch the panel writes the stripped name itself, and the rows that hang off a
   // toggle have to read that toggle the same way the toggle is written.
   const PVALUES = JSON.stringify([
-    { k: 'NOTPROTON_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '', cw: ['*'],
       rq: '/lib/libhud.dylib', ev: ['HUD=1'] },
-    { k: 'NOTPROTON_ENV_HUD_POS', l: 'HUD position', on: '1', off: '', d: '',
-      dep: 'NOTPROTON_HUD', ty: 'choice', ch: [{ v: 'tl', l: 'Top left' }] },
-    { k: 'NOTPROTON_PRIVATE', l: 'Private', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_ENV_HUD_POS', l: 'HUD position', on: '1', off: '', d: '',
+      dep: 'DECANT_HUD', ty: 'choice', ch: [{ v: 'tl', l: 'Top left' }] },
+    { k: 'DECANT_PRIVATE', l: 'Private', on: '1', off: '', dep: '', d: '', cw: ['*'],
       ty: 'choice', ch: [{ v: 'x', l: 'Ex' }] },
   ]).replace(/"(\w+)":/g, '$1:');
   {
@@ -289,14 +289,14 @@ for (const form of Object.keys(FORMS)) {
     t.ok(nodesFor('fexmac', withPos)
            .find(x => x.props.label === 'HUD position').props.selectedOption === 'tl',
          'and reads it back from there');
-    t.ok(nodesFor('notproton-26.3', 'NOTPROTON_HUD=1 NOTPROTON_ENV_HUD_POS=tl %command%')
+    t.ok(nodesFor('decant-proton-26.3', 'DECANT_HUD=1 DECANT_ENV_HUD_POS=tl %command%')
            .find(x => x.props.label === 'HUD position').props.selectedOption === 'tl',
          'while under one of ours the key keeps its prefix');
     t.ok(!labelsFor('fexmac', on).includes('Launch Executable') &&
-         labelsFor('notproton-26.3', '').includes('Launch Executable'),
-         'Launch Executable is offered only for NotProton tools, since its wrapper needs the shell the launch hook runs');
+         labelsFor('decant-proton-26.3', '').includes('Launch Executable'),
+         'Launch Executable is offered only for Decant tools, since its wrapper needs the shell the launch hook runs');
     vfiles.push('/g/a.exe');
-    nodesFor('notproton-26.3', '').find(x => x.props.children === 'Browse...').props.onClick();
+    nodesFor('decant-proton-26.3', '').find(x => x.props.children === 'Browse...').props.onClick();
     const picked = vwritten.at(-1).opts;
     const other = nodesFor('fexmac', picked);
     t.ok(JSON.stringify(other.filter(x => x.type === 'Button').map(x => x.props.children)) === '["Remove"]' &&
@@ -308,33 +308,33 @@ for (const form of Object.keys(FORMS)) {
   }
 
   const PBUTTONS = JSON.stringify([
-    { k: 'NOTPROTON_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '', cw: ['*'],
       rq: '/lib/libhud.dylib', ev: ['HUD=1'] },
-    { k: 'NOTPROTON_HUD_FOLDER', l: 'HUD presets', on: '1', off: '', dep: 'NOTPROTON_HUD', d: 'Saved layouts.',
+    { k: 'DECANT_HUD_FOLDER', l: 'HUD presets', on: '1', off: '', dep: 'DECANT_HUD', d: 'Saved layouts.',
       ba: [{ op: '/Users/x/presets' }], bl: ['Show'], ty: 'button' },
-    { k: 'NOTPROTON_GUIDE', l: 'Guide', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_GUIDE', l: 'Guide', on: '1', off: '', dep: '', d: '', cw: ['*'],
       ba: [{ op: 'https://example.com/guide', ow: 1 }], ty: 'button' },
-    { k: 'NOTPROTON_GONE', l: 'Gone', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_GONE', l: 'Gone', on: '1', off: '', dep: '', d: '', cw: ['*'],
       ba: [{ op: '/Users/x/gone' }], ty: 'button' },
-    { k: 'NOTPROTON_PAIR', l: 'Pair', on: '1', off: '', dep: '', d: 'Two of them.', cw: ['*'],
+    { k: 'DECANT_PAIR', l: 'Pair', on: '1', off: '', dep: '', d: 'Two of them.', cw: ['*'],
       ba: [{ op: '/Users/x/presets' }, { op: 'https://example.com/pair', ow: 1 }], bl: ['Show', 'Help'], ty: 'button',
       tr: { fr: { bl: ['Montrer'] } } },
-    { k: 'NOTPROTON_TOOLS', l: 'Tools', on: '1', off: '', dep: '', d: 'Three of them.', cw: ['*'],
+    { k: 'DECANT_TOOLS', l: 'Tools', on: '1', off: '', dep: '', d: 'Three of them.', cw: ['*'],
       ba: [{ op: '/Users/x/presets' }, { r: 1 }, { r: 1 }], bl: ['Mods', 'Settings', 'Reset'], ty: 'button' },
-    { k: 'NOTPROTON_FOUR', l: 'Four', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_FOUR', l: 'Four', on: '1', off: '', dep: '', d: '', cw: ['*'],
       ba: [{ r: 1 }, { r: 1 }, { r: 1 }, { r: 1 }], bl: ['A', 'B', 'C', 'D'], ty: 'button' },
-    { k: 'NOTPROTON_FIXED', l: 'Fixed', on: '1', off: '', dep: '', d: '', cw: ['*'],
+    { k: 'DECANT_FIXED', l: 'Fixed', on: '1', off: '', dep: '', d: '', cw: ['*'],
       ba: [{ r: 1 }], ty: 'button', ms: 1 },
-    { k: 'NOTPROTON_UNDER_GONE', l: 'Under gone', on: '1', off: '', dep: 'NOTPROTON_GONE', d: '' },
-    { k: 'NOTPROTON_UNDER_PRESETS', l: 'Under presets', on: '1', off: '', dep: 'NOTPROTON_HUD_FOLDER', d: '' },
+    { k: 'DECANT_UNDER_GONE', l: 'Under gone', on: '1', off: '', dep: 'DECANT_GONE', d: '' },
+    { k: 'DECANT_UNDER_PRESETS', l: 'Under presets', on: '1', off: '', dep: 'DECANT_HUD_FOLDER', d: '' },
   ]).replace(/"(\w+)":/g, '$1:');
   {
     const live = liveList(PBUTTONS, ['fexmac']);
-    live.MSCXLive.r = { NOTPROTON_GONE: 0, NOTPROTON_TOOLS: 3 };
+    live.MSCXLive.r = { DECANT_GONE: 0, DECANT_TOOLS: 3 };
     const ran = [];
     live.MSCXSpecifyRoute = (r, a, x) => { ran.push(r + ' ' + a + ' ' + x); return Promise.resolve({ BSuccess: () => true }); };
     const { render: PB, written: bwritten, opened } = panel(emit, form, live, { feats: PBUTTONS });
-    const on = 'NOTPROTON_HUD=1 %command%';
+    const on = 'DECANT_HUD=1 %command%';
     const ns = opts => walk(PB({ details: details(opts) }));
     const field = (opts, label) => ns(opts).find(x => x.type === 'Field' && x.props.label === label);
     const pair = (opts, label) => ns(opts).find(x => x.type === 'Fragment' && Array.isArray(x.props.children)
@@ -388,12 +388,12 @@ for (const form of Object.keys(FORMS)) {
     tools[0].props.onClick();
     tools[1].props.onClick();
     t.ok(opened[opened.length - 1] === 'folder /Users/x/presets'
-         && JSON.stringify(ran) === '["NotProton.PluginRun#1 287700 NOTPROTON_TOOLS\\n1"]',
-         'each opens its own folder, or asks NotProton to run its script for this game');
+         && JSON.stringify(ran) === '["Decant.PluginRun#1 287700 DECANT_TOOLS\\n1"]',
+         'each opens its own folder, or asks Decant to run its script for this game');
     t.ok(tools[0].props.disabled === false && tools[1].props.disabled === false && tools[2].props.disabled === true,
          'and each is greyed out on its own until it can be used');
     buttons('', 'Four')[3].props.onClick();
-    t.ok(ran[ran.length - 1] === 'NotProton.PluginRun#1 287700 NOTPROTON_FOUR\n3', 'the fourth button says it is the fourth');
+    t.ok(ran[ran.length - 1] === 'Decant.PluginRun#1 287700 DECANT_FOUR\n3', 'the fourth button says it is the fourth');
     const provider = walk(field('', 'Guide')).find(x => x.type === 'SettingsProvider');
     if (live.MSCXUI && live.MSCXUI.Si)
       t.ok(provider && provider.props.value.strButtonClassName === undefined && !!button('', 'Guide'),
@@ -503,32 +503,32 @@ for (const form of Object.keys(FORMS)) {
        'controller hiding is on unless the game says otherwise');
   written.length = 0;
   nodes('').find(x => x.props.label === 'Disable hidraw').props.onChange(true);
-  t.ok(last().trim() === 'NOTPROTON_DISABLE_HIDRAW=1 %command%', `hidraw (${last()})`);
+  t.ok(last().trim() === 'DECANT_DISABLE_HIDRAW=1 %command%', `hidraw (${last()})`);
   const dpi = o => nodes(o).find(x => x.props.label === "Don't Scale Windows DPI (Fixes games that only offer low resolutions when High Resolution is on)");
-  t.ok(dpi('').props.checked === false && dpi('NOTPROTON_RETINA_DPI=0').props.checked === true, 'the DPI row reads the opt-out');
+  t.ok(dpi('').props.checked === false && dpi('DECANT_RETINA_DPI=0').props.checked === true, 'the DPI row reads the opt-out');
   written.length = 0;
   dpi('').props.onChange(true);
-  t.ok(last().trim() === 'NOTPROTON_RETINA_DPI=0 %command%', `the DPI row writes the opt-out (${last()})`);
+  t.ok(last().trim() === 'DECANT_RETINA_DPI=0 %command%', `the DPI row writes the opt-out (${last()})`);
   written.length = 0;
-  dpi('NOTPROTON_RETINA_DPI=0 WINEMSYNC=1').props.onChange(false);
+  dpi('DECANT_RETINA_DPI=0 WINEMSYNC=1').props.onChange(false);
   t.ok(last().trim() === 'WINEMSYNC=1 %command%', `turning the DPI row off removes it (${last()})`);
   const gm = o => nodes(o).find(x => x.props.label === 'Disable macOS Game Mode');
   const order = sections(nodes(''));
   t.ok(order.indexOf('Miscellaneous') > order.indexOf('Controllers') && order.indexOf('Miscellaneous') === order.indexOf('Launch') - 1,
        `Miscellaneous is the last section before Launch (${order})`);
   {
-    const { render: PF } = panel(emit, form, undefined, { fexTools: ['notproton-fex'] });
-    const fo = sections(walk(PF({ details: details('', { strCompatToolName: 'notproton-fex' }) })));
+    const { render: PF } = panel(emit, form, undefined, { fexTools: ['decant-proton-fex'] });
+    const fo = sections(walk(PF({ details: details('', { strCompatToolName: 'decant-proton-fex' }) })));
     t.ok(fo.indexOf('CPU') >= 0 && fo.indexOf('Graphics') === fo.indexOf('CPU') + 1 &&
          fo.indexOf('Miscellaneous') === fo.indexOf('Controllers') + 1 &&
          fo.indexOf('Miscellaneous') === fo.indexOf('Launch') - 1, `under FEX, CPU Emulation sits right above Graphics (${fo})`);
   }
-  t.ok(gm('').props.checked === false && gm('NOTPROTON_GAME_MODE=0').props.checked === true, 'the Game Mode row reads the opt-out');
+  t.ok(gm('').props.checked === false && gm('DECANT_GAME_MODE=0').props.checked === true, 'the Game Mode row reads the opt-out');
   written.length = 0;
   gm('').props.onChange(true);
-  t.ok(last().trim() === 'NOTPROTON_GAME_MODE=0 %command%', `the Game Mode row writes the opt-out (${last()})`);
+  t.ok(last().trim() === 'DECANT_GAME_MODE=0 %command%', `the Game Mode row writes the opt-out (${last()})`);
   written.length = 0;
-  gm('NOTPROTON_GAME_MODE=0 WINEMSYNC=1').props.onChange(false);
+  gm('DECANT_GAME_MODE=0 WINEMSYNC=1').props.onChange(false);
   t.ok(last().trim() === 'WINEMSYNC=1 %command%', `turning the Game Mode row off removes it (${last()})`);
   {
     const ext = (o, id) => walk(P({ details: details(o + ' %command%', { unAppID: id }) }))
@@ -536,37 +536,37 @@ for (const form of Object.keys(FORMS)) {
     t.ok(!ext('', 287700), 'a Steam game has no external drive row');
     t.ok(ext('', 3420702832) && ext('', 3420702832).props.checked === true,
          'a non-Steam game has the row, on by default');
-    t.ok(ext('NOTPROTON_EXTERNAL_DRIVES=0', 3420702832).props.checked === false, 'the row reads the opt-out');
+    t.ok(ext('DECANT_EXTERNAL_DRIVES=0', 3420702832).props.checked === false, 'the row reads the opt-out');
     written.length = 0;
     ext('', 3420702832).props.onChange(false);
-    t.ok(last().trim() === 'NOTPROTON_EXTERNAL_DRIVES=0 %command%', `turning it off writes the opt-out (${last()})`);
+    t.ok(last().trim() === 'DECANT_EXTERNAL_DRIVES=0 %command%', `turning it off writes the opt-out (${last()})`);
     written.length = 0;
-    ext('NOTPROTON_EXTERNAL_DRIVES=0 WINEMSYNC=1', 3420702832).props.onChange(true);
+    ext('DECANT_EXTERNAL_DRIVES=0 WINEMSYNC=1', 3420702832).props.onChange(true);
     t.ok(last().trim() === 'WINEMSYNC=1 %command%', `turning it back on removes it (${last()})`);
   }
   {
-    const { render: PF, written: fw } = panel(emit, form, undefined, { fexTools: ['notproton-fex'] });
+    const { render: PF, written: fw } = panel(emit, form, undefined, { fexTools: ['decant-proton-fex'] });
     const fl = () => (fw.length ? fw[fw.length - 1].opts : '');
     const ovl = (o, id, tool, R = PF) => walk(R({ details: details(o + ' %command%', { unAppID: id, strCompatToolName: tool }) }))
       .find(x => x.props && x.props.label === 'Enable Steam Overlay and Steam Input for non-Steam games');
-    t.ok(!ovl('', 287700, 'notproton-fex'), 'a Steam game on FEX has no overlay row');
-    t.ok(!ovl('', 3420702832, 'notproton-preview'), 'a non-Steam game on Rosetta has no overlay row');
-    t.ok(ovl('', 3420702832, 'notproton-fex') && ovl('', 3420702832, 'notproton-fex').props.checked === false,
+    t.ok(!ovl('', 287700, 'decant-proton-fex'), 'a Steam game on FEX has no overlay row');
+    t.ok(!ovl('', 3420702832, 'decant-proton-preview'), 'a non-Steam game on Rosetta has no overlay row');
+    t.ok(ovl('', 3420702832, 'decant-proton-fex') && ovl('', 3420702832, 'decant-proton-fex').props.checked === false,
          'a non-Steam game on FEX has the row, off by default');
-    t.ok(ovl('NOTPROTON_FEX_OVERLAY=1', 3420702832, 'notproton-fex').props.checked === true, 'the row reads its flag');
+    t.ok(ovl('DECANT_FEX_OVERLAY=1', 3420702832, 'decant-proton-fex').props.checked === true, 'the row reads its flag');
     fw.length = 0;
-    ovl('', 3420702832, 'notproton-fex').props.onChange(true);
-    t.ok(fl().trim() === 'NOTPROTON_FEX_OVERLAY=1 %command%', `turning it on writes the flag (${fl()})`);
+    ovl('', 3420702832, 'decant-proton-fex').props.onChange(true);
+    t.ok(fl().trim() === 'DECANT_FEX_OVERLAY=1 %command%', `turning it on writes the flag (${fl()})`);
     fw.length = 0;
-    ovl('NOTPROTON_FEX_OVERLAY=1 WINEMSYNC=1', 3420702832, 'notproton-fex').props.onChange(false);
+    ovl('DECANT_FEX_OVERLAY=1 WINEMSYNC=1', 3420702832, 'decant-proton-fex').props.onChange(false);
     t.ok(fl().trim() === 'WINEMSYNC=1 %command%', `turning it off removes it (${fl()})`);
   }
   written.length = 0;
   raw('').props.onChange(true);
-  t.ok(last().trim() === 'NOTPROTON_RAW_CONTROLLERS=1 %command%', `the controller row writes its flag (${last()})`);
-  t.ok(raw('NOTPROTON_RAW_CONTROLLERS=1').props.checked === true, 'the controller row reads its flag');
+  t.ok(last().trim() === 'DECANT_RAW_CONTROLLERS=1 %command%', `the controller row writes its flag (${last()})`);
+  t.ok(raw('DECANT_RAW_CONTROLLERS=1').props.checked === true, 'the controller row reads its flag');
   written.length = 0;
-  raw('NOTPROTON_RAW_CONTROLLERS=1 WINEMSYNC=1').props.onChange(false);
+  raw('DECANT_RAW_CONTROLLERS=1 WINEMSYNC=1').props.onChange(false);
   t.ok(last().trim() === 'WINEMSYNC=1 %command%', `turning the controller row off removes its flag (${last()})`);
   const css = nodes('').filter(x => x.type === 'style');
   t.ok(css.length === 1 && css[0].props.children.includes('.MSCXPanel .MSCXRow{'),
@@ -575,10 +575,10 @@ for (const form of Object.keys(FORMS)) {
        'and the rule that drops a description onto its own line');
 
   const FEATS = JSON.stringify([
-    { k: 'NOTPROTON_ALPHA', l: 'Alpha', on: '1', off: '', dep: '', d: '' },
-    { k: 'NOTPROTON_BETA', l: 'Beta', on: '1', off: '0', dep: '', d: 'Why Beta.' },
-    { k: 'NOTPROTON_BETA_SUB', l: 'Beta: extra', on: '1', off: '0',
-      dep: 'NOTPROTON_BETA', d: '' },
+    { k: 'DECANT_ALPHA', l: 'Alpha', on: '1', off: '', dep: '', d: '' },
+    { k: 'DECANT_BETA', l: 'Beta', on: '1', off: '0', dep: '', d: 'Why Beta.' },
+    { k: 'DECANT_BETA_SUB', l: 'Beta: extra', on: '1', off: '0',
+      dep: 'DECANT_BETA', d: '' },
   ]).replace(/"(\w+)":/g, '$1:');
 
   t.ok(!sections(nodes('')).includes('Developer'),
@@ -597,55 +597,55 @@ for (const form of Object.keys(FORMS)) {
        'no plugins renders nothing rather than a literal 0');
 
   const PICKY = JSON.stringify([
-    { k: 'NOTPROTON_FEXONLY', l: 'FEX only', on: '1', off: '', dep: '', d: '',
-      cw: ['notproton-fex*'] },
-    { k: 'NOTPROTON_FEXSUB', l: 'FEX sub', on: '1', off: '', dep: 'NOTPROTON_FEXONLY', d: '' },
-    { k: 'NOTPROTON_QUIET', l: 'Said nothing', on: '1', off: '', dep: '', d: '' },
-    { k: 'NOTPROTON_ANY', l: 'Anywhere', on: '1', off: '', dep: '', d: '', cw: ['*'] },
-    { k: 'NOTPROTON_NAMED', l: 'Named', on: '1', off: '', dep: '', d: '',
-      cw: ['notproton-26.3'] },
-    { k: 'NOTPROTON_BYFLAV', l: 'By flavor', on: '1', off: '', dep: '', d: '', cw: ['fex'] },
+    { k: 'DECANT_FEXONLY', l: 'FEX only', on: '1', off: '', dep: '', d: '',
+      cw: ['decant-proton-fex*'] },
+    { k: 'DECANT_FEXSUB', l: 'FEX sub', on: '1', off: '', dep: 'DECANT_FEXONLY', d: '' },
+    { k: 'DECANT_QUIET', l: 'Said nothing', on: '1', off: '', dep: '', d: '' },
+    { k: 'DECANT_ANY', l: 'Anywhere', on: '1', off: '', dep: '', d: '', cw: ['*'] },
+    { k: 'DECANT_NAMED', l: 'Named', on: '1', off: '', dep: '', d: '',
+      cw: ['decant-proton-26.3'] },
+    { k: 'DECANT_BYFLAV', l: 'By flavor', on: '1', off: '', dep: '', d: '', cw: ['fex'] },
   ]).replace(/"(\w+)":/g, '$1:');
   const labelsFor = (tool, opts) => {
     const { render: PP } = panel(emit, form, undefined,
-                                 { feats: PICKY, fexTools: ['notproton-fex'] });
+                                 { feats: PICKY, fexTools: ['decant-proton-fex'] });
     return walk(PP({ details: details(opts, { strCompatToolName: tool }) }))
       .filter(x => x.props && x.props.label).map(x => x.props.label);
   };
-  t.ok(!labelsFor('notproton-26.3', '').includes('FEX only'),
+  t.ok(!labelsFor('decant-proton-26.3', '').includes('FEX only'),
        'a row for another tool is not shown');
-  t.ok(labelsFor('notproton-fex-rosetta', '').includes('FEX only'),
+  t.ok(labelsFor('decant-proton-fex-rosetta', '').includes('FEX only'),
        'and is shown on one its pattern matches');
-  t.ok(labelsFor('notproton-26.3', '').includes('Named'), 'an exact name matches too');
-  t.ok(labelsFor('notproton-fex', '').includes('By flavor')
-       && !labelsFor('notproton-26.3', '').includes('By flavor'),
+  t.ok(labelsFor('decant-proton-26.3', '').includes('Named'), 'an exact name matches too');
+  t.ok(labelsFor('decant-proton-fex', '').includes('By flavor')
+       && !labelsFor('decant-proton-26.3', '').includes('By flavor'),
        'a flavor matches the tools that run that layer and no others');
-  t.ok(labelsFor('notproton-fex', '').includes('Anywhere')
-       && labelsFor('notproton-26.3', '').includes('Anywhere'),
+  t.ok(labelsFor('decant-proton-fex', '').includes('Anywhere')
+       && labelsFor('decant-proton-26.3', '').includes('Anywhere'),
        'a bare star is shown on every tool');
-  t.ok(labelsFor('notproton-26.3', '').includes('Said nothing')
-       && labelsFor('notproton-fex', '').includes('Said nothing'),
+  t.ok(labelsFor('decant-proton-26.3', '').includes('Said nothing')
+       && labelsFor('decant-proton-fex', '').includes('Said nothing'),
        'a row that says nothing shows on Rosetta and FEX');
-  t.ok(!labelsFor('notproton-26.3', 'NOTPROTON_FEXONLY=1 %command%').includes('FEX sub'),
+  t.ok(!labelsFor('decant-proton-26.3', 'DECANT_FEXONLY=1 %command%').includes('FEX sub'),
        'a sub-option of a filtered row goes with it, whatever the launch options say');
   {
     const CHAIN = JSON.stringify([
-      { k: 'NOTPROTON_ROOT', l: 'Root', on: '1', off: '', dep: '', d: '', cw: ['fex'] },
-      { k: 'NOTPROTON_KID', l: 'Kid', on: '1', off: '', dep: 'NOTPROTON_ROOT', d: '' },
+      { k: 'DECANT_ROOT', l: 'Root', on: '1', off: '', dep: '', d: '', cw: ['fex'] },
+      { k: 'DECANT_KID', l: 'Kid', on: '1', off: '', dep: 'DECANT_ROOT', d: '' },
     ]).replace(/"(\w+)":/g, '$1:');
     const { render: PC } = panel(emit, form, undefined,
-                                 { feats: CHAIN, fexTools: ['notproton-fex'] });
-    const shown = tool => walk(PC({ details: details('NOTPROTON_ROOT=1 %command%',
+                                 { feats: CHAIN, fexTools: ['decant-proton-fex'] });
+    const shown = tool => walk(PC({ details: details('DECANT_ROOT=1 %command%',
                                                      { strCompatToolName: tool }) }))
       .filter(x => x.props && x.props.label).map(x => x.props.label);
-    t.ok(shown('notproton-fex').includes('Kid'), 'a child takes its parent\'s answer');
-    t.ok(!shown('notproton-26.3').includes('Kid'),
+    t.ok(shown('decant-proton-fex').includes('Kid'), 'a child takes its parent\'s answer');
+    t.ok(!shown('decant-proton-26.3').includes('Kid'),
          'and is gone where the parent is, rather than defaulting on its own');
   }
 
   // Lines that only appear once the row is on.
   const KEYS = JSON.stringify([
-    { k: 'NOTPROTON_HUD', l: 'Hud', on: '1', off: '', dep: '', d: 'Draws a HUD.',
+    { k: 'DECANT_HUD', l: 'Hud', on: '1', off: '', dep: '', d: 'Draws a HUD.',
       dn: ['Ctrl+Opt+H hides it.', 'Ctrl+Opt+G draws the graph.'] },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render: PK } = panel(emit, form, undefined, { feats: KEYS });
@@ -657,17 +657,17 @@ for (const form of Object.keys(FORMS)) {
 
   t.ok(hud('').props.description === 'Draws a HUD.',
        'an off row shows its description alone');
-  t.ok(text(hud('NOTPROTON_HUD=1 %command%').props.description)
+  t.ok(text(hud('DECANT_HUD=1 %command%').props.description)
        === 'Draws a HUD.|Ctrl+Opt+H hides it.|Ctrl+Opt+G draws the graph.',
        'and an on row shows the extra lines under it, in order');
 
   // A slider given values instead of a range snaps to them, and a row can hang off one
   // holding a value at all -- which is what makes a sub-option of a dropdown or slider work.
   const LADDER = JSON.stringify([
-    { k: 'NOTPROTON_ENV_HZ', l: 'Target', on: '1', off: '', dep: '', d: 'Rate.',
+    { k: 'DECANT_ENV_HZ', l: 'Target', on: '1', off: '', dep: '', d: 'Rate.',
       ty: 'slider', df: 'off',
       ch: [{ v: 'off', l: 'Off' }, { v: '30', l: '30 Hz' }, { v: '60', l: '60 Hz' }] },
-    { k: 'NOTPROTON_ENV_MODE', l: 'Mode', on: '1', off: '', dep: 'NOTPROTON_ENV_HZ', d: '',
+    { k: 'DECANT_ENV_MODE', l: 'Mode', on: '1', off: '', dep: 'DECANT_ENV_HZ', d: '',
       ty: 'choice', ch: [{ v: 'attime', l: 'Scheduled' }] },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render: PL, written: lwritten } = panel(emit, form, undefined, { feats: LADDER });
@@ -678,10 +678,10 @@ for (const form of Object.keys(FORMS)) {
   t.ok(snap('').props.rValues.join(',') === 'off,30,60',
        'stepping through the declared values');
   t.ok(snap('').props.value === 'off', 'an unset key sits at the declared default');
-  t.ok(snap('NOTPROTON_ENV_HZ=60 %command%').props.value === '60',
+  t.ok(snap('DECANT_ENV_HZ=60 %command%').props.value === '60',
        'a launch option picks its notch');
   // vr() logs an error of its own and jumps to the first value when it cannot find one.
-  t.ok(snap('NOTPROTON_ENV_HZ=57 %command%').props.value === 'off',
+  t.ok(snap('DECANT_ENV_HZ=57 %command%').props.value === 'off',
        'a value that is not on the ladder falls back to the default');
   t.ok(snap('').props.renderValue('30') === '30 Hz', 'the notch reads as its label');
   t.ok(snap('').props.notchCount === 3 && snap('').props.notchTicksVisible === true,
@@ -694,48 +694,48 @@ for (const form of Object.keys(FORMS)) {
   t.ok(lwritten[0].opts === 'HZ=30 %command%', 'moving it writes the value under its own name');
   t.ok(snap('HZ=60 %command%').props.value === '60', 'which reads back');
   lwritten.length = 0;
-  snap('NOTPROTON_ENV_HZ=60 %command%').props.onChangeComplete('30');
-  t.ok(lwritten[0].opts === 'HZ=30 %command%', 'and replaces an old NOTPROTON_ENV_ save');
+  snap('DECANT_ENV_HZ=60 %command%').props.onChangeComplete('30');
+  t.ok(lwritten[0].opts === 'HZ=30 %command%', 'and replaces an old DECANT_ENV_ save');
   lwritten.length = 0;
-  snap('NOTPROTON_ENV_HZ=30 %command%').props.onChangeComplete('off');
+  snap('DECANT_ENV_HZ=30 %command%').props.onChangeComplete('off');
   t.ok(lwritten[0].opts === '', 'and sliding back to the default clears the key');
 
   const labels = opts => lnodes(opts).filter(x => x.props && x.props.label)
                                      .map(x => x.props.label);
   t.ok(!labels('').includes('Mode'),
        'a row under a value-holding parent is hidden while that parent is on Default');
-  t.ok(labels('NOTPROTON_ENV_HZ=30 %command%').includes('Mode'),
+  t.ok(labels('DECANT_ENV_HZ=30 %command%').includes('Mode'),
        'and appears once the parent holds a value');
-  t.ok(lnodes('NOTPROTON_ENV_HZ=30 %command%')
+  t.ok(lnodes('DECANT_ENV_HZ=30 %command%')
          .find(x => x.props.label === 'Mode').props.indentLevel === 1,
        'indented under it');
   // The parent is itself hidden with FrameScope off, so the child cannot outlive it.
   const DEEP = JSON.stringify([
-    { k: 'NOTPROTON_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '' },
-    { k: 'NOTPROTON_ENV_HZ', l: 'Target', on: '1', off: '', dep: 'NOTPROTON_HUD', d: '',
+    { k: 'DECANT_HUD', l: 'Hud', on: '1', off: '', dep: '', d: '' },
+    { k: 'DECANT_ENV_HZ', l: 'Target', on: '1', off: '', dep: 'DECANT_HUD', d: '',
       ty: 'slider', df: 'off',
       ch: [{ v: 'off', l: 'Off' }, { v: '30', l: '30 Hz' }] },
-    { k: 'NOTPROTON_ENV_MODE', l: 'Mode', on: '1', off: '', dep: 'NOTPROTON_ENV_HZ', d: '',
+    { k: 'DECANT_ENV_MODE', l: 'Mode', on: '1', off: '', dep: 'DECANT_ENV_HZ', d: '',
       ty: 'choice', ch: [{ v: 'attime', l: 'Scheduled' }] },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render: PD } = panel(emit, form, undefined, { feats: DEEP });
   const dlabels = opts => walk(PD({ details: details(opts) }))
     .filter(x => x.props && x.props.label).map(x => x.props.label);
-  t.ok(!dlabels('NOTPROTON_ENV_HZ=30 %command%').includes('Target')
-       && !dlabels('NOTPROTON_ENV_HZ=30 %command%').includes('Mode'),
+  t.ok(!dlabels('DECANT_ENV_HZ=30 %command%').includes('Target')
+       && !dlabels('DECANT_ENV_HZ=30 %command%').includes('Mode'),
        'a whole chain stays hidden while the row at the top of it is off');
-  t.ok(dlabels('NOTPROTON_HUD=1 NOTPROTON_ENV_HZ=30 %command%').includes('Mode'),
+  t.ok(dlabels('DECANT_HUD=1 DECANT_ENV_HZ=30 %command%').includes('Mode'),
        'and the chain appears once the top is on');
-  t.ok(walk(PD({ details: details('NOTPROTON_HUD=1 NOTPROTON_ENV_HZ=30 %command%') }))
+  t.ok(walk(PD({ details: details('DECANT_HUD=1 DECANT_ENV_HZ=30 %command%') }))
          .find(x => x.props.label === 'Mode').props.indentLevel === 2,
        'a sub-option of a sub-option indents twice');
 
   const GROUPED = JSON.stringify([
-    { k: 'NOTPROTON_LOOSE', l: 'Loose', on: '1', off: '', dep: '', d: '' },
-    { k: 'NOTPROTON_Z1', l: 'Z one', on: '1', off: '', dep: '', d: '', gr: 'Zeta' },
-    { k: 'NOTPROTON_A1', l: 'A one', on: '1', off: '', dep: '', d: '', gr: 'Alpha pack' },
-    { k: 'NOTPROTON_A1_SUB', l: 'A sub', on: '1', off: '', dep: 'NOTPROTON_A1', d: '' },
-    { k: 'NOTPROTON_Z2', l: 'Z two', on: '1', off: '', dep: '', d: '', gr: 'Zeta' },
+    { k: 'DECANT_LOOSE', l: 'Loose', on: '1', off: '', dep: '', d: '' },
+    { k: 'DECANT_Z1', l: 'Z one', on: '1', off: '', dep: '', d: '', gr: 'Zeta' },
+    { k: 'DECANT_A1', l: 'A one', on: '1', off: '', dep: '', d: '', gr: 'Alpha pack' },
+    { k: 'DECANT_A1_SUB', l: 'A sub', on: '1', off: '', dep: 'DECANT_A1', d: '' },
+    { k: 'DECANT_Z2', l: 'Z two', on: '1', off: '', dep: '', d: '', gr: 'Zeta' },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render: PG } = panel(emit, form, undefined, { feats: GROUPED });
   const gsections = opts => walk(PG({ details: details(opts) })).filter(x => x.type === 'Section');
@@ -750,9 +750,9 @@ for (const form of Object.keys(FORMS)) {
        'a row without a group stays under Developer');
   t.ok(gunder('', 'Zeta').join(',') === 'Z one,Z two',
        'a group keeps its rows in file order');
-  t.ok(gunder('NOTPROTON_A1=1 %command%', 'Alpha pack').join(',') === 'A one,A sub',
+  t.ok(gunder('DECANT_A1=1 %command%', 'Alpha pack').join(',') === 'A one,A sub',
        'a row that depends on a grouped one sits in its parent\'s group');
-  const ONLY = JSON.stringify([{ k: 'NOTPROTON_Z1', l: 'Z one', on: '1', off: '', dep: '', d: '', gr: 'Zeta' }])
+  const ONLY = JSON.stringify([{ k: 'DECANT_Z1', l: 'Z one', on: '1', off: '', dep: '', d: '', gr: 'Zeta' }])
     .replace(/"(\w+)":/g, '$1:');
   const { render: PO } = panel(emit, form, undefined, { feats: ONLY });
   t.ok(!walk(PO({ details: details('') })).some(x => x.type === 'Section' && x.props.label === 'Developer')
@@ -760,9 +760,9 @@ for (const form of Object.keys(FORMS)) {
        'with every plugin in a group there is no empty Developer section');
   {
     const GB = JSON.stringify([
-      { k: 'NOTPROTON_VK', l: 'Vulkan driver', on: '1', off: '', dep: '', d: '', gb: 'auto dxvk wined3d' },
-      { k: 'NOTPROTON_VK_SUB', l: 'Vulkan sub', on: '1', off: '', dep: 'NOTPROTON_VK', d: '' },
-      { k: 'NOTPROTON_LOOSE', l: 'Loose', on: '1', off: '', dep: '', d: '' },
+      { k: 'DECANT_VK', l: 'Vulkan driver', on: '1', off: '', dep: '', d: '', gb: 'auto dxvk wined3d' },
+      { k: 'DECANT_VK_SUB', l: 'Vulkan sub', on: '1', off: '', dep: 'DECANT_VK', d: '' },
+      { k: 'DECANT_LOOSE', l: 'Loose', on: '1', off: '', dep: '', d: '' },
     ]).replace(/"(\w+)":/g, '$1:');
     const { render: PB, written: bwritten } = panel(emit, form, undefined, { feats: GB });
     const bunder = (opts, label) => {
@@ -774,7 +774,7 @@ for (const form of Object.keys(FORMS)) {
          && !gbox('').some(x => x.type === 'ToggleField'),
          'in Graphics it is a checkbox like the rows around it');
     gbox('').find(x => x.props.label === 'Vulkan driver').props.onChange(true);
-    t.ok(/NOTPROTON_VK=1/.test(bwritten.length ? bwritten[bwritten.length - 1].opts : ''), 'and ticking it turns it on');
+    t.ok(/DECANT_VK=1/.test(bwritten.length ? bwritten[bwritten.length - 1].opts : ''), 'and ticking it turns it on');
     t.ok(bunder('', 'Graphics').includes('Vulkan driver') && !bunder('', 'Developer').includes('Vulkan driver'),
          'a row with graphics backends sits in Graphics, not Developer');
     t.ok(bunder('CX_GRAPHICS_BACKEND=dxvk %command%', 'Graphics').includes('Vulkan driver'),
@@ -782,17 +782,17 @@ for (const form of Object.keys(FORMS)) {
     t.ok(!bunder('CX_GRAPHICS_BACKEND=d3dmetal %command%', 'Graphics').includes('Vulkan driver')
          && !bunder('CX_GRAPHICS_BACKEND=dxmt %command%', 'Graphics').includes('Vulkan driver'),
          'and not for one it does not');
-    t.ok(bunder('NOTPROTON_VK=1 CX_GRAPHICS_BACKEND=dxvk %command%', 'Graphics').includes('Vulkan sub')
-         && !bunder('NOTPROTON_VK=1 CX_GRAPHICS_BACKEND=dxmt %command%', 'Graphics').includes('Vulkan sub'),
+    t.ok(bunder('DECANT_VK=1 CX_GRAPHICS_BACKEND=dxvk %command%', 'Graphics').includes('Vulkan sub')
+         && !bunder('DECANT_VK=1 CX_GRAPHICS_BACKEND=dxmt %command%', 'Graphics').includes('Vulkan sub'),
          'its sub-options follow it');
     t.ok(bunder('', 'Developer').join(',') === 'Loose', 'other rows stay under Developer');
   }
   const SUB = JSON.stringify([
-    { k: 'NOTPROTON_SUB_B', l: 'B one', on: '1', off: '', dep: '', d: '', gr: 'Pack / Beta' },
-    { k: 'NOTPROTON_SUB_P', l: 'P one', on: '1', off: '', dep: '', d: '', gr: 'Pack' },
-    { k: 'NOTPROTON_SUB_A', l: 'A one', on: '1', off: '', dep: '', d: '', gr: 'Pack / Alpha' },
-    { k: 'NOTPROTON_SUB_G', l: 'G one', on: '1', off: '', dep: '', d: '', gr: 'Pack / Beta / Gamma' },
-    { k: 'NOTPROTON_SUB_E', l: 'E one', on: '1', off: '', dep: '', d: '', gr: 'Pack / Delta / Epsilon' },
+    { k: 'DECANT_SUB_B', l: 'B one', on: '1', off: '', dep: '', d: '', gr: 'Pack / Beta' },
+    { k: 'DECANT_SUB_P', l: 'P one', on: '1', off: '', dep: '', d: '', gr: 'Pack' },
+    { k: 'DECANT_SUB_A', l: 'A one', on: '1', off: '', dep: '', d: '', gr: 'Pack / Alpha' },
+    { k: 'DECANT_SUB_G', l: 'G one', on: '1', off: '', dep: '', d: '', gr: 'Pack / Beta / Gamma' },
+    { k: 'DECANT_SUB_E', l: 'E one', on: '1', off: '', dep: '', d: '', gr: 'Pack / Delta / Epsilon' },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render: PS } = panel(emit, form, undefined, { feats: SUB });
   const pack = walk(PS({ details: details('') })).find(x => x.type === 'Section' && x.props.label === 'Pack');
@@ -803,9 +803,9 @@ for (const form of Object.keys(FORMS)) {
   t.ok(!walk(PS({ details: details('') })).some(x => x.type === 'Section' && /\//.test(x.props.label)),
        'no section is named after a whole A / B path');
   const SAME = JSON.stringify([
-    { k: 'NOTPROTON_SAME_A', l: 'One', on: '1', off: '', dep: '', d: '', gr: 'Pack / Beta' },
-    { k: 'NOTPROTON_SAME_B', l: 'Two', on: '1', off: '', dep: '', d: '', gr: 'pack/beta' },
-    { k: 'NOTPROTON_SAME_C', l: 'Three', on: '1', off: '', dep: '', d: '', gr: ' PACK  ' },
+    { k: 'DECANT_SAME_A', l: 'One', on: '1', off: '', dep: '', d: '', gr: 'Pack / Beta' },
+    { k: 'DECANT_SAME_B', l: 'Two', on: '1', off: '', dep: '', d: '', gr: 'pack/beta' },
+    { k: 'DECANT_SAME_C', l: 'Three', on: '1', off: '', dep: '', d: '', gr: ' PACK  ' },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render: PM } = panel(emit, form, undefined, { feats: SAME });
   const same = walk(PM({ details: details('') })).filter(x => x.type === 'Section' && /pack/i.test(x.props.label));
@@ -814,26 +814,26 @@ for (const form of Object.keys(FORMS)) {
          .map(x => x.props.label || x.props.children).join(',') === 'Three,Beta,One,Two',
        'group names match regardless of case and spacing, spelled as the first row has it');
   const HID = JSON.stringify([
-    { k: 'NOTPROTON_HID_P', l: 'Parent', on: '1', off: '', dep: '', d: '', gr: 'Other' },
-    { k: 'NOTPROTON_HID_X', l: 'X', on: '1', off: '', dep: '', d: '', gr: 'Pack' },
-    { k: 'NOTPROTON_HID_K', l: 'Kid', on: '1', off: '', dep: 'NOTPROTON_HID_P', d: '', gr: 'Pack / Beta' },
-    { k: 'NOTPROTON_HID_S', l: 'Solo kid', on: '1', off: '', dep: 'NOTPROTON_HID_P', d: '', gr: 'Solo' },
+    { k: 'DECANT_HID_P', l: 'Parent', on: '1', off: '', dep: '', d: '', gr: 'Other' },
+    { k: 'DECANT_HID_X', l: 'X', on: '1', off: '', dep: '', d: '', gr: 'Pack' },
+    { k: 'DECANT_HID_K', l: 'Kid', on: '1', off: '', dep: 'DECANT_HID_P', d: '', gr: 'Pack / Beta' },
+    { k: 'DECANT_HID_S', l: 'Solo kid', on: '1', off: '', dep: 'DECANT_HID_P', d: '', gr: 'Solo' },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render: PH } = panel(emit, form, undefined, { feats: HID });
   const hidden = opts => walk(PH({ details: details(opts) }));
   const subs = opts => hidden(opts).filter(x => /^MSCXSub/.test(x.props.className)).map(x => x.props.children);
   t.ok(!subs('').includes('Beta'), 'a heading whose rows are all hidden is left out');
-  t.ok(subs('NOTPROTON_HID_P=1 %command%').includes('Beta'), 'and comes back when they show');
+  t.ok(subs('DECANT_HID_P=1 %command%').includes('Beta'), 'and comes back when they show');
   t.ok(!hidden('').some(x => x.type === 'Section' && x.props.label === 'Solo'),
        'so is a section whose rows are all hidden');
 
   {
     const REC = [
-      { k: 'NOTPROTON_R1', l: 'Fix one', on: '1', off: '', dep: '', d: 'it crashes at the title', gr: 'MacGameFix', nf: ['287700 It crashes at the title.'] },
-      { k: 'NOTPROTON_R2', l: 'Fix two', on: '1', off: '', dep: '', d: 'Plays the videos.', gr: 'MacGameFix', nf: ['287700'] },
-      { k: 'NOTPROTON_R3', l: 'Loose fix', on: '1', off: '', dep: '', d: '', nf: ['287700'] },
-      { k: 'NOTPROTON_ELSE', l: 'For another game', on: '1', off: '', dep: '', d: '', nf: ['631510'] },
-      { k: 'NOTPROTON_NICE', l: 'Nice to have', on: '1', off: '', dep: '', d: '', gr: 'MacGameFix', im: ['287700 Videos show.'] },
+      { k: 'DECANT_R1', l: 'Fix one', on: '1', off: '', dep: '', d: 'it crashes at the title', gr: 'MacGameFix', nf: ['287700 It crashes at the title.'] },
+      { k: 'DECANT_R2', l: 'Fix two', on: '1', off: '', dep: '', d: 'Plays the videos.', gr: 'MacGameFix', nf: ['287700'] },
+      { k: 'DECANT_R3', l: 'Loose fix', on: '1', off: '', dep: '', d: '', nf: ['287700'] },
+      { k: 'DECANT_ELSE', l: 'For another game', on: '1', off: '', dep: '', d: '', nf: ['631510'] },
+      { k: 'DECANT_NICE', l: 'Nice to have', on: '1', off: '', dep: '', d: '', gr: 'MacGameFix', im: ['287700 Videos show.'] },
     ];
     const ready = Object.fromEntries(REC.map(f => [f.k, 1]));
     const sent = [];
@@ -884,9 +884,9 @@ for (const form of Object.keys(FORMS)) {
          'a fix that only improves the game says so in the banner\'s words');
     t.ok(!rline('', 'For another game', rneed + '.'), 'one for another game says nothing');
     {
-      // NotProton's own text stays English in French, so only the plugin's reasons change.
-      const TR = REC.map(f => f.k === 'NOTPROTON_R1' ? { ...f, tr: { fr: { nf: { 287700: 'Il plante sur l’écran titre.' } } } }
-        : f.k === 'NOTPROTON_NICE' ? { ...f, tr: { fr: { im: { 287700: 'Les vidéos s’affichent.' } } } } : f);
+      // Decant's own text stays English in French, so only the plugin's reasons change.
+      const TR = REC.map(f => f.k === 'DECANT_R1' ? { ...f, tr: { fr: { nf: { 287700: 'Il plante sur l’écran titre.' } } } }
+        : f.k === 'DECANT_NICE' ? { ...f, tr: { fr: { im: { 287700: 'Les vidéos s’affichent.' } } } } : f);
       const fglobals = { ...rglobals, document: { documentElement: { lang: 'french' } }, MSCXLive: { ...live, f: TR } };
       const { render: PF } = panel(emit, form, fglobals);
       const fx = walk(PF({ details: details('') })).find(x => x.type === 'Section' && x.props.label === 'Fixes for This Game');
@@ -894,25 +894,25 @@ for (const form of Object.keys(FORMS)) {
            && !rtext(fx).includes('It crashes at the title.'),
            'a translated reason replaces the plugin\'s own, matched by game');
     }
-    t.ok(!rtag('NOTPROTON_R1=1 %command%', 'Fix one') && !rwhy('NOTPROTON_R1=1 %command%', 'Fix one'),
+    t.ok(!rtag('DECANT_R1=1 %command%', 'Fix one') && !rwhy('DECANT_R1=1 %command%', 'Fix one'),
          'the mark goes once the fix is on');
     rwritten.length = 0;
     rbtn('', 'Apply').props.onClick();
-    t.ok(rwritten.length === 1 && ['NOTPROTON_R1=1', 'NOTPROTON_R2=1', 'NOTPROTON_R3=1', 'NOTPROTON_NICE=1']
-           .every(k => rwritten[0].opts.includes(k)) && !rwritten[0].opts.includes('NOTPROTON_ELSE'),
+    t.ok(rwritten.length === 1 && ['DECANT_R1=1', 'DECANT_R2=1', 'DECANT_R3=1', 'DECANT_NICE=1']
+           .every(k => rwritten[0].opts.includes(k)) && !rwritten[0].opts.includes('DECANT_ELSE'),
          'Apply turns on exactly the fixes it names');
-    t.ok(!rtext(rec('NOTPROTON_R1=1 %command%')).includes('MacGameFix: Fix one')
-         && rtext(rec('NOTPROTON_R1=1 %command%')).includes('MacGameFix: Fix two'),
+    t.ok(!rtext(rec('DECANT_R1=1 %command%')).includes('MacGameFix: Fix one')
+         && rtext(rec('DECANT_R1=1 %command%')).includes('MacGameFix: Fix two'),
          'a fix already on is not offered again');
-    const only = rtext(rec('NOTPROTON_R1=1 NOTPROTON_R2=1 NOTPROTON_R3=1 %command%'));
+    const only = rtext(rec('DECANT_R1=1 DECANT_R2=1 DECANT_R3=1 %command%'));
     t.ok(only.some(x => x.startsWith("These fixes aren't needed to run the game"))
          && !only.some(x => x.startsWith('Do you want to enable these fixes?') || x.startsWith('There are also')),
          'with only fixes that improve the game left, the banner says so on its own');
-    t.ok(!rec('NOTPROTON_R1=1 NOTPROTON_R2=1 NOTPROTON_R3=1 NOTPROTON_NICE=1 %command%'),
+    t.ok(!rec('DECANT_R1=1 DECANT_R2=1 DECANT_R3=1 DECANT_NICE=1 %command%'),
          'with every fix on there is no banner');
     rbtn('', 'Dismiss').props.onClick();
-    t.ok(sent.length === 1 && sent[0].r === 'NotProton.DismissFixes#1' && sent[0].a === 287700
-         && sent[0].x === 'NOTPROTON_R1\nNOTPROTON_R2\nNOTPROTON_R3\nNOTPROTON_NICE',
+    t.ok(sent.length === 1 && sent[0].r === 'Decant.DismissFixes#1' && sent[0].a === 287700
+         && sent[0].x === 'DECANT_R1\nDECANT_R2\nDECANT_R3\nDECANT_NICE',
          'Dismiss saves the fixes it named for this game');
     t.ok(!rec(''), 'and the banner goes');
     t.ok(rtag('', 'Fix one'), 'but the row keeps its mark');
@@ -923,8 +923,8 @@ for (const form of Object.keys(FORMS)) {
          'a marked row has a Dismiss of its own');
     let stopped = 0;
     rhide('', 'Fix two').props.onClick({ stopPropagation: () => stopped++, preventDefault: () => {} });
-    t.ok(sent.length === 2 && sent[1].r === 'NotProton.DismissMark#1' && sent[1].a === 287700
-         && sent[1].x === 'NOTPROTON_R2' && stopped === 1,
+    t.ok(sent.length === 2 && sent[1].r === 'Decant.DismissMark#1' && sent[1].a === 287700
+         && sent[1].x === 'DECANT_R2' && stopped === 1,
          'which saves that row for this game without reaching the toggle');
     t.ok(!rtag('', 'Fix two') && !rline('', 'Fix two', rneed + '.') && rtag('', 'Fix one'),
          'and only that row loses its mark');
@@ -937,10 +937,10 @@ for (const form of Object.keys(FORMS)) {
     t.ok(!rec('') && rtag('', 'Fix one'), 'the alert turned off in Settings is gone, the marks stay');
     rglobals.MSCXFixNotices = 0;
     t.ok(rec(''), 'and comes back when it is turned on');
-    live.x = { 287700: ['NOTPROTON_R1', 'NOTPROTON_R2', 'NOTPROTON_R3', 'NOTPROTON_NICE'] };
-    live.f = REC.concat([{ k: 'NOTPROTON_R4', l: 'Fix four', on: '1', off: '', dep: '', d: '',
+    live.x = { 287700: ['DECANT_R1', 'DECANT_R2', 'DECANT_R3', 'DECANT_NICE'] };
+    live.f = REC.concat([{ k: 'DECANT_R4', l: 'Fix four', on: '1', off: '', dep: '', d: '',
                            gr: 'MacGameFix', nf: ['287700'] }]);
-    live.r = { ...ready, NOTPROTON_R4: 1 };
+    live.r = { ...ready, DECANT_R4: 1 };
     t.ok(rec('') && rtext(rec('')).includes('MacGameFix: Fix four') && !rtext(rec('')).includes('Loose fix'),
          'a fix added later brings it back with only that fix');
     const { render: PN } = panel(emit, form, undefined, { feats: JSON.stringify(REC).replace(/"(\w+)":/g, '$1:') });
@@ -949,7 +949,7 @@ for (const form of Object.keys(FORMS)) {
   }
 
   const { render: PF } = panel(emit, form, undefined,
-                              { ready: '{"NOTPROTON_ALPHA":0}', feats: FEATS });
+                              { ready: '{"DECANT_ALPHA":0}', feats: FEATS });
   const fnodes = opts => walk(PF({ details: details(opts) }));
   const frows = opts => fnodes(opts).filter(x => x.type === 'ToggleField');
   const grows = opts => fnodes(opts).filter(x => x.type === 'Toggle');
@@ -967,15 +967,15 @@ for (const form of Object.keys(FORMS)) {
        'the Graphics and Controllers rows keep the checkbox they always had');
   t.ok(!flabels('').some(l => l.startsWith('Beta:')),
        'a dependent row stays hidden while its parent is off');
-  t.ok(flabels('NOTPROTON_BETA=1 %command%').some(l => l.startsWith('Beta:')),
+  t.ok(flabels('DECANT_BETA=1 %command%').some(l => l.startsWith('Beta:')),
        'a dependent row appears once its parent is on');
-  t.ok(!flabels('NOTPROTON_BETA=0 %command%').some(l => l.startsWith('Beta:')),
+  t.ok(!flabels('DECANT_BETA=0 %command%').some(l => l.startsWith('Beta:')),
        'a parent at its off value does not count as on');
   t.ok(alpha('') && alpha('').props.disabled === true,
        'a plugin whose assets are missing renders disabled');
   t.ok(alpha('').props.label.endsWith('(Not Installed)'),
        'it says why it cannot be used');
-  t.ok(alpha('NOTPROTON_ALPHA=1 %command%').props.checked === false,
+  t.ok(alpha('DECANT_ALPHA=1 %command%').props.checked === false,
        'a stale launch option does not show it as on');
   t.ok(frows('').filter(x => x.props.disabled === true).length === 1,
        'only that one is disabled');
@@ -994,10 +994,10 @@ for (const form of Object.keys(FORMS)) {
        'and the Graphics dropdowns are left outside it');
   // A row that only exists while its parent is on is a sub-setting, and the field
   // indents it the way Steam's own nested settings are shown.
-  t.ok(frows('NOTPROTON_BETA=1 %command%')
+  t.ok(frows('DECANT_BETA=1 %command%')
          .find(x => x.props.label.startsWith('Beta:')).props.indentLevel === 1,
        'a dependent row is indented under its parent');
-  t.ok(frows('NOTPROTON_BETA=1 %command%')
+  t.ok(frows('DECANT_BETA=1 %command%')
          .find(x => x.props.label === 'Beta').props.indentLevel === undefined,
        'and a top-level row is not');
   t.ok(frows('').find(x => x.props.label === 'Beta').props.description === 'Why Beta.',
@@ -1006,26 +1006,26 @@ for (const form of Object.keys(FORMS)) {
        'a plugin without one passes no description at all');
 
   const CHAIN = JSON.stringify([
-    { k: 'NOTPROTON_BETA', l: 'Beta', on: '1', off: '0', dep: '', d: '' },
-    { k: 'NOTPROTON_BETA_SUB', l: 'Beta: extra', on: '1', off: '0',
-      dep: 'NOTPROTON_BETA', d: '' },
-    { k: 'NOTPROTON_BETA_SUB_SUB', l: 'Beta: more', on: '1', off: '0',
-      dep: 'NOTPROTON_BETA_SUB', d: '' },
+    { k: 'DECANT_BETA', l: 'Beta', on: '1', off: '0', dep: '', d: '' },
+    { k: 'DECANT_BETA_SUB', l: 'Beta: extra', on: '1', off: '0',
+      dep: 'DECANT_BETA', d: '' },
+    { k: 'DECANT_BETA_SUB_SUB', l: 'Beta: more', on: '1', off: '0',
+      dep: 'DECANT_BETA_SUB', d: '' },
   ]).replace(/"(\w+)":/g, '$1:');
   const chain = ready => {
     const { render } = panel(emit, form, undefined, { ready, feats: CHAIN });
     return o => walk(render({ details: details(o) }))
       .filter(x => x.type === 'ToggleField').map(x => x.props.label);
   };
-  t.ok(chain('{}')('NOTPROTON_BETA_SUB=1 NOTPROTON_BETA_SUB_SUB=1 %command%')
+  t.ok(chain('{}')('DECANT_BETA_SUB=1 DECANT_BETA_SUB_SUB=1 %command%')
          .every(l => !l.startsWith('Beta:')),
        'a row stays hidden while any plugin above it is off');
-  t.ok(chain('{}')('NOTPROTON_BETA=1 NOTPROTON_BETA_SUB=1 %command%').includes('Beta: more'),
+  t.ok(chain('{}')('DECANT_BETA=1 DECANT_BETA_SUB=1 %command%').includes('Beta: more'),
        'and appears once the whole chain is on');
-  t.ok(!chain('{"NOTPROTON_BETA":0}')('NOTPROTON_BETA=1 %command%').includes('Beta: extra'),
+  t.ok(!chain('{"DECANT_BETA":0}')('DECANT_BETA=1 %command%').includes('Beta: extra'),
        'a parent that is not installed does not count as on');
   const { render: PB } = panel(emit, form, undefined,
-                              { ready: '{"NOTPROTON_RAW_CONTROLLERS":0}', feats: CHAIN });
+                              { ready: '{"DECANT_RAW_CONTROLLERS":0}', feats: CHAIN });
   t.ok(walk(PB({ details: details('') })).filter(x => x.type === 'Toggle')
          .every(x => x.props.disabled !== true),
        'readiness never disables a built-in row');
@@ -1043,10 +1043,10 @@ for (const form of Object.keys(FORMS)) {
   // rather than as toggles: nothing has to keep two rows from being on at once, and the
   // value written is the one compat_run.sh resolves.
   const VARS = JSON.stringify([
-    { k: 'one', l: 'Build one', v: 'Backend', t: ['notproton'] },
-    { k: 'two', l: 'Build two', v: 'Backend', t: ['notproton', 'notproton-26.3'] },
-    { k: 'three', l: 'Build three', v: 'Loader', t: ['notproton'] },
-    { k: 'elsewhere', l: 'For another runner', v: 'Backend', t: ['notproton-26.3'] },
+    { k: 'one', l: 'Build one', v: 'Backend', t: ['decant'] },
+    { k: 'two', l: 'Build two', v: 'Backend', t: ['decant', 'decant-proton-26.3'] },
+    { k: 'three', l: 'Build three', v: 'Loader', t: ['decant'] },
+    { k: 'elsewhere', l: 'For another runner', v: 'Backend', t: ['decant-proton-26.3'] },
   ]).replace(/"(\w+)":/g, '$1:');
 
   const { render: PV, written: vwritten } = panel(emit, form, undefined, { vars: VARS });
@@ -1089,67 +1089,67 @@ for (const form of Object.keys(FORMS)) {
        'the other variant offers only its own');
   {
     const AVARS = JSON.stringify([
-      { k: 'here', l: 'Here', v: 'Pack', t: ['notproton'], ap: ['287700'] },
-      { k: 'there', l: 'There', v: 'Pack', t: ['notproton'], ap: ['631510'] },
-      { k: 'any', l: 'Any', v: 'Pack', t: ['notproton'] },
+      { k: 'here', l: 'Here', v: 'Pack', t: ['decant'], ap: ['287700'] },
+      { k: 'there', l: 'There', v: 'Pack', t: ['decant'], ap: ['631510'] },
+      { k: 'any', l: 'Any', v: 'Pack', t: ['decant'] },
     ]).replace(/"(\w+)":/g, '$1:');
     const { render: PA } = panel(emit, form, undefined, { vars: AVARS });
     const apick = opts => walk(PA({ details: details(opts) })).find(
       x => x.type === 'Dropdown' && x.props.label === 'Pack');
     t.ok(apick('').props.rgOptions.map(o => o.data).join(',') === ',here,any',
          'a variant limited to other games is not offered for this one');
-    t.ok(apick('NOTPROTON_RUNNER_VARIANT=there %command%').props.rgOptions.map(o => o.data).join(',')
+    t.ok(apick('DECANT_RUNNER_VARIANT=there %command%').props.rgOptions.map(o => o.data).join(',')
          === ',here,there,any',
          'unless this game already uses it');
   }
   t.ok(vdrop('', 'Backend').props.selectedOption === '',
        'nothing selected shows as the default');
-  t.ok(vdrop('NOTPROTON_RUNNER_VARIANT=two %command%', 'Backend')
+  t.ok(vdrop('DECANT_RUNNER_VARIANT=two %command%', 'Backend')
          .props.selectedOption === 'two',
        'a launch option selects its variant');
-  t.ok(vdrop('NOTPROTON_RUNNER_VARIANT=two %command%', 'Loader')
+  t.ok(vdrop('DECANT_RUNNER_VARIANT=two %command%', 'Loader')
          .props.selectedOption === '',
        'and leaves another variant alone');
 
-  t.ok(vwrite('', 'Backend', 'one') === 'NOTPROTON_RUNNER_VARIANT=one %command%',
+  t.ok(vwrite('', 'Backend', 'one') === 'DECANT_RUNNER_VARIANT=one %command%',
        'picking one writes the launch option');
-  t.ok(vwrite('NOTPROTON_RUNNER_VARIANT=one %command%', 'Backend', '') === '',
+  t.ok(vwrite('DECANT_RUNNER_VARIANT=one %command%', 'Backend', '') === '',
        'picking the default clears it');
-  t.ok(vwrite('NOTPROTON_RUNNER_VARIANT=one %command%', 'Backend', 'two')
-         === 'NOTPROTON_RUNNER_VARIANT=two %command%',
+  t.ok(vwrite('DECANT_RUNNER_VARIANT=one %command%', 'Backend', 'two')
+         === 'DECANT_RUNNER_VARIANT=two %command%',
        'picking another build of the same variant replaces it');
-  t.ok(vwrite('NOTPROTON_RUNNER_VARIANT=one %command%', 'Loader', 'three')
-         === 'NOTPROTON_RUNNER_VARIANT=one+three %command%',
+  t.ok(vwrite('DECANT_RUNNER_VARIANT=one %command%', 'Loader', 'three')
+         === 'DECANT_RUNNER_VARIANT=one+three %command%',
        'a second variant joins rather than replaces');
-  t.ok(vwrite('NOTPROTON_RUNNER_VARIANT=one+three %command%', 'Backend', '')
-         === 'NOTPROTON_RUNNER_VARIANT=three %command%',
+  t.ok(vwrite('DECANT_RUNNER_VARIANT=one+three %command%', 'Backend', '')
+         === 'DECANT_RUNNER_VARIANT=three %command%',
        'clearing one variant keeps the other');
   // compat_run.sh sorts the names before naming the runner, so the panel sorts too and
   // one combination cannot end up with two runner directories.
-  t.ok(vwrite('NOTPROTON_RUNNER_VARIANT=three %command%', 'Backend', 'one')
-         === 'NOTPROTON_RUNNER_VARIANT=one+three %command%',
+  t.ok(vwrite('DECANT_RUNNER_VARIANT=three %command%', 'Backend', 'one')
+         === 'DECANT_RUNNER_VARIANT=one+three %command%',
        'the written order is sorted, whichever order it was picked in');
   // A build that exists but belongs to another runner is kept: switching the compat tool
   // back has to restore it.
-  t.ok(vwrite('NOTPROTON_RUNNER_VARIANT=elsewhere %command%', 'Loader', 'three')
-         === 'NOTPROTON_RUNNER_VARIANT=elsewhere+three %command%',
+  t.ok(vwrite('DECANT_RUNNER_VARIANT=elsewhere %command%', 'Loader', 'three')
+         === 'DECANT_RUNNER_VARIANT=elsewhere+three %command%',
        'a build for another runner is left in place');
   // One no descriptor exists for is not: it can never be chosen or restored here, and
   // leaving it in made every later choice resolve to nothing at all.
-  t.ok(vwrite('NOTPROTON_RUNNER_VARIANT=missing %command%', 'Backend', 'one')
-         === 'NOTPROTON_RUNNER_VARIANT=one %command%',
+  t.ok(vwrite('DECANT_RUNNER_VARIANT=missing %command%', 'Backend', 'one')
+         === 'DECANT_RUNNER_VARIANT=one %command%',
        'a name with no descriptor is dropped');
-  t.ok(vwrite('NOTPROTON_RUNNER_VARIANT=elsewhere %command%', 'Backend', 'one')
-         === 'NOTPROTON_RUNNER_VARIANT=one %command%',
+  t.ok(vwrite('DECANT_RUNNER_VARIANT=elsewhere %command%', 'Backend', 'one')
+         === 'DECANT_RUNNER_VARIANT=one %command%',
        'and so is another runner\u2019s build of the variant being set');
 
   {
     // A variant of a graphics backend's folder is a choice of backend, so it sits in the
     // Graphics dropdown under the backend it replaces.
     const GVARS = JSON.stringify([
-      { k: 'async', l: 'DXVK async', v: 'DXVK', b: 'dxvk', t: ['notproton'] },
-      { k: 'dxmt-mod', l: 'DXMT patched', v: 'DXMT', b: 'dxmt', t: ['notproton'] },
-      { k: 'three', l: 'Build three', v: 'Loader', t: ['notproton'] },
+      { k: 'async', l: 'DXVK async', v: 'DXVK', b: 'dxvk', t: ['decant'] },
+      { k: 'dxmt-mod', l: 'DXMT patched', v: 'DXMT', b: 'dxmt', t: ['decant'] },
+      { k: 'three', l: 'Build three', v: 'Loader', t: ['decant'] },
     ]).replace(/"(\w+)":/g, '$1:');
     const { render: PG, written: gwritten } = panel(emit, form, undefined, { vars: GVARS });
     const gnodes = opts => walk(PG({ details: details(opts) }));
@@ -1169,29 +1169,29 @@ for (const form of Object.keys(FORMS)) {
     t.ok(gnodes('').some(x => x.type === 'Dropdown' && x.props.label === 'Loader'),
          'a variant of anything else stays under Developer');
     t.ok(gwrite('', 'var:async')
-           === 'CX_GRAPHICS_BACKEND=dxvk NOTPROTON_RUNNER_VARIANT=async %command%',
+           === 'CX_GRAPHICS_BACKEND=dxvk DECANT_RUNNER_VARIANT=async %command%',
          'picking one sets its backend and the variant');
-    t.ok(gdrop('CX_GRAPHICS_BACKEND=dxvk NOTPROTON_RUNNER_VARIANT=async %command%')
+    t.ok(gdrop('CX_GRAPHICS_BACKEND=dxvk DECANT_RUNNER_VARIANT=async %command%')
            .props.selectedOption === 'var:async',
          'and shows as picked');
-    t.ok(gdrop('CX_GRAPHICS_BACKEND=dxmt NOTPROTON_RUNNER_VARIANT=async %command%')
+    t.ok(gdrop('CX_GRAPHICS_BACKEND=dxmt DECANT_RUNNER_VARIANT=async %command%')
            .props.selectedOption === 'dxmt',
          'a variant of another backend does not');
-    t.ok(gwrite('CX_GRAPHICS_BACKEND=dxvk NOTPROTON_RUNNER_VARIANT=async+three %command%', 'dxvk')
-           === 'CX_GRAPHICS_BACKEND=dxvk NOTPROTON_RUNNER_VARIANT=three %command%',
+    t.ok(gwrite('CX_GRAPHICS_BACKEND=dxvk DECANT_RUNNER_VARIANT=async+three %command%', 'dxvk')
+           === 'CX_GRAPHICS_BACKEND=dxvk DECANT_RUNNER_VARIANT=three %command%',
          'the plain backend drops the variant and keeps the others');
-    t.ok(gwrite('CX_GRAPHICS_BACKEND=dxvk NOTPROTON_RUNNER_VARIANT=async %command%', 'var:dxmt-mod')
-           === 'CX_GRAPHICS_BACKEND=dxmt NOTPROTON_RUNNER_VARIANT=dxmt-mod %command%',
+    t.ok(gwrite('CX_GRAPHICS_BACKEND=dxvk DECANT_RUNNER_VARIANT=async %command%', 'var:dxmt-mod')
+           === 'CX_GRAPHICS_BACKEND=dxmt DECANT_RUNNER_VARIANT=dxmt-mod %command%',
          'another backend’s variant replaces it');
-    t.ok(gwrite('NOTPROTON_RUNNER_VARIANT=three %command%', 'dxmt')
-           === 'CX_GRAPHICS_BACKEND=dxmt NOTPROTON_RUNNER_VARIANT=three %command%',
+    t.ok(gwrite('DECANT_RUNNER_VARIANT=three %command%', 'dxmt')
+           === 'CX_GRAPHICS_BACKEND=dxmt DECANT_RUNNER_VARIANT=three %command%',
          'a backend with no variant leaves the others alone');
   }
 
   const VFEATS = JSON.stringify([
-    { k: 'NOTPROTON_HEADSET', l: 'Headset', on: '1', off: '', dep: '', d: '', va: ['one'], rn: 1 },
-    { k: 'NOTPROTON_ELSEWHERE', l: 'Elsewhere', on: '1', off: '', dep: '', d: '', va: ['elsewhere'], rn: 1 },
-    { k: 'NOTPROTON_GONE', l: 'Gone', on: '1', off: '', dep: '', d: '', va: ['missing'], rn: 1 },
+    { k: 'DECANT_HEADSET', l: 'Headset', on: '1', off: '', dep: '', d: '', va: ['one'], rn: 1 },
+    { k: 'DECANT_ELSEWHERE', l: 'Elsewhere', on: '1', off: '', dep: '', d: '', va: ['elsewhere'], rn: 1 },
+    { k: 'DECANT_GONE', l: 'Gone', on: '1', off: '', dep: '', d: '', va: ['missing'], rn: 1 },
   ]).replace(/"(\w+)":/g, '$1:');
   const { render: PVF } = panel(emit, form, undefined, { vars: VARS, feats: VFEATS, ready: '{}' });
   const vfrow = (opts, l) => walk(PVF({ details: details(opts) }))
@@ -1203,24 +1203,24 @@ for (const form of Object.keys(FORMS)) {
          && vfrow('', 'Elsewhere').props.label === 'Elsewhere',
        'variant on another tool');
   t.ok(vfrow('', 'Gone').props.disabled === true, 'missing variant');
-  t.ok(vfnote('NOTPROTON_HEADSET=1 NOTPROTON_RUNNER_VARIANT=two %command%')
+  t.ok(vfnote('DECANT_HEADSET=1 DECANT_RUNNER_VARIANT=two %command%')
          .includes('Not used while Backend is set to Build two'),
        'clash note');
-  t.ok(!vfnote('NOTPROTON_HEADSET=1 NOTPROTON_RUNNER_VARIANT=one %command%').includes('Not used'),
+  t.ok(!vfnote('DECANT_HEADSET=1 DECANT_RUNNER_VARIANT=one %command%').includes('Not used'),
        'own variant, no note');
-  t.ok(!vfnote('NOTPROTON_HEADSET=1 NOTPROTON_RUNNER_VARIANT=three %command%').includes('Not used'),
+  t.ok(!vfnote('DECANT_HEADSET=1 DECANT_RUNNER_VARIANT=three %command%').includes('Not used'),
        'other group, no note');
-  t.ok(!vfnote('NOTPROTON_RUNNER_VARIANT=two %command%').includes('Not used'), 'plugin off, no note');
+  t.ok(!vfnote('DECANT_RUNNER_VARIANT=two %command%').includes('Not used'), 'plugin off, no note');
   const vfdrop = (opts, id) => walk(PVF({ details: details(opts) }))
     .find(x => x.type === 'Dropdown' && x.props.label === id);
   t.ok(vfdrop('', 'Backend').props.rgOptions.map(o => o.data).join(',') === ',two',
        'claimed variant not offered');
-  t.ok(vfdrop('NOTPROTON_RUNNER_VARIANT=one %command%', 'Backend').props.rgOptions
+  t.ok(vfdrop('DECANT_RUNNER_VARIANT=one %command%', 'Backend').props.rgOptions
          .map(o => o.data).join(',') === ',one,two',
        'unless already picked');
   {
     const CFEATS = JSON.stringify([
-      { k: 'NOTPROTON_LOADER', l: 'Loader', on: '1', off: '', dep: '', d: '', va: ['three'], rn: 1 },
+      { k: 'DECANT_LOADER', l: 'Loader', on: '1', off: '', dep: '', d: '', va: ['three'], rn: 1 },
     ]).replace(/"(\w+)":/g, '$1:');
     const { render: PC } = panel(emit, form, undefined, { vars: VARS, feats: CFEATS, ready: '{}' });
     t.ok(!walk(PC({ details: details('') })).some(x => x.type === 'Dropdown' && x.props.label === 'Loader'),
