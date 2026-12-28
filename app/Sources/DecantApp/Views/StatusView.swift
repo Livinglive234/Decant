@@ -158,9 +158,24 @@ struct StatusRow: View {
     }
 }
 
+private enum WineSource: CaseIterable, Identifiable {
+    case decant, crossOver, imported
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .decant: "Decant Wine"
+        case .crossOver: "CrossOver Wine"
+        case .imported: String(localized: "Import Wine")
+        }
+    }
+}
+
 struct StatusView: View {
 
     @State private var addingWine = false
+    @State private var wineSource = WineSource.decant
     @Environment(SystemStatus.self) private var status
 
     private static let updateBlockPrompt =
@@ -711,35 +726,59 @@ struct StatusView: View {
     private var addWineSheet: some View {
         let rows = status.crossOverRows
         return VStack(spacing: 0) {
+            Picker(selection: $wineSource) {
+                ForEach(WineSource.allCases) { Text($0.label).tag($0) }
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding([.top, .horizontal])
             Form {
-                if WineRunner.bundledArchive != nil {
+                switch wineSource {
+                case .decant:
                     Section {
                         ForEach(rows.filter(\.isDecantWine)) { addWineRow($0) }
-                    } header: {
-                        Text(verbatim: "Decant Wine")
+                        if WineRunner.bundledArchive == nil {
+                            StatusRow(title: String(localized: "This build of Decant does not include Decant Wine."))
+                        }
                     }
-                }
-                Section {
-                    let copies = rows.filter { !$0.isDecantWine }
-                    if copies.isEmpty {
-                        StatusRow(title: String(localized: "No copy of CrossOver found."))
+                case .crossOver:
+                    Section {
+                        let copies = rows.filter { !$0.isDecantWine }
+                        if copies.isEmpty {
+                            StatusRow(title: String(localized: "No copy of CrossOver found."))
+                        }
+                        ForEach(copies) { addWineRow($0) }
+                    } footer: {
+                        Text("Supported versions: \(SupportedRunners.versionList)")
+                            .foregroundStyle(.secondary)
                     }
-                    ForEach(copies) { addWineRow($0) }
-                } header: {
-                    Text(verbatim: "CrossOver")
-                } footer: {
-                    Text("Supported versions: \(SupportedRunners.versionList)")
-                        .foregroundStyle(.secondary)
+                case .imported:
+                    Section {
+                        StatusRow(
+                            title: String(localized: "CrossOver from another folder"),
+                            value: String(localized: "Add a copy of CrossOver from another folder."),
+                            action: StatusAction(
+                                label: String(localized: "Import CrossOver\u{2026}"), isEnabled: status.isIdle
+                            ) {
+                                Task {
+                                    await status.addCrossOver()
+                                    wineSource = .crossOver
+                                }
+                            }
+                        )
+                        StatusRow(
+                            title: String(localized: "Don't have CrossOver?"),
+                            action: StatusAction(label: String(localized: "Get CrossOver")) {
+                                NSWorkspace.shared.open(URL(string: "https://www.codeweavers.com/crossover")!)
+                            }
+                        )
+                    }
                 }
             }
             .formStyle(.grouped)
             HStack {
-                Button("Get CrossOver") {
-                    NSWorkspace.shared.open(URL(string: "https://www.codeweavers.com/crossover")!)
-                }
-                Button("Import CrossOver\u{2026}") { Task { await status.addCrossOver() } }
-                    .disabled(!status.isIdle)
-                    .help("Add a copy of CrossOver from another folder.")
                 Spacer()
                 Button("Done") { addingWine = false }
                     .keyboardShortcut(.defaultAction)

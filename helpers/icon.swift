@@ -72,6 +72,26 @@ func circle(_ radius: CGFloat) -> CGRect {
     )
 }
 
+// A drop, for decanting. It is what tells the icon apart from NotProton's.
+func dropPath() -> CGPath {
+    let radius = coreRadius * 0.82
+    let belly = CGPoint(x: center.x, y: center.y - coreRadius + radius)
+    let tip = CGPoint(x: center.x, y: center.y + coreRadius * 1.12)
+    let path = CGMutablePath()
+    path.move(to: tip)
+    path.addCurve(
+        to: CGPoint(x: belly.x + radius, y: belly.y),
+        control1: CGPoint(x: tip.x + radius * 0.25, y: tip.y - radius * 0.55),
+        control2: CGPoint(x: belly.x + radius, y: belly.y + radius * 0.75))
+    path.addArc(center: belly, radius: radius, startAngle: 0, endAngle: .pi, clockwise: true)
+    path.addCurve(
+        to: tip,
+        control1: CGPoint(x: belly.x - radius, y: belly.y + radius * 0.75),
+        control2: CGPoint(x: tip.x - radius * 0.25, y: tip.y - radius * 0.55))
+    path.closeSubpath()
+    return path
+}
+
 func orbitFrame() -> CGAffineTransform {
     CGAffineTransform(translationX: center.x, y: center.y + orbitShiftY)
         .rotated(by: orbitAngle * .pi / 180)
@@ -136,7 +156,8 @@ func draw(_ element: Element, into context: CGContext) {
         cutNearHalf(from: context)
 
     case .sphereCore:
-        context.fillEllipse(in: circle(coreRadius))
+        context.addPath(dropPath())
+        context.fillPath()
         cutNearHalf(from: context)
 
     case .orbitFront:
@@ -253,8 +274,8 @@ let document: [String: Any] = [
     "features": ["refractivity", "specular-location"],
     "fill": [
         "linear-gradient": [
-            "srgb:0.25882,0.25882,0.26667,1.00000",
-            "srgb:0.12549,0.12549,0.13333,1.00000",
+            "srgb:0.56078,0.11373,0.27451,1.00000",
+            "srgb:0.23137,0.03529,0.12157,1.00000",
         ]
     ],
     "groups": Element.allCases.map(group(for:)),

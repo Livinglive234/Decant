@@ -2,6 +2,6 @@
 #ifndef DECANT_VERSION_H
 #define DECANT_VERSION_H
 
-#define DECANT_VERSION "1.5.1"
+#define DECANT_VERSION "1.5.2"
 
 #endif // DECANT_VERSION_H
