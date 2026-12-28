@@ -77,7 +77,7 @@ enum WineRunner {
         guard let archive = bundledArchive else {
             throw StepFailure(step: step, detail: String(localized: "This build of Decant carries no components at all."))
         }
-        report(.cloning)
+        report(.unpacking)
         try unpack(archive, replacingExisting: replacingExisting)
         try makeDatabaseFolder()
         // No CrossOver is involved, so there is no license or loader pin to check.

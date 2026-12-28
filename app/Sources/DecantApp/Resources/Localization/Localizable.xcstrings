@@ -14808,6 +14808,34 @@
         }
       }
     },
+    "Unpacking Decant Wine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant Wine wird entpackt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décompression de Decant Wine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrazione di Decant Wine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解压 Decant Wine"
+          }
+        }
+      }
+    },
     "Update" : {
       "localizations" : {
         "de" : {

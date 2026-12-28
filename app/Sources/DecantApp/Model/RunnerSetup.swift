@@ -6,6 +6,7 @@ enum RunnerSetup {
 
     enum Phase: Sendable {
         case cloning
+        case unpacking
         case staging
         case patching
         case finished
@@ -13,6 +14,7 @@ enum RunnerSetup {
         var label: String {
             switch self {
             case .cloning: String(localized: "Copying CrossOver")
+            case .unpacking: String(localized: "Unpacking Decant Wine")
             case .staging: String(localized: "Patching")
             case .patching: String(localized: "Installing compatibility tool")
             case .finished: String(localized: "Done")
