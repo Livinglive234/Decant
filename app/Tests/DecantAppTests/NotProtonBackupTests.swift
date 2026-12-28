@@ -17,6 +17,7 @@ struct NotProtonBackupTests {
     private func places() throws -> NotProtonBackup.Places {
         let root = fm.temporaryDirectory.appending(path: "np-backup-\(UUID().uuidString)")
         var places = NotProtonBackup.Places()
+        places.steamApp = root.appending(path: "Steam.app")
         places.support = root.appending(path: "decant")
         places.legacySupport = root.appending(path: "notproton")
         places.config = root.appending(path: "config/decant")
@@ -43,6 +44,9 @@ struct NotProtonBackupTests {
         let prefix = places.prefixFolders[0].appending(path: "1")
         #expect(NotProtonBackup.needed(places))
         var detached = false
+        var attached: String?
+        try write("hook", places.steamApp.appending(path: "Contents/MacOS/notproton.dylib"))
+        #expect(NotProtonBackup.installedVersion(places) == "1.3.3")
         try NotProtonBackup.setAside(places) { detached = true }
 
         #expect(detached)
@@ -55,7 +59,8 @@ struct NotProtonBackupTests {
         #expect(!NotProtonBackup.needed(places))
 
         try write("changed", prefix.appending(path: "pfx/save"))
-        #expect(try NotProtonBackup.putBack(places)?.lastPathComponent == "NotProton.app")
+        #expect(try NotProtonBackup.putBack(places, attach: { attached = text($0) })?.lastPathComponent == "NotProton.app")
+        #expect(attached == "hook")
         #expect(exists(app))
         #expect(text(places.legacySupport.appending(path: "dylib.version")) == "1.3.3")
         #expect(text(places.compatTools.appending(path: "notproton-26.3/run")) == "run")

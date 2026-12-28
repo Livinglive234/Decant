@@ -9,6 +9,7 @@ enum NotProtonBackup {
     static let step = String(localized: "Restore NotProton")
 
     struct Places {
+        var steamApp = SupportPaths.Steam.app
         var support = SupportPaths.support
         var legacySupport = SupportPaths.applicationSupport.appending(path: "notproton")
         var config = URL.homeDirectory.appending(path: ".config/decant")
@@ -19,6 +20,7 @@ enum NotProtonBackup {
         var applications = [URL(filePath: "/Applications"), URL.homeDirectory.appending(path: "Applications")]
         var backup = SupportPaths.applicationSupport.appending(path: "Decant-NotProton-backup")
 
+        var savedHook: URL { backup.appending(path: "notproton.dylib") }
         var savedSupport: URL { backup.appending(path: "notproton") }
         var savedConfig: URL { backup.appending(path: "config") }
         var savedTools: URL { backup.appending(path: "compatibilitytools.d") }
@@ -39,6 +41,36 @@ enum NotProtonBackup {
     static func detachFromSteam() throws {
         _ = try Uninstall.detach(from: SupportPaths.Steam.app, innerPlist: SupportPaths.Steam.innerInfoPlist,
                                  updateBlocks: [], dylibName: "notproton.dylib")
+    }
+
+    // Puts NotProton's hook back into Steam, so NotProton reads as installed again.
+    typealias Attach = (_ savedHook: URL) throws -> Void
+
+    static func attachToSteam(_ savedHook: URL) throws {
+        let app = SupportPaths.Steam.app
+        let dylib = app.appending(path: "Contents/MacOS/notproton.dylib")
+        let plist = SupportPaths.Steam.infoPlist(inBundle: app)
+        var resetFailed = false
+        try SteamBundle.resettingPermissions(of: app, reset: { SteamBundle.resetPermissions() },
+                                             failed: &resetFailed) {
+            try SteamInstaller.install(savedHook, at: dylib)
+            try SteamInstaller.setInsert(at: plist, to: dylib)
+            try SteamInstaller.adHocSign(dylib, step: step)
+            try SteamInstaller.adHocSign(app.appending(path: "Contents/MacOS/steam_osx"), step: step)
+            try SteamInstaller.adHocSign(app, step: step)
+        }
+        SteamBundle.register(app)
+    }
+
+    static func installedVersion(_ places: Places = Places()) -> String? {
+        if let app = originalApp(places),
+           let data = try? Data(contentsOf: app.appending(path: "Contents/Info.plist")),
+           let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+           let version = plist["CFBundleShortVersionString"] as? String {
+            return version
+        }
+        let recorded = try? String(contentsOf: places.legacySupport.appending(path: "dylib.version"), encoding: .utf8)
+        return recorded?.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     // Data of the user's own that Decant carries on with.
@@ -133,6 +165,9 @@ enum NotProtonBackup {
         }
         if exists(places.legacyConfig), !exists(places.config) { try clone(places.legacyConfig, to: places.config) }
 
+        let hook = places.steamApp.appending(path: "Contents/MacOS/notproton.dylib")
+        if exists(hook) { try clone(hook, to: staging.appending(path: "notproton.dylib")) }
+
         try detach()
 
         // Moved, so that its own updater cannot put it back over Decant.
@@ -165,7 +200,7 @@ enum NotProtonBackup {
 
     // Run after Decant has been removed from Steam. Returns the restored app, if there was one.
     @discardableResult
-    static func putBack(_ places: Places = Places()) throws -> URL? {
+    static func putBack(_ places: Places = Places(), attach: Attach = attachToSteam) throws -> URL? {
         guard available(places) else {
             throw StepFailure(step: step, detail: String(localized: "There is no NotProton backup to restore."))
         }
@@ -201,6 +236,14 @@ enum NotProtonBackup {
         if let path = locations.app, exists(places.savedApp), !exists(URL(filePath: path)) {
             try fm.moveItem(at: places.savedApp, to: URL(filePath: path))
             restored = URL(filePath: path)
+        }
+        if exists(places.savedHook) {
+            do {
+                try attach(places.savedHook)
+            } catch {
+                // The files are back either way, and NotProton can install its hook itself.
+                AppLog.note("notproton hook not put back: \(error.localizedDescription)")
+            }
         }
         try fm.trashItem(at: places.backup, resultingItemURL: nil)
         return restored

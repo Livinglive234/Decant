@@ -5030,34 +5030,6 @@
         }
       }
     },
-    "Decant is removed from Steam and NotProton's files are put back. Then use NotProton to install it into Steam again. Windows games and Steam Play prefixes are not removed." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decant wird aus Steam entfernt und die Dateien von NotProton werden zurückgelegt. Installiere NotProton danach damit wieder in Steam. Windows-Spiele und Steam-Play-Präfixe werden nicht entfernt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decant est retiré de Steam et les fichiers de NotProton sont remis en place. Utilisez ensuite NotProton pour le réinstaller dans Steam. Les jeux Windows et les préfixes Steam Play ne sont pas supprimés."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decant viene rimosso da Steam e i file di NotProton vengono rimessi al loro posto. Poi usa NotProton per installarlo di nuovo in Steam. I giochi Windows e i prefissi Steam Play non vengono rimossi."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将从 Steam 中移除 Decant 并放回 NotProton 的文件。然后用 NotProton 重新安装到 Steam。Windows 游戏和 Steam Play 前缀不会被删除。"
-          }
-        }
-      }
-    },
     "Decant is removed from Steam and the saved NotProton setup, including its copy of your prefixes, is moved to the Trash. Windows games and the prefixes in use are not removed." : {
       "localizations" : {
         "de" : {
@@ -5082,6 +5054,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将从 Steam 中移除 Decant，并将保存的 NotProton 设置（包括前缀副本）移到废纸篓。Windows 游戏和正在使用的前缀不会被删除。"
+          }
+        }
+      }
+    },
+    "Decant is removed from Steam, and NotProton is put back into it with its files. Windows games and Steam Play prefixes are not removed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant wird aus Steam entfernt und NotProton samt seinen Dateien wieder eingesetzt. Windows-Spiele und Steam-Play-Präfixe werden nicht entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant est retiré de Steam et NotProton y est remis avec ses fichiers. Les jeux Windows et les préfixes Steam Play ne sont pas supprimés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant viene rimosso da Steam e NotProton vi viene rimesso con i suoi file. I giochi Windows e i prefissi Steam Play non vengono rimossi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将从 Steam 中移除 Decant，并将 NotProton 及其文件装回。Windows 游戏和 Steam Play 前缀不会被删除。"
           }
         }
       }
@@ -8645,6 +8645,34 @@
     "NotProton" : {
       "shouldTranslate" : false
     },
+    "NotProton %@ is installed. Installing moves it into a backup that you can restore." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton %@ ist installiert. Bei der Installation wird es in eine Sicherung verschoben, die du wiederherstellen kannst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton %@ est installé. L’installation le déplace dans une sauvegarde que vous pouvez restaurer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton %@ è installato. L’installazione lo sposta in un backup che puoi ripristinare."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装 NotProton %@。安装时会将其移入备份，之后可以恢复。"
+          }
+        }
+      }
+    },
     "NotProton backup" : {
       "localizations" : {
         "de" : {
@@ -8673,34 +8701,6 @@
         }
       }
     },
-    "NotProton is installed. Installing moves it into a backup that you can restore." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NotProton ist installiert. Bei der Installation wird es in eine Sicherung verschoben, die du wiederherstellen kannst."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NotProton est installé. L’installation le déplace dans une sauvegarde que vous pouvez restaurer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NotProton è installato. L’installazione lo sposta in un backup che puoi ripristinare."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已安装 NotProton。安装时会将其移入备份，之后可以恢复。"
-          }
-        }
-      }
-    },
     "NotProton is open. Quit it, then try again." : {
       "localizations" : {
         "de" : {
@@ -8725,6 +8725,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NotProton 正在运行。请退出后重试。"
+          }
+        }
+      }
+    },
+    "NotProton is restored" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton ist wiederhergestellt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton est restauré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton è stato ripristinato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton 已恢复"
+          }
+        }
+      }
+    },
+    "NotProton is restored." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton ist wiederhergestellt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton est restauré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton è stato ripristinato."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton 已恢复。"
           }
         }
       }
@@ -9621,6 +9677,62 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Quit All Running Applications?"
+          }
+        }
+      }
+    },
+    "Quit Decant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant beenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter Decant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci da Decant"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 Decant"
+          }
+        }
+      }
+    },
+    "Quit Decant and Open NotProton" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decant beenden und NotProton öffnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter Decant et ouvrir NotProton"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci da Decant e apri NotProton"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 Decant 并打开 NotProton"
           }
         }
       }

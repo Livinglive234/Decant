@@ -574,7 +574,7 @@ struct StatusView: View {
                 value: String(localized: "Not installed."),
                 tone: .neutral,
                 detail: NotProtonBackup.needed()
-                    ? String(localized: "NotProton is installed. Installing moves it into a backup that you can restore.")
+                    ? String(localized: "NotProton \(NotProtonBackup.installedVersion() ?? "") is installed. Installing moves it into a backup that you can restore.")
                     : nil,
                 action: installAction(prominent: true)
             )

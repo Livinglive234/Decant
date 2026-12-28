@@ -755,7 +755,7 @@ final class SystemStatus {
     func restoreNotProton() async {
         let alert = NSAlert()
         alert.messageText = String(localized: "Restore NotProton?")
-        alert.informativeText = String(localized: "Decant is removed from Steam and NotProton's files are put back. Then use NotProton to install it into Steam again. Windows games and Steam Play prefixes are not removed.")
+        alert.informativeText = String(localized: "Decant is removed from Steam, and NotProton is put back into it with its files. Windows games and Steam Play prefixes are not removed.")
         alert.addButton(withTitle: String(localized: "Restore"))
         alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -767,10 +767,31 @@ final class SystemStatus {
             restored = try NotProtonBackup.putBack()
             return result.steamNeedsRedownload
                 ? String(localized: "NotProton's files are back. Steam could not be restored, so reinstall it from steampowered.com first.")
-                : String(localized: "NotProton's files are back. Open NotProton and install it into Steam.")
+                : SteamBundle.currentInsert()?.hasSuffix("notproton.dylib") == true
+                    ? String(localized: "NotProton is restored.")
+                    : String(localized: "NotProton's files are back. Open NotProton and install it into Steam.")
         }
         notProtonBackedUp = NotProtonBackup.available()
-        if let restored { NSWorkspace.shared.open(restored) }
+        if let restored { offerNotProton(at: restored) }
+    }
+
+    private func offerNotProton(at app: URL) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "NotProton is restored")
+        alert.informativeText = outcome ?? ""
+        alert.addButton(withTitle: String(localized: "Quit Decant and Open NotProton"))
+        alert.addButton(withTitle: String(localized: "Quit Decant"))
+        alert.addButton(withTitle: String(localized: "Close"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+                if error == nil { Task { @MainActor in NSApp.terminate(nil) } }
+            }
+        case .alertSecondButtonReturn:
+            NSApp.terminate(nil)
+        default:
+            break
+        }
     }
 
     func deleteNotProtonBackup() {
