@@ -390,11 +390,11 @@ struct StatusView: View {
             if status.notProtonBackedUp {
                 Section("NotProton") {
                     VStack(alignment: .leading, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Your NotProton setup is saved").bold()
-                            Text("Restore puts it back in Steam in place of Decant.")
-                                .foregroundStyle(.secondary)
-                        }
+                        // The same row layout as the rest, so the text lines up with them.
+                        StatusRow(
+                            title: String(localized: "Your NotProton setup is saved"),
+                            value: String(localized: "Restore puts it back in Steam in place of Decant.")
+                        )
                         HStack {
                             Spacer()
                             Button("Restore\u{2026}") { Task { await status.restoreNotProton() } }
