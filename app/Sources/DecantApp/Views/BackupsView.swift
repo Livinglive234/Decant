@@ -6,10 +6,13 @@ struct BackupsView: View {
     @State private var selection = Set<PrefixBackup.ID>()
 
     var body: some View {
-        Group {
+        let notProton = NotProtonBackup.summary()
+        return Group {
             if !model.hasLoaded {
                 ProgressView("Looking for backups")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if model.backups.isEmpty, notProton != nil {
+                Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.backups.isEmpty {
                 ContentUnavailableView(
                     String(localized: "No Backups"),
@@ -22,6 +25,9 @@ struct BackupsView: View {
         }
         .navigationTitle("Prefix Backups")
         .navigationSubtitle(summary)
+        .safeAreaInset(edge: .top) {
+            if let notProton { notProtonRow(notProton) }
+        }
         .safeAreaInset(edge: .bottom) {
             if let failed = model.report {
                 report(
@@ -65,6 +71,23 @@ struct BackupsView: View {
         } message: {
             Text(PrefixPrompt.deleteBackupsMessage(clearing))
         }
+    }
+
+    private func notProtonRow(_ backup: NotProtonBackup.Summary) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("NotProton setup").bold()
+                if let made = backup.made {
+                    Text("Saved \(made.formatted(date: .abbreviated, time: .shortened)), prefixes: \(backup.prefixes)")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([backup.folder]) }
+        }
+        .padding()
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+        .padding([.horizontal, .top])
     }
 
     private var summary: String {

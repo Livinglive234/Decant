@@ -5114,34 +5114,6 @@
         }
       }
     },
-    "Decant replaced it in Steam. Restore puts it back and removes Decant from Steam." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decant hat sie in Steam ersetzt. Wiederherstellen legt sie zurück und entfernt Decant aus Steam."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decant l’a remplacée dans Steam. La restauration la remet en place et retire Decant de Steam."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decant l’ha sostituita in Steam. Il ripristino la rimette a posto e rimuove Decant da Steam."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decant 已在 Steam 中替换它。恢复会将其放回并从 Steam 中移除 Decant。"
-          }
-        }
-      }
-    },
     "Decant successfully installed." : {
       "localizations" : {
         "de" : {
@@ -5366,6 +5338,34 @@
         }
       }
     },
+    "Delete Backup…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherung löschen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la sauvegarde…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina backup…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除备份…"
+          }
+        }
+      }
+    },
     "Delete Decant's copy of this build." : {
       "localizations" : {
         "de" : {
@@ -5390,34 +5390,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除 Decant 保存的此版本副本。"
-          }
-        }
-      }
-    },
-    "Delete NotProton Backup…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NotProton-Sicherung löschen …"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer la sauvegarde…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elimina backup di NotProton…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除 NotProton 备份…"
           }
         }
       }
@@ -5502,34 +5474,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除重建时保留的所有备份。"
-          }
-        }
-      }
-    },
-    "Delete it if you will not go back to NotProton." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lösche sie, wenn du nicht zu NotProton zurückkehrst."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimez-la si vous ne comptez pas revenir à NotProton."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminalo se non tornerai a NotProton."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果不打算换回 NotProton，可以删除它。"
           }
         }
       }
@@ -8673,34 +8617,6 @@
         }
       }
     },
-    "NotProton backup" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NotProton-Sicherung"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sauvegarde de NotProton"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup di NotProton"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NotProton 备份"
-          }
-        }
-      }
-    },
     "NotProton is open. Quit it, then try again." : {
       "localizations" : {
         "de" : {
@@ -8781,6 +8697,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NotProton 已恢复。"
+          }
+        }
+      }
+    },
+    "NotProton setup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton-Einrichtung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration NotProton"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurazione di NotProton"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton 设置"
           }
         }
       }
@@ -11333,6 +11277,34 @@
         }
       }
     },
+    "Restore puts it back in Steam in place of Decant." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Wiederherstellen ersetzt es Decant in Steam wieder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La restauration le remet dans Steam à la place de Decant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ripristino lo rimette in Steam al posto di Decant."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复后，它将在 Steam 中取代 Decant。"
+          }
+        }
+      }
+    },
     "Restore the files included with this app." : {
       "localizations" : {
         "de" : {
@@ -11721,6 +11693,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "运行环境 %@"
+          }
+        }
+      }
+    },
+    "Saved %@, prefixes: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichert am %@, Präfixe: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée le %@, préfixes : %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato il %@, prefissi: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存于 %@，前缀数：%lld"
           }
         }
       }

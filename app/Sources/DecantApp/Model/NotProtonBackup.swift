@@ -62,6 +62,20 @@ enum NotProtonBackup {
         SteamBundle.register(app)
     }
 
+    struct Summary {
+        let folder: URL
+        let made: Date?
+        let prefixes: Int
+    }
+
+    // What Prefix Backups lists. Templates and lock files are not prefixes.
+    static func summary(_ places: Places = Places()) -> Summary? {
+        guard available(places) else { return nil }
+        let prefixes = contents(places.savedPrefixes).flatMap(contents).filter { !$0.lastPathComponent.isEmpty && UInt64($0.lastPathComponent) != nil }
+        let made = try? places.record.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        return Summary(folder: places.backup, made: made, prefixes: prefixes.count)
+    }
+
     static func installedVersion(_ places: Places = Places()) -> String? {
         if let app = originalApp(places),
            let data = try? Data(contentsOf: app.appending(path: "Contents/Info.plist")),

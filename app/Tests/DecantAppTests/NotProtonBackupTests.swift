@@ -57,6 +57,7 @@ struct NotProtonBackupTests {
         #expect(text(places.steamConfig) == "\"name\" \"decant-proton-26.3\"")
         #expect(exists(prefix.appending(path: ".decant-seeded")))
         #expect(!NotProtonBackup.needed(places))
+        #expect(NotProtonBackup.summary(places)?.prefixes == 1)
 
         try write("changed", prefix.appending(path: "pfx/save"))
         #expect(try NotProtonBackup.putBack(places, keepingPrefixes: false, attach: { attached = text($0) })?.lastPathComponent == "NotProton.app")

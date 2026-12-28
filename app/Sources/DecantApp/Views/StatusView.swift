@@ -389,30 +389,22 @@ struct StatusView: View {
 
             if status.notProtonBackedUp {
                 Section("NotProton") {
-                    StatusRow(
-                        title: String(localized: "Your NotProton setup is saved"),
-                        value: String(localized: "Decant replaced it in Steam. Restore puts it back and removes Decant from Steam."),
-                        tone: .neutral,
-                        action: StatusAction(label: String(localized: "Restore\u{2026}"), isEnabled: status.isIdle) {
-                            Task { await status.restoreNotProton() }
+                    VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Your NotProton setup is saved").bold()
+                            Text("Restore puts it back in Steam in place of Decant.")
+                                .foregroundStyle(.secondary)
                         }
-                    )
-                    StatusRow(
-                        title: String(localized: "NotProton backup"),
-                        value: String(localized: "Delete it if you will not go back to NotProton."),
-                        tone: .neutral,
-                        action: StatusAction(label: String(localized: "Delete NotProton Backup\u{2026}"),
-                                             role: .destructive, isEnabled: status.isIdle) {
-                            status.deleteNotProtonBackup()
+                        HStack {
+                            Spacer()
+                            Button("Restore\u{2026}") { Task { await status.restoreNotProton() } }
+                            Button("Delete Backup\u{2026}") { status.deleteNotProtonBackup() }
+                            Button("Remove Decant and NotProton\u{2026}", role: .destructive) {
+                                Task { await status.removeDecantAndNotProton() }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.red)
                         }
-                    )
-                    HStack {
-                        Spacer()
-                        Button("Remove Decant and NotProton\u{2026}", role: .destructive) {
-                            Task { await status.removeDecantAndNotProton() }
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.red)
                         .disabled(!status.isIdle)
                     }
                 }
