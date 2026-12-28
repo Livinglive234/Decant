@@ -397,6 +397,15 @@ struct StatusView: View {
                             Task { await status.restoreNotProton() }
                         }
                     )
+                    StatusRow(
+                        title: String(localized: "NotProton backup"),
+                        value: String(localized: "Delete it if you will not go back to NotProton."),
+                        tone: .neutral,
+                        action: StatusAction(label: String(localized: "Delete NotProton Backup\u{2026}"),
+                                             role: .destructive, isEnabled: status.isIdle) {
+                            status.deleteNotProtonBackup()
+                        }
+                    )
                     HStack {
                         Spacer()
                         Button("Remove Decant and NotProton\u{2026}", role: .destructive) {
@@ -420,8 +429,10 @@ struct StatusView: View {
                 title: String(localized: "Apple's D3DMetal"),
                 value: status.d3dmetalImported
                     ? String(localized: "Imported.")
-                    : String(localized: "Not imported. An installed CrossOver's copy is used when there is one."),
-                tone: status.d3dmetalImported ? .ok : .neutral,
+                    : D3DMetal.inCrossOver()
+                        ? String(localized: "Using CrossOver's D3DMetal.")
+                        : String(localized: "Not imported."),
+                tone: status.d3dmetalImported || D3DMetal.inCrossOver() ? .ok : .neutral,
                 secondaryAction: status.d3dmetalImported
                     ? StatusAction(label: String(localized: "Import Different Version\u{2026}"), isEnabled: status.isIdle) {
                         Task { await status.importD3DMetal() }
@@ -466,15 +477,18 @@ struct StatusView: View {
                     isEnabled: status.isIdle
                 ) { status.pendingConfirmation = .replaceSteam }
             )
-            StatusRow(
-                title: String(localized: "Remove Everything"),
-                value: String(localized: "Remove Decant and restore Steam to its original state."),
-                action: StatusAction(
-                    label: String(localized: "Remove"),
-                    role: .destructive,
-                    isEnabled: status.isIdle
-                ) { status.pendingConfirmation = .removeEverything }
-            )
+            // With a NotProton backup, its section offers removal instead
+            if !status.notProtonBackedUp {
+                StatusRow(
+                    title: String(localized: "Remove Everything"),
+                    value: String(localized: "Remove Decant and restore Steam to its original state."),
+                    action: StatusAction(
+                        label: String(localized: "Remove"),
+                        role: .destructive,
+                        isEnabled: status.isIdle
+                    ) { status.pendingConfirmation = .removeEverything }
+                )
+            }
         }
     }
 
@@ -741,14 +755,30 @@ struct StatusView: View {
                 isProminent: prominent,
                 help: String(localized: "Copy \(row.title) and set up its compatibility tool."),
                 isEnabled: status.canInstall
-            ) { Task { await status.requestCompatibilityTool(from: install) } }
+            ) {
+                Task {
+                    if row.isDecantWine {
+                        await status.setUpDecantWine()
+                    } else {
+                        await status.requestCompatibilityTool(from: install)
+                    }
+                }
+            }
         case .unpatched where row.canSetUp, .damaged where row.canSetUp:
             return StatusAction(
                 label: String(localized: "Repair"),
                 isProminent: true,
                 help: String(localized: "Copy \(row.title) again."),
                 isEnabled: status.canInstall
-            ) { Task { await status.requestCompatibilityTool(from: install) } }
+            ) {
+                Task {
+                    if row.isDecantWine {
+                        await status.setUpDecantWine()
+                    } else {
+                        await status.requestCompatibilityTool(from: install)
+                    }
+                }
+            }
         case .unsupported:
             return removeCopyAction(row.buildID, label: String(localized: "Remove\u{2026}"))
         default:

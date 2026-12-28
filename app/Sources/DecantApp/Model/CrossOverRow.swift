@@ -23,11 +23,12 @@ struct CrossOverRow: Identifiable, Equatable {
 
     var title: String {
         if let install { return install.name }
-        if buildID == SupportedRunners.wine.id { return "Wine \(buildID)" }
+        if buildID == SupportedRunners.wine.id { return "Decant Wine" }
         return "CrossOver \(SupportedRunners.displayVersion(forID: buildID))"
     }
 
-    var canSetUp: Bool { install != nil && unsupportedVersion == nil }
+    var isDecantWine: Bool { buildID == SupportedRunners.wine.id }
+    var canSetUp: Bool { (install != nil || isDecantWine) && unsupportedVersion == nil }
     var isManual: Bool { install?.isManual ?? false }
 
     static func == (a: CrossOverRow, b: CrossOverRow) -> Bool {
@@ -41,7 +42,8 @@ struct CrossOverRow: Identifiable, Equatable {
         installed: [RunnerBuild],
         damaged: [String],
         orphaned: [String],
-        unpatched: [String]
+        unpatched: [String],
+        bundled: Bool = false
     ) -> [CrossOverRow] {
         var rows: [CrossOverRow] = []
         var seen: Set<String> = []
@@ -79,6 +81,12 @@ struct CrossOverRow: Identifiable, Equatable {
         for build in orphaned where seen.insert(build).inserted {
             rows.append(CrossOverRow(
                 buildID: build, install: nil, copy: .unsupported, licensed: nil, unsupportedVersion: nil
+            ))
+        }
+        if bundled, seen.insert(SupportedRunners.wine.id).inserted {
+            rows.append(CrossOverRow(
+                buildID: SupportedRunners.wine.id, install: nil, copy: .none, licensed: nil,
+                unsupportedVersion: nil
             ))
         }
         return rows

@@ -401,7 +401,7 @@ enum SupportedRunners {
     static let wine = RunnerBuild(
         bundleVersion: "11.0", releaseVersion: "11.0", flavor: nil,
         loaderSHA256: "", cleanNtdll: [:], patchedNtdll: [:],
-        tools: [CompatTool(name: "decant-proton-wine", flavor: .rosetta, display: "Wine 11.0 (Decant)")]
+        tools: [CompatTool(name: "decant-proton-wine", flavor: .rosetta, display: "Decant Wine 11.0")]
     )
 
     static func build(id: String) -> RunnerBuild? {

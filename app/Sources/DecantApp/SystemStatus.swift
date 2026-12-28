@@ -157,7 +157,8 @@ final class SystemStatus {
             installed: snapshot.installedRunners,
             damaged: snapshot.damagedRunners,
             orphaned: snapshot.orphanedRunners,
-            unpatched: unpatched
+            unpatched: unpatched,
+            bundled: WineRunner.bundledArchive != nil
         )
     }
 
@@ -293,7 +294,28 @@ final class SystemStatus {
 
     private(set) var d3dmetalImported = D3DMetal.isImported()
 
+    func setUpDecantWine() async {
+        await perform(from: String(localized: "Setting up compatibility tool")) { progress in
+            _ = try await Task.detached(priority: .userInitiated) {
+                try WineRunner.install { progress($0.label) }
+            }.value
+            return SteamBundle.isRunning
+                ? "\(String(localized: "Compatibility tool ready.")) \(Self.toolsRestartHint)"
+                : String(localized: "Compatibility tool ready.")
+        }
+    }
+
+    private static func confirmReplacingCrossOverD3DMetal() -> Bool {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "CrossOver already supplies a working D3DMetal")
+        alert.informativeText = String(localized: "An imported version replaces it for Decant Wine only, and may cause problems in games that work now. CrossOver itself is not affected.")
+        alert.addButton(withTitle: String(localized: "Import"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
     func importD3DMetal() async {
+        if !d3dmetalImported, D3DMetal.inCrossOver(), !Self.confirmReplacingCrossOverD3DMetal() { return }
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
@@ -612,13 +634,6 @@ final class SystemStatus {
             var parts = [String(localized: "Decant successfully installed.")]
             if result.stoppedClient { parts.append(Self.restartHint) }
             if result.permissionsResetFailed { parts.append(Self.permissionsHint) }
-            let bundled = WineRunner.bundledArchive != nil
-            if bundled {
-                progress(String(localized: "Setting up compatibility tool"))
-                _ = try await Task.detached(priority: .userInitiated) {
-                    try WineRunner.install { progress($0.label) }
-                }.value
-            }
             let install = usableCrossOver
             let state = await Task.detached(priority: .userInitiated) {
                 (runner: RunnerStore.state(),
@@ -626,8 +641,17 @@ final class SystemStatus {
                  license: install.map { CrossOverLicense.check(crossOverRoot: $0.crossOverRoot) })
             }.value
 
-            // Set up CrossOver too when there is one, even beside the bundled Wine
             let hasCrossOver = state.runner.builds.contains { $0 != SupportedRunners.wine.id }
+            // Decant Wine goes in by itself only where there is no CrossOver to use. A copy
+            // already there is kept current.
+            if WineRunner.bundledArchive != nil,
+               state.runner.builds.contains(SupportedRunners.wine.id)
+                || (!hasCrossOver && state.license?.licensed != true) {
+                progress(String(localized: "Setting up compatibility tool"))
+                _ = try await Task.detached(priority: .userInitiated) {
+                    try WineRunner.install { progress($0.label) }
+                }.value
+            }
             if let install, state.license?.licensed == true, !hasCrossOver {
                 progress(String(localized: "Setting up compatibility tool"))
                 // A tool that came up is the expected case and goes unsaid. Failure
@@ -747,6 +771,24 @@ final class SystemStatus {
         }
         notProtonBackedUp = NotProtonBackup.available()
         if let restored { NSWorkspace.shared.open(restored) }
+    }
+
+    func deleteNotProtonBackup() {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "Delete the NotProton backup?")
+        alert.informativeText = String(localized: "The saved NotProton app, its files and its copy of your prefixes are moved to the Trash, and NotProton can no longer be restored from Decant. Decant and the prefixes in use are not changed.")
+        alert.addButton(withTitle: String(localized: "Delete")).hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        clearFailure()
+        outcome = nil
+        do {
+            try NotProtonBackup.discard()
+        } catch {
+            setFailure(error)
+        }
+        notProtonBackedUp = NotProtonBackup.available()
     }
 
     func removeDecantAndNotProton() async {

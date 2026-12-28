@@ -2112,6 +2112,34 @@
         }
       }
     },
+    "An imported version replaces it for Decant Wine only, and may cause problems in games that work now. CrossOver itself is not affected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine importierte Version ersetzt es nur für Decant Wine und kann bei Spielen, die jetzt laufen, Probleme verursachen. CrossOver selbst ist nicht betroffen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une version importée la remplace pour Decant Wine uniquement et peut causer des problèmes dans des jeux qui fonctionnent actuellement. CrossOver n’est pas concerné."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una versione importata la sostituisce solo per Decant Wine e può causare problemi nei giochi che ora funzionano. CrossOver non è interessato."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入的版本仅替换 Decant Wine 使用的版本，可能导致目前正常的游戏出现问题。CrossOver 本身不受影响。"
+          }
+        }
+      }
+    },
     "Another dylib is present." : {
       "localizations" : {
         "de" : {
@@ -4355,6 +4383,34 @@
     "CrossOver" : {
       "shouldTranslate" : false
     },
+    "CrossOver already supplies a working D3DMetal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CrossOver liefert bereits ein funktionierendes D3DMetal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CrossOver fournit déjà une version fonctionnelle de D3DMetal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CrossOver fornisce già una versione funzionante di D3DMetal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CrossOver 已提供可用的 D3DMetal"
+          }
+        }
+      }
+    },
     "CrossOver app not found." : {
       "localizations" : {
         "de" : {
@@ -5338,6 +5394,34 @@
         }
       }
     },
+    "Delete NotProton Backup…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton-Sicherung löschen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la sauvegarde…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina backup di NotProton…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 NotProton 备份…"
+          }
+        }
+      }
+    },
     "Delete Prefix" : {
       "localizations" : {
         "de" : {
@@ -5422,6 +5506,34 @@
         }
       }
     },
+    "Delete it if you will not go back to NotProton." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lösche sie, wenn du nicht zu NotProton zurückkehrst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimez-la si vous ne comptez pas revenir à NotProton."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminalo se non tornerai a NotProton."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果不打算换回 NotProton，可以删除它。"
+          }
+        }
+      }
+    },
     "Delete prefix" : {
       "localizations" : {
         "de" : {
@@ -5474,6 +5586,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除游戏容器？"
+          }
+        }
+      }
+    },
+    "Delete the NotProton backup?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton-Sicherung löschen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la sauvegarde de NotProton ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare il backup di NotProton?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 NotProton 备份吗？"
           }
         }
       }
@@ -8390,30 +8530,30 @@
         }
       }
     },
-    "Not imported. An installed CrossOver's copy is used when there is one." : {
+    "Not imported." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht importiert. Falls CrossOver installiert ist, wird dessen Kopie verwendet."
+            "value" : "Nicht importiert."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non importé. La copie d’un CrossOver installé est utilisée le cas échéant."
+            "value" : "Non importé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non importato. Se è installato CrossOver, viene usata la sua copia."
+            "value" : "Non importato."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未导入。如已安装 CrossOver，则使用其中的副本。"
+            "value" : "未导入。"
           }
         }
       }
@@ -8504,6 +8644,34 @@
     },
     "NotProton" : {
       "shouldTranslate" : false
+    },
+    "NotProton backup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton-Sicherung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde de NotProton"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup di NotProton"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NotProton 备份"
+          }
+        }
+      }
     },
     "NotProton is installed. Installing moves it into a backup that you can restore." : {
       "localizations" : {
@@ -13800,6 +13968,34 @@
         }
       }
     },
+    "The saved NotProton app, its files and its copy of your prefixes are moved to the Trash, and NotProton can no longer be restored from Decant. Decant and the prefixes in use are not changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gesicherte NotProton-App, ihre Dateien und ihre Kopie deiner Präfixe werden in den Papierkorb gelegt. NotProton kann dann nicht mehr über Decant wiederhergestellt werden. Decant und die verwendeten Präfixe bleiben unverändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app NotProton sauvegardée, ses fichiers et sa copie de vos préfixes sont placés dans la corbeille, et NotProton ne pourra plus être restauré depuis Decant. Decant et les préfixes utilisés ne changent pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app NotProton salvata, i suoi file e la copia dei prefissi vengono spostati nel Cestino e NotProton non potrà più essere ripristinato da Decant. Decant e i prefissi in uso non cambiano."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存的 NotProton 应用、其文件及前缀副本将移到废纸篓，之后无法再从 Decant 恢复 NotProton。Decant 和正在使用的前缀保持不变。"
+          }
+        }
+      }
+    },
     "The trial version is not supported." : {
       "localizations" : {
         "de" : {
@@ -14636,6 +14832,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请使用较新版的 Decant 更新或修复已安装的文件。"
+          }
+        }
+      }
+    },
+    "Using CrossOver's D3DMetal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwendet D3DMetal von CrossOver."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise D3DMetal de CrossOver."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In uso D3DMetal di CrossOver."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在使用 CrossOver 的 D3DMetal。"
           }
         }
       }
