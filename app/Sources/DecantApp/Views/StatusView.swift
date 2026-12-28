@@ -439,7 +439,8 @@ struct StatusView: View {
                         NSWorkspace.shared.open(D3DMetal.downloadPage)
                     },
                 action: status.d3dmetalImported
-                    ? StatusAction(label: String(localized: "Delete"), isEnabled: status.isIdle) {
+                    ? StatusAction(label: D3DMetal.inCrossOver() ? String(localized: "Revert to CrossOver's") : String(localized: "Delete"),
+                                   isEnabled: status.isIdle) {
                         status.deleteD3DMetal()
                     }
                     : StatusAction(label: String(localized: "Import\u{2026}"), isEnabled: status.isIdle) {

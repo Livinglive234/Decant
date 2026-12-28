@@ -1921,6 +1921,21 @@ if [ "$np_build" = 11.0 ]; then
   rm -f "$np_support/gptk-active"
   [ -z "$np_gptk" ] || ln -s "$np_gptk" "$np_support/gptk-active"
 fi
+# Decant's copy of CrossOver runs the imported D3DMetal too, and gets its own back without one.
+# CrossOver.app itself is never written to.
+np_crossover_d3dmetal() {
+  np_own="$1/lib64/apple_gptk"
+  if [ -d "$2/external/D3DMetal.framework" ]; then
+    if [ -d "$np_own" ] && [ ! -L "$np_own" ] && [ ! -e "$np_own.crossover" ]; then
+      mv "$np_own" "$np_own.crossover" && ln -s "$2" "$np_own"
+    fi
+  elif [ -L "$np_own" ] && [ -d "$np_own.crossover" ]; then
+    rm -f "$np_own" && mv "$np_own.crossover" "$np_own"
+  fi
+}
+case "$CX_ROOT" in
+  */runners/crossover-*/CrossOver) np_crossover_d3dmetal "$CX_ROOT" "$np_support/gptk" ;;
+esac
 # CrossOver initializes Rosetta's Windows thread-state support even without D3DMetal.
 if [ -f "$CX_ROOT/lib64/apple_gptk/external/libd3dshared.dylib" ]; then
   export CX_APPLEGPTK_LIBD3DSHARED_PATH="$CX_ROOT/lib64/apple_gptk/external/libd3dshared.dylib"

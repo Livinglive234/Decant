@@ -308,7 +308,7 @@ final class SystemStatus {
     private static func confirmReplacingCrossOverD3DMetal() -> Bool {
         let alert = NSAlert()
         alert.messageText = String(localized: "CrossOver already supplies a working D3DMetal")
-        alert.informativeText = String(localized: "An imported version replaces it for Decant Wine only, and may cause problems in games that work now. CrossOver itself is not affected.")
+        alert.informativeText = String(localized: "An imported version replaces it for Decant Wine and for Decant's CrossOver tool, and may cause problems in games that work now. The CrossOver app itself is not changed.")
         alert.addButton(withTitle: String(localized: "Import"))
         alert.addButton(withTitle: String(localized: "Cancel"))
         return alert.runModal() == .alertFirstButtonReturn
@@ -342,9 +342,15 @@ final class SystemStatus {
 
     func deleteD3DMetal() {
         let alert = NSAlert()
-        alert.messageText = String(localized: "Delete the imported D3DMetal?")
-        alert.informativeText = String(localized: "It is moved to the Trash. An installed CrossOver's copy is used when there is one.")
-        alert.addButton(withTitle: String(localized: "Delete"))
+        if D3DMetal.inCrossOver() {
+            alert.messageText = String(localized: "Revert to CrossOver's D3DMetal?")
+            alert.informativeText = String(localized: "The imported copy is moved to the Trash, and CrossOver's is used from the next game launch.")
+            alert.addButton(withTitle: String(localized: "Revert"))
+        } else {
+            alert.messageText = String(localized: "Delete the imported D3DMetal?")
+            alert.informativeText = String(localized: "It is moved to the Trash. An installed CrossOver's copy is used when there is one.")
+            alert.addButton(withTitle: String(localized: "Delete"))
+        }
         alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         clearFailure()

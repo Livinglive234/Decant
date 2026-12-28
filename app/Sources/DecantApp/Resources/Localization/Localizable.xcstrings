@@ -2112,30 +2112,30 @@
         }
       }
     },
-    "An imported version replaces it for Decant Wine only, and may cause problems in games that work now. CrossOver itself is not affected." : {
+    "An imported version replaces it for Decant Wine and for Decant's CrossOver tool, and may cause problems in games that work now. The CrossOver app itself is not changed." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine importierte Version ersetzt es nur für Decant Wine und kann bei Spielen, die jetzt laufen, Probleme verursachen. CrossOver selbst ist nicht betroffen."
+            "value" : "Eine importierte Version ersetzt es für Decant Wine und für Decants CrossOver-Werkzeug und kann bei Spielen, die jetzt laufen, Probleme verursachen. Die CrossOver-App selbst wird nicht geändert."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une version importée la remplace pour Decant Wine uniquement et peut causer des problèmes dans des jeux qui fonctionnent actuellement. CrossOver n’est pas concerné."
+            "value" : "Une version importée la remplace pour Decant Wine et l’outil CrossOver de Decant, et peut causer des problèmes dans des jeux qui fonctionnent actuellement. L’app CrossOver n’est pas modifiée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una versione importata la sostituisce solo per Decant Wine e può causare problemi nei giochi che ora funzionano. CrossOver non è interessato."
+            "value" : "Una versione importata la sostituisce per Decant Wine e per lo strumento CrossOver di Decant e può causare problemi nei giochi che ora funzionano. L’app CrossOver non viene modificata."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导入的版本仅替换 Decant Wine 使用的版本，可能导致目前正常的游戏出现问题。CrossOver 本身不受影响。"
+            "value" : "导入的版本将替换 Decant Wine 和 Decant 的 CrossOver 工具所用的版本，可能导致目前正常的游戏出现问题。CrossOver 应用本身不会被更改。"
           }
         }
       }
@@ -11557,6 +11557,90 @@
         }
       }
     },
+    "Revert" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还原"
+          }
+        }
+      }
+    },
+    "Revert to CrossOver's" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf CrossOver zurücksetzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir à CrossOver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a CrossOver"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还原为 CrossOver 版本"
+          }
+        }
+      }
+    },
+    "Revert to CrossOver's D3DMetal?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf D3DMetal von CrossOver zurücksetzen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir à D3DMetal de CrossOver ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tornare a D3DMetal di CrossOver?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还原为 CrossOver 的 D3DMetal 吗？"
+          }
+        }
+      }
+    },
     "Rumble support is off." : {
       "localizations" : {
         "de" : {
@@ -14104,6 +14188,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "挂钩位置"
+          }
+        }
+      }
+    },
+    "The imported copy is moved to the Trash, and CrossOver's is used from the next game launch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die importierte Kopie wird in den Papierkorb gelegt, und ab dem nächsten Spielstart wird die von CrossOver verwendet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copie importée est placée dans la corbeille et celle de CrossOver sert dès le prochain lancement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia importata viene spostata nel Cestino e dal prossimo avvio si usa quella di CrossOver."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入的副本将移到废纸篓，下次启动游戏起使用 CrossOver 的版本。"
           }
         }
       }
