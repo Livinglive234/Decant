@@ -364,8 +364,10 @@ final class SystemStatus {
         }
     }
 
+    // Only once Decant is in Steam, so it never greets someone who has not installed yet.
     func warnIfD3DMetalMissing() async {
-        guard WineRunner.bundledArchive != nil, !D3DMetal.isImported(), !D3DMetal.inCrossOver() else { return }
+        guard SteamBundle.currentInsert()?.hasSuffix(SupportPaths.dylibName) == true,
+              WineRunner.bundledArchive != nil, !D3DMetal.isImported(), !D3DMetal.inCrossOver() else { return }
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = String(localized: "D3DMetal is missing")
@@ -686,6 +688,7 @@ final class SystemStatus {
 
             return parts.joined(separator: " ")
         }
+        if failure == nil { await warnIfD3DMetalMissing() }
     }
 
     func setUpdateBlock(_ blocked: Bool) async {
