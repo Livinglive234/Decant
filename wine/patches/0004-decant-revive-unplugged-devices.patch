@@ -1,0 +1,30 @@
+--- a/dlls/ntoskrnl.exe/pnp.c	2026-12-28 20:37:33
++++ b/dlls/ntoskrnl.exe/pnp.c	2026-12-28 20:37:33
+@@ -377,6 +377,18 @@
+         send_pnp_irp( device, IRP_MN_START_DEVICE );
+ 
+     create_dyn_data_key( device );
++}
++
++/* An unplugged device can stay in the registry marked "Phantom". It can then be
++ * neither created nor opened, so drop the mark to let it come back. */
++static void revive_phantom_device( const WCHAR *instance_id )
++{
++    static const WCHAR enumW[] = L"System\\CurrentControlSet\\Enum\\";
++    WCHAR path[ARRAY_SIZE(enumW) + MAX_DEVICE_ID_LEN];
++
++    lstrcpyW( path, enumW );
++    lstrcatW( path, instance_id );
++    RegDeleteKeyValueW( HKEY_LOCAL_MACHINE, path, L"Phantom" );
+ }
+ 
+ static void enumerate_new_device( DEVICE_OBJECT *device, HDEVINFO set )
+@@ -393,6 +405,8 @@
+ 
+     if (get_device_instance_id( device, device_instance_id ))
+         return;
++
++    revive_phantom_device( device_instance_id );
+ 
+     if (!SetupDiCreateDeviceInfoW( set, device_instance_id, &GUID_NULL, NULL, NULL, 0, &sp_device )
+             && !SetupDiOpenDeviceInfoW( set, device_instance_id, NULL, 0, &sp_device ))

@@ -2763,6 +2763,22 @@ settings_already_applied() {
   ' "$settings_file" "$WINEPREFIX/system.reg" "$WINEPREFIX/user.reg"
 }
 
+# A pad that was unplugged can stay in the registry marked Phantom. Wine then can neither
+# create nor open that entry, so the pad never reaches a game again. Delete such entries.
+phantom_pad_lines() {
+  [ ! -f "$WINEPREFIX/system.reg" ] || LC_ALL=C awk '
+    /^\[/ {
+      key = ""
+      prefix = "[System\\\\ControlSet001\\\\Enum\\\\"
+      if (index($0, prefix) == 1) { key = substr($0, length(prefix) + 1); sub(/\] [0-9]*\r?$/, "", key) }
+      next
+    }
+    /^"Phantom"=/ && key ~ /^(WINEBUS|HID|USB|BTHENUM)\\\\VID_/ { print key }' "$WINEPREFIX/system.reg" \
+    | sed 's/\\\\/\\/g' | while IFS= read -r key; do
+      printf '%s\r\n' "[-HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Enum\\$key]" ''
+    done
+}
+
 import_prefix_settings() {
   if [ "$DECANT_RETINA" = "1" ]; then
     retina_line='"RetinaMode"="y"'
@@ -2805,6 +2821,7 @@ import_prefix_settings() {
       echo "=== could not track the HIGHDPIAWARE layer, leaving it as it is ===" >> "$log" 2>&1 || true
     fi
   fi
+  phantom_pads=$(phantom_pad_lines 2>/dev/null) || phantom_pads=""
   settings_file=$(mktemp "$WINEPREFIX/drive_c/decant-settings.XXXXXX" 2>/dev/null) \
     || settings_file=""
   if [ -z "$settings_file" ] || ! { printf '%s\r\n' \
@@ -2817,7 +2834,7 @@ import_prefix_settings() {
       '[HKEY_LOCAL_MACHINE\Software\Classes\steam\shell\open\command]' \
       '@="\"C:\\Program Files (x86)\\Steam\\steam.exe\" \"%1\""' '' \
       && hidraw_lines add "$controllers_add" && hidraw_lines remove "$controllers_remove" \
-      && winebus_lines; } \
+      && winebus_lines && { [ -z "$phantom_pads" ] || printf '%s\r\n' "$phantom_pads" ''; }; } \
       > "$settings_file" 2>/dev/null; then
     [ -z "$settings_file" ] || rm -f "$settings_file"
     echo "=== could not write the prefix settings, launching without them ===" >> "$log" 2>&1 || true
@@ -2836,13 +2853,16 @@ import_prefix_settings() {
   if [ "$import_status" -eq 0 ] && [ "$hidraw_planned" -eq 1 ] && [ "$DECANT_DISABLE_HIDRAW" != "1" ]; then
     rm -f "$hidraw_file"
   fi
-  if [ "$import_status" -eq 0 ] && [ -n "$controllers_add$controllers_remove$hidraw_value$dpi_value" ]; then
+  if [ "$import_status" -eq 0 ] && [ -n "$controllers_add$controllers_remove$hidraw_value$dpi_value$phantom_pads" ]; then
     # Wine only reads these keys when it starts, so restart Wine to apply them.
     without_lock_fds "$WINESERVER" -k >> "$log" 2>&1 || true
     without_lock_fds "$WINESERVER" -w >> "$log" 2>&1 || true
   fi
   if [ "$import_status" -eq 0 ] && [ "$hidraw_planned" -eq 1 ] && [ "$DECANT_DISABLE_HIDRAW" = "1" ]; then
     echo "controllers: hidraw disabled (DECANT_DISABLE_HIDRAW=1)" >> "$log" 2>&1 || true
+  fi
+  if [ "$import_status" -eq 0 ] && [ -n "$phantom_pads" ]; then
+    echo "controllers: cleared stale controller entries" >> "$log" 2>&1 || true
   fi
   if [ "$import_status" -eq 0 ] && [ -n "$dpi_value" ]; then
     echo "video: LogPixels=$new_dpi" >> "$log" 2>&1 || true

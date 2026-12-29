@@ -31,6 +31,7 @@ if [ ! -d "$WORK/wine" ]; then
     patch -d "$WORK/unpack/wine-11.0" -p2 -s < "$here/patches/0001-codeweavers-wine-26.3.0.patch"
     patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0002-decant-steam-bridge.patch"
     patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0003-decant-graphics-backend.patch"
+    patch -d "$WORK/unpack/wine-11.0" -p1 -s < "$here/patches/0004-decant-revive-unplugged-devices.patch"
     mv "$WORK/unpack/wine-11.0" "$WORK/wine"
     rmdir "$WORK/unpack"
 fi

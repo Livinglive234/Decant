@@ -11,7 +11,7 @@ wrapper=$(sed -n '/^without_lock_fds() {$/,/^}$/p' "$SRC")
 helpers=""
 for helper in controller_ids ids_without hidraw_lines write_owned_controllers plan_hidden_controllers \
 	plan_disable_hidraw winebus_lines plan_logpixels video_lines highdpi_wanted plan_highdpi prefix_up_to_date \
-	settings_already_applied; do
+	settings_already_applied phantom_pad_lines; do
 	part=$(sed -n "/^$helper() {\$/,/^}\$/p" "$SRC")
 	[ -n "$part" ] || { echo "FAIL: $helper not found in $SRC"; exit 1; }
 	helpers="$helpers
@@ -460,6 +460,18 @@ is "a default layer already set is applied" applied \
 is "removing a default layer that's still there imports" import \
 	"$(check '[HKEY_CURRENT_USER\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers]' '@=-')"
 unset CX_ROOT
+
+new_case
+printf '%s\n' \
+	'[System\\ControlSet001\\Enum\\WINEBUS\\VID_045E&PID_028E\\0&A96BA260&0&0&1] 1791230000' '"Phantom"=dword:00000001' '' \
+	'[System\\ControlSet001\\Enum\\WINEBUS\\VID_054C&PID_0CE6\\0&1&0&0&1] 1791230000' '"ConfigFlags"=dword:00000000' '' \
+	'[System\\ControlSet001\\Enum\\ROOT\\WINE\\WINEBUS] 1791230000' '"Phantom"=dword:00000001' '' \
+	> "$case_dir/pfx/system.reg"
+run_in 0 0 >/dev/null
+is "only a stale controller entry is deleted" \
+	'[-HKEY_LOCAL_MACHINE\System\CurrentControlSet\Enum\WINEBUS\VID_045E&PID_028E\0&A96BA260&0&0&1]' \
+	"$(tr -d '\r' < "$case_dir/imported" | grep '^\[-.*Enum')"
+is "Wine restarts after clearing it" 2 "$(grep -c '^wineserver' "$case_dir/calls")"
 
 if [ "$fails" -eq 0 ]; then
 	echo "==> settingscheck: all assertions hold"
