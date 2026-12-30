@@ -174,6 +174,21 @@ enum NotProtonBackup {
         }
     }
 
+    // The old folder is only deleted once the new one is in its place.
+    static func replace(_ folder: URL, with new: URL) throws {
+        guard exists(folder) else { return try fm.moveItem(at: new, to: folder) }
+        let old = folder.appendingPathExtension("old")
+        try? fm.removeItem(at: old)
+        try fm.moveItem(at: folder, to: old)
+        do {
+            try fm.moveItem(at: new, to: folder)
+        } catch {
+            try? fm.moveItem(at: old, to: folder)
+            throw error
+        }
+        try? fm.removeItem(at: old)
+    }
+
     static func setAside(_ places: Places = Places(), detach: Detach = detachFromSteam,
                          valveFiles: [ValveFile] = (try? ValvePackageManifest.bundled().files) ?? []) throws {
         guard needed(places) else { return }
@@ -223,8 +238,7 @@ enum NotProtonBackup {
         }
         do {
             try JSONEncoder().encode(locations).write(to: staged.record)
-            try? fm.removeItem(at: places.backup)
-            try fm.moveItem(at: staging, to: places.backup)
+            try replace(places.backup, with: staging)
         } catch {
             if let app { try? fm.moveItem(at: staged.savedApp, to: app) }
             throw error

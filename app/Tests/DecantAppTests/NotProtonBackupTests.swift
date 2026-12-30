@@ -83,6 +83,23 @@ struct NotProtonBackupTests {
         #expect(!exists(prefix.appending(path: ".decant-seeded")))
     }
 
+    @Test("A folder is kept when its replacement cannot be moved in")
+    func keepsTheOldFolder() throws {
+        let places = try places()
+        let folder = places.backup
+        try write("first", folder.appending(path: "a"))
+        #expect(throws: (any Error).self) {
+            try NotProtonBackup.replace(folder, with: folder.appendingPathExtension("missing"))
+        }
+        #expect(text(folder.appending(path: "a")) == "first")
+
+        let new = folder.appendingPathExtension("new")
+        try write("second", new.appending(path: "a"))
+        try NotProtonBackup.replace(folder, with: new)
+        #expect(text(folder.appending(path: "a")) == "second")
+        #expect(!exists(folder.appendingPathExtension("old")))
+    }
+
     @Test("Valve files NotProton fetched are reused only when they match")
     func carriesValveFiles() throws {
         let places = try places()
