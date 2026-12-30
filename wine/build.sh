@@ -9,7 +9,7 @@
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-WORK=${WORK:-/private/tmp/decant-wine}
+WORK=${WORK:-$HOME/Library/Caches/decant-wine}
 case "$WORK" in *' '*) echo "WORK must not contain spaces" >&2; exit 1 ;; esac
 
 dl=$WORK/downloads

@@ -9,7 +9,7 @@
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-WORK=${WORK:-/private/tmp/decant-wine}
+WORK=${WORK:-$HOME/Library/Caches/decant-wine}
 dl=$WORK/downloads
 dist=$WORK/dist
 root=$dist/Wine

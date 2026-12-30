@@ -88,7 +88,7 @@ DEPS := $(OBJS:.o=.d)
         compatsvc-check prefixstate-check defaults-check compatpage-check defaults-drift plugin-defaults-parity shortcutcheck scriptcheck envcheck buildcheck settingscheck routecheck bridgecheck gamedrivecheck extdrivecheck launchercheck bundlecheck launch-shell pluginlaunch-check activatecheck access-check nativecheck FORCE
 
 APP_PAYLOAD := app/Sources/DecantApp/Resources/payload
-WINE_WORK    ?= /private/tmp/decant-proton-wine
+WINE_WORK    ?= $(HOME)/Library/Caches/decant-wine
 WINE_RUNTIME := $(WINE_WORK)/runtime.tar.xz
 
 all: $(TARGET) $(APP_PAYLOAD)
@@ -941,7 +941,10 @@ app-payload: $(TARGET) $(OVERLAY_SHIM) $(PLUGIN_HOST) $(ICONMAKER) $(APPINFO) $(
 	@if [ -f "$(WINE_RUNTIME)" ]; then cp -f "$(WINE_RUNTIME)" "$(APP_PAYLOAD)/runtime.tar.xz"; \
 	elif [ ! -f "$(APP_PAYLOAD)/runtime.tar.xz" ]; then echo "==> no $(WINE_RUNTIME), so the app will need CrossOver. Run: make wine"; fi
 	@if [ -f "$(APP_PAYLOAD)/runtime.tar.xz" ]; then \
-		shasum -a 256 "$(APP_PAYLOAD)/runtime.tar.xz" | cut -d' ' -f1 | tr -d '\n' > "$(APP_PAYLOAD)/runtime.tar.xz.sha256"; fi
+		got=$$(shasum -a 256 "$(APP_PAYLOAD)/runtime.tar.xz" | cut -d' ' -f1); \
+		[ "$$got" = "$$(cut -d' ' -f1 wine/runtime.sha256)" ] || { \
+			echo "runtime.tar.xz does not match wine/runtime.sha256. If you rebuilt Wine, update that file." >&2; exit 1; }; \
+		printf '%s' "$$got" > "$(APP_PAYLOAD)/runtime.tar.xz.sha256"; fi
 	@mkdir -p "$(APP_PAYLOAD)/fonts"
 	@rsync -a --delete build/fonts/ "$(APP_PAYLOAD)/fonts/"
 	@stamp="$$(git log -1 --format=%ct 2>/dev/null)"; \
