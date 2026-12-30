@@ -1,3 +1,5 @@
+# shellcheck shell=sh
+# shellcheck disable=SC2154  # $dl is set by build.sh or package.sh, which source this file
 # Shared by build.sh and package.sh. Expects $dl to be set.
 
 # name, url, sha256

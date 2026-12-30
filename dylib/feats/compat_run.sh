@@ -1246,7 +1246,7 @@ np_variant_resolve() {
   np_v_want=$(np_variant_manifest "$np_v_sel") || np_v_want=""
   [ -n "$np_v_want" ] || return 1
   np_v_stem="$np_support/runners/$(np_variant_dir_name "$np_v_sel")"
-  np_variant_key=${np_v_stem##*/${np_pfx:-crossover}-"$np_build"}
+  np_variant_key=${np_v_stem##*/"${np_pfx:-crossover}"-"$np_build"}
   # Named for its contents, so a rebuild never moves a runner out from under a running game.
   np_variant_root="$np_v_stem@$(printf '%s\n' "$np_v_want" | /sbin/md5 -q | cut -c1-12)"
   np_variant_layout=$(printf '%s\n' "$np_v_want" | np_variant_layout_of)

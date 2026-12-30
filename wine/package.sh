@@ -15,6 +15,7 @@ dist=$WORK/dist
 root=$dist/Wine
 lib64=$root/lib64
 
+# shellcheck source=wine/common.sh
 . "$here/common.sh"
 fetch gst.pkg https://gstreamer.freedesktop.org/data/pkg/osx/1.28.1/gstreamer-1.0-1.28.1-universal.pkg \
     02803f73435daabe8fb12b79c38c6775d0efb83af001474558ba25c4f874d305

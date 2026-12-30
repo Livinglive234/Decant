@@ -15,6 +15,7 @@ case "$WORK" in *' '*) echo "WORK must not contain spaces" >&2; exit 1 ;; esac
 dl=$WORK/downloads
 mkdir -p "$dl" "$WORK/inc" "$WORK/build"
 
+# shellcheck source=wine/common.sh
 . "$here/common.sh"
 fetch wine-11.0.tar.xz https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz \
     c07a6857933c1fc60dff5448d79f39c92481c1e9db5aa628db9d0358446e0701
